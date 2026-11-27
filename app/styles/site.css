@@ -643,9 +643,9 @@
   }
 }
 
-/* Hero animation */
+/* Pixel drawings */
 
-.winter-day {
+.pixel-card {
   /* As wide as the drawing, which is sized in whole pixels by the script. */
   width: fit-content;
   max-width: 100%;

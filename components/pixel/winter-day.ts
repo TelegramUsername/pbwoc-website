@@ -37,7 +37,7 @@ export function room(ctx: Ctx, daylight: number) {
   }
 }
 
-function windowView(ctx: Ctx, time: number, top: string, bottom: string, dark: number) {
+export function windowView(ctx: Ctx, time: number, top: string, bottom: string, dark: number) {
   const x = 10;
   const y = 10;
   const w = 48;
@@ -111,7 +111,7 @@ function cat(ctx: Ctx, time: number) {
   px(ctx, x - 4, y + 3 + flick, 1, 1, C.cat);
 }
 
-function heater(ctx: Ctx, time: number, on: number) {
+export function heater(ctx: Ctx, time: number, on: number) {
   const x = 14;
   const y = 68;
   px(ctx, x, y, 24, 18, C.heater);
@@ -122,6 +122,13 @@ function heater(ctx: Ctx, time: number, on: number) {
       on > 0 ? mix(C.wallShade, C.warm, on * (0.8 + 0.2 * Math.sin(time * 6 + bar))) : C.wallShade;
     px(ctx, x + 3, y + 3 + bar * 4, 18, 2, glow);
   }
+}
+
+export function chair(ctx: Ctx) {
+  px(ctx, 63, 48, 2, 28, C.deskLeg);
+  px(ctx, 63, 74, 20, 2, C.deskLeg);
+  px(ctx, 64, 76, 2, 12, C.deskLeg);
+  px(ctx, 80, 76, 2, 12, C.deskLeg);
 }
 
 export function desk(ctx: Ctx) {
@@ -251,11 +258,7 @@ export function person(ctx: Ctx, time: number, beat: Beat, elapsed: number) {
   const headY = 39 + (pose === "slump" ? 2 : 0) + (asleep ? 13 : 0);
   const bodyX = 67 + shiver;
 
-  // Chair.
-  px(ctx, 63, 48, 2, 28, C.deskLeg);
-  px(ctx, 63, 74, 20, 2, C.deskLeg);
-  px(ctx, 64, 76, 2, 12, C.deskLeg);
-  px(ctx, 80, 76, 2, 12, C.deskLeg);
+  chair(ctx);
 
   // Legs and slippers.
   px(ctx, 74, 73, 17, 4, C.trousers);
