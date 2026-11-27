@@ -1,47 +1,58 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { drawScene, HEIGHT, WIDTH } from "./draw";
-import { BEATS } from "./script";
 
 /** Twelve frames a second is plenty for pixel art, and a fifth of the work of sixty. */
 const FRAME_MS = 1000 / 12;
-/** The frame shown to people who have asked for no motion: the day's ending. */
-const STILL_BEAT = BEATS.findIndex((beat) => beat.screen === "merged");
 
-export default function WinterDay() {
-  const figureRef = useRef<HTMLElement>(null);
+type Props = {
+  width: number;
+  height: number;
+  /** Paints the drawing as it is `seconds` in. */
+  draw: (ctx: CanvasRenderingContext2D, seconds: number) => void;
+  /** What the drawing shows, for people who cannot see it. */
+  label: string;
+  /** The moment shown to people who have asked for no motion. */
+  stillAt?: number;
+  /** Which element's width the drawing may fill. Defaults to the canvas's own wrapper. */
+  space?: (wrapper: HTMLElement) => HTMLElement | null;
+};
+
+/**
+ * A small canvas scaled up without blurring. It only animates while it is on screen and
+ * the tab is visible, and time stands still in between, so it resumes where it left off.
+ */
+export default function PixelCanvas({ width, height, draw, label, stillAt = 0, space }: Props) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    // The card shrinks to fit the drawing, so the room available is its parent's width.
-    const space = figureRef.current?.parentElement;
+    const wrapper = wrapperRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!space || !canvas || !ctx) return;
+    const room = wrapper && (space ? space(wrapper) : wrapper);
+    if (!room || !canvas || !ctx) return;
 
     // Each square of the drawing must cover a whole number of screen pixels, or some
     // squares come out fatter than others. On a phone that still fills the width.
     const fit = () => {
       const density = window.devicePixelRatio || 1;
-      const scale = Math.max(1, Math.floor((space.clientWidth * density) / WIDTH)) / density;
-      canvas.style.width = `${WIDTH * scale}px`;
-      canvas.style.height = `${HEIGHT * scale}px`;
+      const scale = Math.max(1, Math.floor((room.clientWidth * density) / width)) / density;
+      canvas.style.width = `${width * scale}px`;
+      canvas.style.height = `${height * scale}px`;
     };
     fit();
     const resize = new ResizeObserver(fit);
-    resize.observe(space);
+    resize.observe(room);
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const stillAt = BEATS.slice(0, STILL_BEAT).reduce((sum, beat) => sum + beat.seconds, 0) + 3;
-      drawScene(ctx, stillAt);
+      draw(ctx, stillAt);
       return () => resize.disconnect();
     }
 
     let raf = 0;
     let onScreen = true;
     let lastDraw = 0;
-    // Time only moves while the animation is being watched, so it resumes where it left off.
     let played = 0;
     let lastTick = performance.now();
 
@@ -50,7 +61,7 @@ export default function WinterDay() {
       lastTick = now;
       if (now - lastDraw >= FRAME_MS) {
         lastDraw = now;
-        drawScene(ctx, played / 1000);
+        draw(ctx, played / 1000);
       }
       raf = requestAnimationFrame(tick);
     };
@@ -68,7 +79,7 @@ export default function WinterDay() {
     });
     visibility.observe(canvas);
     document.addEventListener("visibilitychange", start);
-    drawScene(ctx, 0);
+    draw(ctx, 0);
     start();
 
     return () => {
@@ -77,19 +88,11 @@ export default function WinterDay() {
       visibility.disconnect();
       document.removeEventListener("visibilitychange", start);
     };
-  }, []);
+  }, [width, height, draw, stillAt, space]);
 
   return (
-    <figure ref={figureRef} className="winter-day">
-      <div className="winter-day-frame">
-        <canvas
-          ref={canvasRef}
-          width={WIDTH}
-          height={HEIGHT}
-          role="img"
-          aria-label="A pixel drawing of a contributor's winter day: wrapped in a blanket at a desk by a snowy window, they pick an old issue, write a fix, get review comments from a maintainer, and the pull request is merged at midnight."
-        />
-      </div>
-    </figure>
+    <div ref={wrapperRef} className="pixel-frame">
+      <canvas ref={canvasRef} width={width} height={height} role="img" aria-label={label} />
+    </div>
   );
 }

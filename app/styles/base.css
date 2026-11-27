@@ -1,5 +1,14 @@
 /* Base */
 
+html {
+  scroll-behavior: smooth;
+}
+
+/* A little air above a section reached by a link, so its heading is not flush with the top. */
+section[id] {
+  scroll-margin-top: 3rem;
+}
+
 /* Extended Latin for Archivo. The browser only fetches it when a page uses those characters. */
 @font-face {
   font-family: "Archivo Ext";
@@ -54,5 +63,11 @@ body::after {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

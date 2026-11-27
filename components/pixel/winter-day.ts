@@ -1,42 +1,9 @@
+import { C, clamp, ease, mix, px, scatter, type Ctx } from "./palette";
 import { beatAt, BEATS, type Beat, type Screen } from "./script";
 
 /** The picture is drawn on a small grid and scaled up by whole numbers, so every square stays square. */
 export const WIDTH = 144;
 export const HEIGHT = 108;
-
-const C = {
-  wall: "#1c2019",
-  wallShade: "#171a15",
-  floor: "#10130f",
-  baseboard: "#2a3027",
-  frame: "#434b3f",
-  sill: "#566050",
-  snow: "#f1f3f0",
-  hill: "#27302b",
-  desk: "#4a5245",
-  deskLeg: "#333a30",
-  laptop: "#79826f",
-  laptopDark: "#252a23",
-  screenBg: "#0c120d",
-  blanket: "#6d7868",
-  blanketShade: "#57614f",
-  skin: "#e3b58f",
-  skinShade: "#c7986f",
-  ink: "#0d0d0d",
-  green: "#37ff00",
-  greenDark: "#22a800",
-  paper: "#f1f3f0",
-  mist: "#9ba199",
-  trousers: "#2b312a",
-  heater: "#3d4439",
-  warm: "#ff9a4d",
-  slipper: "#c9cec6",
-  cat: "#23281f",
-  catShade: "#3a4136",
-  rug: "#2c3a2a",
-  rugStripe: "#3d5139",
-  danger: "#ff6a55",
-};
 
 /** The PBWoC mark. The merged pull request ends the day by assembling it on the wall. */
 const MARK = ["X.X.X", ".XXX.", "XXXXX", ".XXX.", "X.X.X"];
@@ -44,36 +11,7 @@ const MARK_CELLS = MARK.flatMap((row, y) =>
   [...row].flatMap((cell, x) => (cell === "X" ? [{ x, y }] : [])),
 );
 
-type Ctx = CanvasRenderingContext2D;
-
-function px(ctx: Ctx, x: number, y: number, w: number, h: number, colour: string) {
-  ctx.fillStyle = colour;
-  ctx.fillRect(Math.round(x), Math.round(y), w, h);
-}
-
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const ease = (v: number) => 1 - (1 - clamp(v)) ** 3;
-
-/** Blends two #rrggbb colours. Returns #rrggbb, so the result can be blended again. */
-function mix(a: string, b: string, amount: number) {
-  const pa = parseInt(a.slice(1), 16);
-  const pb = parseInt(b.slice(1), 16);
-  const channel = (shift: number) => {
-    const from = (pa >> shift) & 255;
-    const to = (pb >> shift) & 255;
-    return Math.round(from + (to - from) * clamp(amount));
-  };
-  const value = (channel(16) << 16) | (channel(8) << 8) | channel(0);
-  return `#${value.toString(16).padStart(6, "0")}`;
-}
-
-/** A cheap repeatable random number, so snow and stars sit in the same place every frame. */
-const scatter = (n: number) => {
-  const v = Math.sin(n * 127.1) * 43758.5453;
-  return v - Math.floor(v);
-};
-
-function room(ctx: Ctx, daylight: number) {
+export function room(ctx: Ctx, daylight: number) {
   px(ctx, 0, 0, WIDTH, HEIGHT, C.wall);
   px(ctx, 0, 0, WIDTH, 6, C.wallShade);
   px(ctx, 0, 88, WIDTH, 20, C.floor);
@@ -186,7 +124,7 @@ function heater(ctx: Ctx, time: number, on: number) {
   }
 }
 
-function desk(ctx: Ctx) {
+export function desk(ctx: Ctx) {
   px(ctx, 88, 64, 52, 3, C.desk);
   px(ctx, 90, 67, 2, 21, C.deskLeg);
   px(ctx, 136, 67, 2, 21, C.deskLeg);
@@ -194,7 +132,7 @@ function desk(ctx: Ctx) {
   px(ctx, 103, 41, 22, 21, C.laptopDark);
 }
 
-function mug(ctx: Ctx, time: number, x: number, y: number, steaming: boolean) {
+export function mug(ctx: Ctx, time: number, x: number, y: number, steaming: boolean) {
   px(ctx, x, y, 5, 6, C.paper);
   px(ctx, x + 5, y + 1, 1, 3, C.paper);
   px(ctx, x + 1, y + 1, 3, 1, C.warm);
@@ -205,7 +143,7 @@ function mug(ctx: Ctx, time: number, x: number, y: number, steaming: boolean) {
   }
 }
 
-function screen(ctx: Ctx, time: number, what: Screen, progress: number) {
+export function screen(ctx: Ctx, time: number, what: Screen, progress: number) {
   const x = 105;
   const y = 43;
   const w = 18;
@@ -301,7 +239,7 @@ function screen(ctx: Ctx, time: number, what: Screen, progress: number) {
   }
 }
 
-function person(ctx: Ctx, time: number, beat: Beat, elapsed: number) {
+export function person(ctx: Ctx, time: number, beat: Beat, elapsed: number) {
   const shiver = beat.cold ? Math.round(Math.sin(time * 34)) : 0;
   const pose = beat.pose;
   // Sipping happens in the middle of its beat, not all the way through.

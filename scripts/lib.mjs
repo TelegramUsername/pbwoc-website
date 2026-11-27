@@ -19,7 +19,7 @@ export const ROUTES = [
   "/",
   "/about",
   "/how-it-works",
-  "/get-started",
+  "/register",
   "/help",
   "/rules",
   "/terms",

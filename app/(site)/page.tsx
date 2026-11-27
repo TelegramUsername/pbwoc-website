@@ -1,7 +1,7 @@
 import Link from "@/components/Link";
 import Reveal from "@/components/Reveal";
 import Words from "@/components/Words";
-import WinterDay from "@/components/winter-day/WinterDay";
+import WinterDay from "@/components/pixel/WinterDay";
 import { bar, comparison, steps } from "@/content/home";
 
 const v = (i: number) => ({ "--i": i }) as React.CSSProperties;
@@ -33,12 +33,12 @@ export default function Home() {
               nobody is counted by how many pull requests they open.
             </p>
             <div className="hero-in mt-9 flex flex-wrap gap-3" style={v(14)}>
-              <Link href="/apply" className="btn btn-solid btn-lg">
-                I maintain a project
+              <Link href="/register" className="btn btn-solid btn-lg">
+                Register
               </Link>
-              <Link href="/contribute" className="btn btn-line btn-lg">
-                I want to contribute
-              </Link>
+              <a href="#why" className="btn btn-line btn-lg">
+                Why PBWoC
+              </a>
             </div>
             <p className="meta hero-in mt-8" style={v(15)}>
               Winter 2026. Project registration is open. Contributor applications open once the
@@ -162,8 +162,8 @@ export default function Home() {
             including the ones we turn down.
           </p>
           <div className="r-rise mt-9 flex flex-wrap gap-3" style={v(3)}>
-            <Link href="/apply" className="btn btn-green btn-lg">
-              Register a project
+            <Link href="/register" className="btn btn-green btn-lg">
+              Register
             </Link>
             <Link href="/sponsor" className="btn btn-ghost btn-lg">
               Get featured

@@ -656,14 +656,108 @@
   overflow: hidden;
 }
 
-.winter-day-frame {
+.pixel-frame {
   display: grid;
   place-items: center;
 }
 
-.winter-day canvas {
+.pixel-frame canvas {
   display: block;
   image-rendering: pixelated;
+}
+
+/* Register page: the two ways in */
+
+.roles {
+  display: grid;
+  gap: 2.5rem;
+}
+
+@media (min-width: 860px) {
+  .roles {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+  }
+}
+
+.role {
+  display: flex;
+  flex-direction: column;
+  background: #fbfcfa;
+  border: 2px solid var(--color-ink);
+  border-radius: 4px;
+  overflow: hidden;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+a.role:hover,
+a.role:focus-visible {
+  transform: translate(-4px, -4px);
+  box-shadow: 10px 10px 0 var(--color-green);
+}
+
+/* Where the drawing cannot fill the width at a whole-number scale, the frame carries on
+   the wall and the floor at the same heights as the drawing. */
+.role .pixel-frame {
+  background: linear-gradient(#1c2019 0 89.4%, #2a3027 89.4% 90.9%, #10130f 90.9%);
+  border-bottom: 2px solid var(--color-ink);
+}
+
+.role-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 1.6rem 1.75rem 1.9rem;
+}
+
+.role h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.role p {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+  max-width: 44ch;
+}
+
+.role .btn {
+  margin-top: auto;
+}
+
+.role-later {
+  border-style: dashed;
+}
+
+.role-later canvas {
+  opacity: 0.8;
+}
+
+.role-badge {
+  padding: 0.3rem 0.65rem;
+  background: var(--color-ink);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--color-green);
+}
+
+.role-link {
+  margin-top: auto;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Page transition */

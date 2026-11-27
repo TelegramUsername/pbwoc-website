@@ -28,6 +28,7 @@ app/api/           form endpoints, and the admin write endpoint
 app/styles/        the stylesheet, one file per area
 components/        site components
 components/admin/  the dashboard and its parts
+components/pixel/  the pixel drawings: the hero animation and the register page portraits
 content/           home page copy
 lib/               database, auth, the bar check, shared types
 scripts/           screenshots, end to end run, sample data, logo assets
@@ -64,6 +65,11 @@ placeholders until the organisers settle the real numbers.
 (an IPv4 address, or an IPv6 /64) and one for the whole site. The contact form also drops a
 message it has already sent in the last day. If the database is down the limiter lets requests
 through instead of locking everyone out.
+
+**Pixel drawings.** Everything in `components/pixel` is painted on a small canvas and scaled up
+by whole pixels. `PixelCanvas` handles sizing and only animates while on screen. The hero's day
+is written as data in `script.ts`; `scripts/storyboard.mjs` samples a loop into one image for
+reviewing it.
 
 **Styles.** Tailwind for layout utilities, plain CSS classes for anything with a name. Colours
 are tokens in `app/globals.css`.

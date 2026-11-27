@@ -27,8 +27,8 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        <Link href="/get-started" className="btn btn-green">
-          Get started
+        <Link href="/register" className="btn btn-green">
+          Register
         </Link>
       </div>
     </header>

@@ -5,8 +5,7 @@ import { CONTACT_EMAIL } from "@/content/site";
 const links = [
   { href: "/about", label: "About" },
   { href: "/how-it-works", label: "How it works" },
-  { href: "/apply", label: "Register a project" },
-  { href: "/contribute", label: "Contribute" },
+  { href: "/register", label: "Register" },
   { href: "/rules", label: "Rules" },
   { href: "/help", label: "Help" },
   { href: "/terms", label: "Terms" },
