@@ -1,0 +1,192 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { EMAIL_PATTERN } from "@/lib/validate";
+import ListField from "./ListField";
+
+export type Field = {
+  name: string;
+  label: string;
+  type?: "text" | "email" | "url" | "textarea" | "list";
+  /** For "list" fields: the singular noun used on the add and remove buttons. */
+  itemName?: string;
+  placeholder?: string;
+  hint?: string;
+  required?: boolean;
+  rows?: number;
+};
+
+type Props = {
+  endpoint: string;
+  fields: Field[];
+  submitLabel: string;
+  successTitle: string;
+  successBody: string;
+  /** Something to sit beside the form. It is handed a way to fill fields in. */
+  aside?: (fill: (values: Record<string, string>) => void) => React.ReactNode;
+};
+
+function isFilled(field: Field, value: string) {
+  const v = value.trim();
+  if (!v) return false;
+  if (field.type === "email") return EMAIL_PATTERN.test(v);
+  if (field.type === "url") return v.length > 4;
+  return v.length > 1;
+}
+
+function Tick({ on }: { on: boolean }) {
+  return (
+    <svg
+      className="field-tick"
+      data-on={on ? "true" : "false"}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden
+    >
+      <path
+        d="M2.5 8.5 6 12l7.5-8"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
+
+export default function SubmissionForm({
+  endpoint,
+  fields,
+  submitLabel,
+  successTitle,
+  successBody,
+  aside,
+}: Props) {
+  const [state, setState] = useState<"idle" | "sending" | "done">("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [values, setValues] = useState<Record<string, string>>({});
+
+  const required = useMemo(() => fields.filter((f) => f.required), [fields]);
+  const doneCount = required.filter((f) => isFilled(f, values[f.name] ?? "")).length;
+  const ratio = required.length ? doneCount / required.length : 0;
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setState("sending");
+
+    const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(payload.error ?? "That did not go through. Try again.");
+        setState("idle");
+        return;
+      }
+      setState("done");
+    } catch {
+      setError("Could not reach the server. Check your connection.");
+      setState("idle");
+    }
+  }
+
+  if (state === "done") {
+    return (
+      <div className="panel sent">
+        <h2 className="text-xl font-semibold tracking-[-0.02em] text-white">{successTitle}</h2>
+        <p className="mt-4 max-w-[52ch] text-[0.9375rem] leading-relaxed text-mist-2">
+          {successBody}
+        </p>
+      </div>
+    );
+  }
+
+  const fill = (filled: Record<string, string>) => setValues((prev) => ({ ...prev, ...filled }));
+
+  const form = (
+    <form onSubmit={onSubmit} className="grid gap-7" noValidate>
+      <div aria-hidden className="absolute left-[-9999px] h-px w-px overflow-hidden">
+        <label htmlFor="website_url">Leave this empty</label>
+        <input id="website_url" name="website_url" tabIndex={-1} autoComplete="off" />
+      </div>
+
+      <div className="sticky top-0 z-10 -mt-2 bg-paper pt-2 pb-3">
+        <div className="progress-track">
+          <div className="progress-fill" style={{ transform: `scaleX(${ratio})` }} />
+        </div>
+        <p className="meta mt-2" aria-live="polite">
+          {doneCount} of {required.length} required answers done
+        </p>
+      </div>
+
+      {fields.map((field) => {
+        const id = `field-${field.name}`;
+        const value = values[field.name] ?? "";
+        const shared = {
+          id,
+          name: field.name,
+          value,
+          required: field.required,
+          placeholder: field.placeholder,
+          "aria-describedby": field.hint ? `${id}-hint` : undefined,
+          className: "input",
+          onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+            setValues((prev) => ({ ...prev, [field.name]: e.target.value })),
+        };
+
+        return (
+          <div key={field.name}>
+            <label htmlFor={id} className="field-label">
+              {field.label}
+              {!field.required && <span className="field-opt"> (optional)</span>}
+              {field.required && <Tick on={isFilled(field, value)} />}
+            </label>
+            {field.hint && (
+              <p id={`${id}-hint`} className="field-hint">
+                {field.hint}
+              </p>
+            )}
+            {field.type === "list" ? (
+              <ListField
+                id={id}
+                name={field.name}
+                placeholder={field.placeholder}
+                describedBy={field.hint ? `${id}-hint` : undefined}
+                itemName={field.itemName ?? "entry"}
+              />
+            ) : field.type === "textarea" ? (
+              <textarea {...shared} rows={field.rows ?? 4} />
+            ) : (
+              <input {...shared} type={field.type ?? "text"} />
+            )}
+          </div>
+        );
+      })}
+
+      {error && (
+        <p role="alert" className="text-[0.9375rem] text-danger-ink">
+          {error}
+        </p>
+      )}
+
+      <div>
+        <button type="submit" disabled={state === "sending"} className="btn btn-solid">
+          {state === "sending" ? "Sending" : submitLabel}
+        </button>
+      </div>
+    </form>
+  );
+
+  if (!aside) return form;
+  return (
+    <div className="form-with-aside">
+      {form}
+      <aside>{aside(fill)}</aside>
+    </div>
+  );
+}

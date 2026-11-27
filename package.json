@@ -1,0 +1,38 @@
+{
+  "name": "pbwoc-site",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "check": "pnpm typecheck && pnpm lint && prettier --check .",
+    "shots": "node scripts/shoot.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "seed": "node scripts/seed.mjs"
+  },
+  "dependencies": {
+    "mongodb": "^7.9.1",
+    "next": "15.5.29",
+    "nodemailer": "^10.6.1",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.29",
+    "playwright-core": "^1.65.1",
+    "prettier": "^3.10.1",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

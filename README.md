@@ -1,0 +1,97 @@
+# PBWoC site
+
+The site for Point Blank Winter of Code: the public pages, the two forms, and the admin panel
+the organisers use to review what comes in. Live at https://pbwoc.netlify.app.
+
+## Running it
+
+```sh
+pnpm install
+cp .env.example .env.local   # then fill it in
+pnpm dev
+```
+
+| Variable                                           | What it is                                                              |
+| -------------------------------------------------- | ----------------------------------------------------------------------- |
+| `MONGODB_URI`                                      | Connection string. The forms answer 503 without it.                     |
+| `MONGODB_DB`                                       | Database name, `pbwoc` by default.                                      |
+| `ADMIN_PASSWORD`                                   | The one shared password for `/admin`. Changing it signs everyone out.   |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Optional. The mailbox the contact form sends through.                   |
+| `GITHUB_TOKEN`                                     | Optional. A token with no scopes, for the bar check's GitHub allowance. |
+
+## Layout
+
+```
+app/(site)/        public pages, wrapped in the site header and footer
+app/admin/         login and the dashboard
+app/api/           form endpoints, and the admin write endpoint
+app/styles/        the stylesheet, one file per area
+components/        site components
+components/admin/  the dashboard and its parts
+content/           home page copy
+lib/               database, auth, the bar check, shared types
+scripts/           screenshots, end to end run, sample data, logo assets
+```
+
+## How the pieces work
+
+**Forms.** `/apply` and `/sponsor` post JSON to `app/api`. `lib/submissions.ts` whitelists the
+fields per form, validates, and writes to `mentor_applications` or `sponsor_applications`. A
+hidden field catches the simplest bots.
+
+**Contact.** `/contact` posts to `app/api/contact`, which emails the message to the team inbox
+over SMTP (`lib/mail.ts`) with Reply-To set to the sender. Nothing is stored. Until the `SMTP_*`
+variables are set the page shows the address without a form.
+
+**Decision emails.** In the admin, a project marked accepted or rejected can be emailed its
+outcome. The wording of both emails lives in `content/emails.ts`; the preview in the panel and the
+email that is sent are built by the same function. They go out from `noreply@pointblank.club`
+with Reply-To set to the contact address, and the send is recorded on the entry.
+
+**Admin.** `/admin` is a server component that reads both collections and hands them to a client
+dashboard. Status changes and notes go through `PATCH /api/admin/applications/[id]`. Auth is a
+single password; the session cookie is an HMAC derived from it (`lib/auth.ts`).
+
+**The bar check.** The card on the home page and the button in the admin drawer both call
+`GET /api/bar-check`, which runs `lib/barcheck.ts` on the server and caches each repository's
+answer in MongoDB for six hours. With `GITHUB_TOKEN` set the server has 5,000 GitHub requests an
+hour; one uncached check costs five. If the server cannot answer, the browser runs the same check
+directly against GitHub on the visitor's own allowance (`lib/barcheck-client.ts`). The pass thresholds at the top of `lib/barcheck.ts` are
+placeholders until the organisers settle the real numbers.
+
+**Rate limits.** Every endpoint and the admin sign-in count requests per hour in MongoDB
+(`lib/rate-limit.ts`, where all the limits are listed). There are two counts: one per network
+(an IPv4 address, or an IPv6 /64) and one for the whole site. The contact form also drops a
+message it has already sent in the last day. If the database is down the limiter lets requests
+through instead of locking everyone out.
+
+**Styles.** Tailwind for layout utilities, plain CSS classes for anything with a name. Colours
+are tokens in `app/globals.css`.
+
+## Checks
+
+```sh
+pnpm check                              # types, lint, formatting
+pnpm build && pnpm start &
+pnpm shots /tmp/shots                   # every page, desktop and phone, motion off
+pnpm e2e                                # form -> admin -> status -> notes -> email preview -> bar check
+node scripts/filmstrip.mjs out.png http://localhost:3000 ".site-header >> text=Rules"
+```
+
+`pnpm shots` is deterministic, so running it before and after a refactor and comparing the files
+tells you whether anything moved. `pnpm e2e` writes one row to the configured database and
+deletes it again.
+
+`scripts/filmstrip.mjs` records a click and lays the frames out as one image. Use it for anything
+that moves: a still screenshot cannot show a flash between two frames.
+
+`pnpm seed` and `pnpm seed clear` add and remove sample rows for looking at the admin with data.
+
+## Deploying
+
+```sh
+npx netlify-cli deploy --build --prod
+```
+
+The three variables above are set on the Netlify project. Netlify refuses to deploy Next.js
+versions with known critical vulnerabilities, so keep `next` current.

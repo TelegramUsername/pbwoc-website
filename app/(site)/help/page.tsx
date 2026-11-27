@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "@/components/Link";
+import PageShell from "@/components/PageShell";
+
+export const metadata: Metadata = { title: "Help" };
+
+const faq = [
+  {
+    q: "Why is there no login?",
+    a: "There is nothing to log in to yet. You register with a form. If your project is selected, we send you credentials.",
+  },
+  {
+    q: "Can I apply as a contributor now?",
+    a: "Not yet. Contributor applications open after the project list is final, so that you can read the whole list before choosing.",
+  },
+  {
+    q: "Will more projects be added later?",
+    a: "No. The list is published once and it is final.",
+  },
+  {
+    q: "Is there a leaderboard?",
+    a: "No leaderboard and no points. At the end we publish four totals for the whole program: pull requests merged, commits, contributors and mentors.",
+  },
+  {
+    q: "Do Point Blank projects get in automatically?",
+    a: "No. They are registered through the same form and checked against the same bar.",
+  },
+  {
+    q: "My project was turned down. What now?",
+    a: "You get written feedback about your project that says what was missing. Nothing stops you from fixing it and registering for a later edition.",
+  },
+  {
+    q: "My repository is new. Can I register it?",
+    a: "Probably not this time. We look for real users and for open issues that are at least two to three months old.",
+  },
+];
+
+export default function HelpPage() {
+  return (
+    <PageShell title="Help" lede="Short answers to what people ask first.">
+      <div className="faq">
+        {faq.map((item) => (
+          <details key={item.q}>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+      <section>
+        <h2>Something else?</h2>
+        <p>
+          <Link href="/contact">Contact us</Link> and a person on the organising team will reply.
+        </p>
+      </section>
+    </PageShell>
+  );
+}

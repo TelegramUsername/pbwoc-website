@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f1f3f0;
+  --color-paper-sunk: #e7eae4;
+  --color-ink: #0d0d0d;
+  --color-ink-panel: #141612;
+  --color-ink-body: #262924;
+  --color-ink-soft: #3c403a;
+  --color-muted: #6a6f68;
+  --color-rule: #d4d9d0;
+  --color-green: #37ff00;
+  --color-danger: #ff6a55;
+  --color-danger-ink: #9c1f1f;
+
+  /* Text on black, brightest to faintest. */
+  --color-mist-1: #e8ebe6;
+  --color-mist-2: #c9cec6;
+  --color-mist-3: #9ba199;
+  --color-mist-4: #8b9186;
+  --color-mist-5: #6f756c;
+
+  --color-admin: #0b0c0a;
+
+  --font-sans: var(--font-archivo);
+}
+
+@import "./styles/base.css";
+@import "./styles/site.css";
+@import "./styles/forms.css";
+@import "./styles/admin.css";

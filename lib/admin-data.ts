@@ -1,0 +1,47 @@
+import { db } from "./mongo";
+import { COLLECTIONS, STATUSES, type Entry, type Kind } from "./statuses";
+
+const META = new Set([
+  "_id",
+  "kind",
+  "status",
+  "notes",
+  "feedback",
+  "decisionSent",
+  "submittedAt",
+  "updatedAt",
+]);
+
+export async function loadEntries(kind: Kind): Promise<Entry[]> {
+  const docs = await (
+    await db()
+  )
+    .collection(COLLECTIONS[kind])
+    .find({})
+    .sort({ submittedAt: -1 })
+    .limit(2000)
+    .toArray();
+
+  return docs.map((doc) => {
+    const fields: Record<string, string> = {};
+    for (const [key, value] of Object.entries(doc)) {
+      if (!META.has(key) && typeof value === "string") fields[key] = value;
+    }
+    return {
+      id: String(doc._id),
+      kind,
+      status: STATUSES[kind].includes(doc.status) ? doc.status : STATUSES[kind][0],
+      feedback: typeof doc.feedback === "string" ? doc.feedback : "",
+      notes: typeof doc.notes === "string" ? doc.notes : "",
+      decisionSent: doc.decisionSent
+        ? {
+            status: String(doc.decisionSent.status),
+            at: new Date(doc.decisionSent.at).toISOString(),
+            to: String(doc.decisionSent.to),
+          }
+        : null,
+      submittedAt: new Date(doc.submittedAt ?? Date.now()).toISOString(),
+      fields,
+    };
+  });
+}

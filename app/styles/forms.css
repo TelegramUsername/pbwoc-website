@@ -1,0 +1,377 @@
+/* Form fields */
+
+.panel {
+  background: var(--color-ink-panel);
+  color: var(--color-mist-1);
+  border-radius: 4px;
+  padding: 1.75rem 1.5rem 1.5rem;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.field-hint {
+  margin-top: 0.3rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+  max-width: 56ch;
+}
+
+.field-opt {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.input {
+  margin-top: 0.7rem;
+  width: 100%;
+  background: #fbfcfa;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  padding: 0.75rem 0.85rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--color-ink);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.input::placeholder {
+  color: #9aa096;
+}
+
+.input:focus {
+  border-color: var(--color-ink);
+  outline: none;
+  background: #ffffff;
+}
+
+textarea.input {
+  resize: vertical;
+  min-height: 6rem;
+}
+
+.progress-track {
+  height: 2px;
+  background: var(--color-rule);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--color-green);
+  transform-origin: left;
+  transition: transform 420ms cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+.field-tick {
+  display: inline-block;
+  width: 0.95rem;
+  height: 0.95rem;
+  color: #2f9e12;
+  vertical-align: -0.1em;
+  margin-left: 0.4rem;
+  transform: scale(0);
+  transition: transform 320ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.field-tick[data-on="true"] {
+  transform: scale(1);
+}
+
+@media (min-width: 768px) {
+  .panel {
+    padding: 2.25rem 2rem 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-tick[data-on="false"] {
+    opacity: 0 !important;
+  }
+}
+
+.list-field {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.list-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.list-row .input {
+  margin-top: 0;
+}
+
+.list-remove {
+  flex: none;
+  width: 2.9rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.list-remove:hover {
+  color: var(--color-danger-ink);
+  border-color: var(--color-danger-ink);
+}
+
+.list-add {
+  justify-self: start;
+  padding: 0.35rem 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.contact-direct {
+  margin-bottom: 2.5rem;
+  font-size: 1.0625rem;
+  color: var(--color-ink-soft);
+}
+
+.contact-direct a {
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.form-intro {
+  font-size: 1.0625rem;
+  color: var(--color-ink-soft);
+}
+
+.form-intro a {
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The form, and something beside it that stays in view while the form scrolls. */
+.form-with-aside {
+  display: grid;
+  gap: 3rem;
+  margin-top: 2.5rem;
+}
+
+.form-with-aside > aside {
+  order: -1;
+  /* Room for the card's offset shadow. */
+  padding: 0 14px 14px 0;
+}
+
+@media (min-width: 1024px) {
+  .form-with-aside {
+    grid-template-columns: minmax(0, 1fr) 27rem;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .form-with-aside > aside {
+    order: 0;
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+/* Bar check card */
+
+.review {
+  background: var(--color-ink-panel);
+  color: var(--color-mist-1);
+  border-radius: 4px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 14px 14px 0 var(--color-green);
+  /* A column, so the footer pins to the bottom and the card can hold one height
+     whether it is waiting or showing results. */
+  display: flex;
+  flex-direction: column;
+}
+
+/* The footer holds the hint, an error or the verdict. It is as tall as the tallest of
+   the three, so swapping between them never resizes the card. */
+.review > :last-child {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  min-height: 4.25rem;
+}
+
+/* Notes stay on one line beside the form, so the card keeps its shape as results arrive. */
+@media (min-width: 1024px) {
+  /* Without this the text column refuses to shrink and long notes spill out of the card. */
+  .review-row > span:last-child {
+    min-width: 0;
+  }
+
+  .review-note {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.review-row {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr;
+  gap: 0.75rem;
+  padding: 0.42rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  opacity: 0;
+  animation: row-in 320ms ease forwards;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+.review-mark {
+  font-weight: 700;
+  color: var(--color-green);
+}
+
+.review-row[data-status="fail"] .review-mark,
+.review-row[data-status="fail"] .review-note {
+  color: var(--color-danger);
+}
+
+.review-row[data-status="manual"] .review-mark {
+  color: var(--color-mist-2);
+}
+
+.review-label {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.review-note {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.8125rem;
+  color: var(--color-mist-4);
+}
+
+.review-verdict {
+  opacity: 0;
+  animation: row-in 320ms ease forwards;
+  animation-delay: calc(var(--i) * 60ms);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.review-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.check-form {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.check-input {
+  flex: 1;
+  min-width: 0;
+  background: #0a0b09;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 2px;
+  padding: 0.75rem 0.85rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+  color: #fff;
+}
+
+.check-input::placeholder {
+  color: var(--color-mist-5);
+}
+
+.check-input:focus {
+  outline: none;
+  border-color: var(--color-green);
+}
+
+.check-error {
+  color: var(--color-danger);
+}
+
+.review-row-idle {
+  opacity: 1;
+  animation: none;
+  grid-template-columns: 1.4rem 1fr;
+  color: var(--color-mist-4);
+}
+
+.review-row-idle .review-mark {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.45rem;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.review-row-idle[data-loading="true"] .review-mark {
+  animation: blink 900ms ease-in-out infinite alternate;
+}
+
+.review-foot {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-mist-4);
+}
+
+.review-verdict p {
+  color: #fff;
+}
+
+.check-link {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-weight: 500;
+  color: var(--color-green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes blink {
+  to {
+    background: var(--color-green);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-row,
+  .review-verdict {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .review-row-idle .review-mark {
+    animation: none !important;
+  }
+}
