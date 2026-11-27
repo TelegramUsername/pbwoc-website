@@ -29,6 +29,11 @@ html {
 }
 
 body {
+  /* A column at least as tall as the window, so on a short page the footer still sits
+     at the bottom instead of floating with empty page underneath it. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans), "Archivo Ext", system-ui, sans-serif;
@@ -70,4 +75,8 @@ body::after {
   html {
     scroll-behavior: auto;
   }
+}
+
+main {
+  flex: 1 0 auto;
 }
