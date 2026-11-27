@@ -5,6 +5,7 @@ export default function PageShell({
   lede,
   prose = true,
   wide = false,
+  banner,
   children,
 }: {
   title: string;
@@ -13,6 +14,8 @@ export default function PageShell({
   prose?: boolean;
   /** Use the full page width, for pages with something beside the main column. */
   wide?: boolean;
+  /** Something to show inside the dark band, under the lead line. */
+  banner?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -25,6 +28,11 @@ export default function PageShell({
           <p className="lede hero-in mt-6 text-mist-2" style={{ "--i": 4 } as React.CSSProperties}>
             {lede}
           </p>
+          {banner && (
+            <div className="hero-in mt-12" style={{ "--i": 7 } as React.CSSProperties}>
+              {banner}
+            </div>
+          )}
         </div>
       </div>
       <div className="wrap py-14">

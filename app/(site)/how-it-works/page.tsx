@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import PageShell from "@/components/PageShell";
+import Timeline from "@/components/Timeline";
 
 export const metadata: Metadata = { title: "How it works" };
 
@@ -9,6 +10,7 @@ export default function HowItWorksPage() {
     <PageShell
       title="How it works"
       lede="Two phases. Projects first, contributors second. Nothing about contributors is decided until the projects are worth contributing to."
+      banner={<Timeline />}
     >
       <section>
         <h2>Phase one: maintainers and projects</h2>
@@ -38,8 +40,8 @@ export default function HowItWorksPage() {
           part.
         </p>
         <p className="note">
-          Dates, the application format and contributor rules are being finalised and will be
-          published here before applications open.
+          The application format and the contributor rules are being finalised and will be published
+          here before applications open.
         </p>
       </section>
       <section>

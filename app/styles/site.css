@@ -697,6 +697,249 @@ a.role:focus-visible {
   text-underline-offset: 3px;
 }
 
+/* Timeline (How it works) */
+
+.tl {
+  --progress: 0;
+}
+
+.tl-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.tl-standing {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--color-green);
+}
+
+.tl-filters {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+.tl-filters button {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: var(--color-mist-3);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.tl-filters button:hover {
+  color: #fff;
+}
+
+.tl-filters button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* On a phone the track runs down the left edge; on a wide screen it runs across. Either
+   way one line joins the markers and a green one is drawn over it as far as today. */
+.tl-track {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2.25rem;
+}
+
+.tl-track::before,
+.tl-track::after {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  bottom: 0.55rem;
+  left: 0.5rem;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.tl-track::after {
+  background: var(--color-green);
+  transform: scaleY(var(--progress));
+  transform-origin: top;
+  transition: transform 900ms cubic-bezier(0.22, 0.8, 0.2, 1) 300ms;
+}
+
+.tl-stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.15rem 1fr;
+  column-gap: 1rem;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 200ms ease;
+}
+
+.tl-stage[data-muted="true"] {
+  opacity: 0.3;
+}
+
+.tl-marker {
+  grid-row: span 2;
+  width: 1.15rem;
+  height: 1.15rem;
+  background: var(--color-ink);
+  border: 2px solid var(--color-mist-4);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 200ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.tl-stage[data-state="done"] .tl-marker,
+.tl-stage[data-state="now"] .tl-marker {
+  background: var(--color-green);
+  border-color: var(--color-green);
+}
+
+.tl-stage[data-state="now"] .tl-marker {
+  animation: tl-now 1.8s ease-in-out infinite;
+}
+
+.tl-stage:hover .tl-marker {
+  border-color: #fff;
+}
+
+.tl-stage[aria-selected="true"] .tl-marker {
+  transform: scale(1.3);
+  border-color: #fff;
+}
+
+.tl-when {
+  font-size: 0.8125rem;
+  color: var(--color-mist-4);
+}
+
+.tl-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--color-mist-2);
+  transition: color 160ms ease;
+}
+
+.tl-stage:hover .tl-title,
+.tl-stage[aria-selected="true"] .tl-title {
+  color: #fff;
+}
+
+@media (min-width: 900px) {
+  .tl-track {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+  }
+
+  /* Markers sit at the centre of their column, so the line runs centre to centre. */
+  .tl-track::before,
+  .tl-track::after {
+    top: 0.5rem;
+    bottom: auto;
+    left: 10%;
+    right: 10%;
+    width: auto;
+    height: 2px;
+  }
+
+  .tl-track::after {
+    transform: scaleX(var(--progress));
+    transform-origin: left;
+  }
+
+  .tl-stage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    row-gap: 0.35rem;
+    padding-inline: 0.5rem;
+    text-align: center;
+  }
+
+  .tl-marker {
+    grid-row: auto;
+    margin-bottom: 0.6rem;
+  }
+}
+
+.tl-panel {
+  margin-top: 2.5rem;
+  padding: 1.75rem 2rem 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  animation: tl-panel 260ms cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+.tl-panel-when {
+  font-size: 0.875rem;
+  color: var(--color-green);
+}
+
+.tl-panel-title {
+  margin-top: 0.4rem;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.tl-panel-body {
+  margin-top: 0.9rem;
+  max-width: 62ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-mist-2);
+}
+
+.tl-panel-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.tl-panel-who span {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: var(--color-mist-2);
+}
+
+@keyframes tl-now {
+  50% {
+    box-shadow: 0 0 0 6px rgba(55, 255, 0, 0.22);
+  }
+}
+
+@keyframes tl-panel {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-track::after,
+  .tl-marker,
+  .tl-panel {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* Page transition */
 
 /* A black curtain rises over the page, the route changes behind it, and it carries on

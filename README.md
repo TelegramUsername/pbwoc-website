@@ -29,7 +29,7 @@ app/styles/        the stylesheet, one file per area
 components/        site components
 components/admin/  the dashboard and its parts
 components/pixel/  the pixel drawings: the hero animation and the register page portraits
-content/           home page copy
+content/           copy and data: home page, emails, the program's dates, addresses
 lib/               database, auth, the bar check, shared types
 scripts/           screenshots, end to end run, sample data, logo assets
 ```
@@ -65,6 +65,9 @@ placeholders until the organisers settle the real numbers.
 (an IPv4 address, or an IPv6 /64) and one for the whole site. The contact form also drops a
 message it has already sent in the last day. If the database is down the limiter lets requests
 through instead of locking everyone out.
+
+**Timeline.** The dates live in `content/timeline.ts` and nowhere else. The timeline on How it
+works reads them and works out in the browser which stage today falls in.
 
 **Pixel drawings.** Everything in `components/pixel` is painted on a small canvas and scaled up
 by whole pixels. `PixelCanvas` handles sizing and only animates while on screen. The hero's day
