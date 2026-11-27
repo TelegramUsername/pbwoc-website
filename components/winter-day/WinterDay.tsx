@@ -1,18 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { drawScene, HEIGHT, WIDTH } from "./draw";
-import { beatAt, BEATS } from "./script";
+import { BEATS } from "./script";
 
 /** Twelve frames a second is plenty for pixel art, and a fifth of the work of sixty. */
 const FRAME_MS = 1000 / 12;
 /** The frame shown to people who have asked for no motion: the day's ending. */
-const STILL_BEAT = BEATS.findIndex((beat) => beat.caption === "Merged.");
+const STILL_BEAT = BEATS.findIndex((beat) => beat.screen === "merged");
 
 export default function WinterDay() {
   const figureRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [beatIndex, setBeatIndex] = useState(0);
 
   useEffect(() => {
     // The card shrinks to fit the drawing, so the room available is its parent's width.
@@ -36,14 +35,12 @@ export default function WinterDay() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const stillAt = BEATS.slice(0, STILL_BEAT).reduce((sum, beat) => sum + beat.seconds, 0) + 3;
       drawScene(ctx, stillAt);
-      setBeatIndex(STILL_BEAT);
       return () => resize.disconnect();
     }
 
     let raf = 0;
     let onScreen = true;
     let lastDraw = 0;
-    let lastBeat = -1;
     // Time only moves while the animation is being watched, so it resumes where it left off.
     let played = 0;
     let lastTick = performance.now();
@@ -53,13 +50,7 @@ export default function WinterDay() {
       lastTick = now;
       if (now - lastDraw >= FRAME_MS) {
         lastDraw = now;
-        const seconds = played / 1000;
-        drawScene(ctx, seconds);
-        const { index } = beatAt(seconds);
-        if (index !== lastBeat) {
-          lastBeat = index;
-          setBeatIndex(index);
-        }
+        drawScene(ctx, played / 1000);
       }
       raf = requestAnimationFrame(tick);
     };
@@ -88,8 +79,6 @@ export default function WinterDay() {
     };
   }, []);
 
-  const beat = BEATS[beatIndex];
-
   return (
     <figure ref={figureRef} className="winter-day">
       <div className="winter-day-frame">
@@ -101,10 +90,6 @@ export default function WinterDay() {
           aria-label="A pixel drawing of a contributor's winter day: wrapped in a blanket at a desk by a snowy window, they pick an old issue, write a fix, get review comments from a maintainer, and the pull request is merged at midnight."
         />
       </div>
-      <figcaption className="winter-day-caption">
-        <span>{beat.clock}</span>
-        {beat.caption}
-      </figcaption>
     </figure>
   );
 }

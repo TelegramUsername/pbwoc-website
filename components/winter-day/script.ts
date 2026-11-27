@@ -1,7 +1,6 @@
 /**
  * The story the hero animation tells: one winter day of a contributor, from a cold
- * morning to a merged pull request. Each beat sets what the room looks like and the
- * line shown under the picture. Edit the day here; draw.ts only knows how to paint it.
+ * morning to a merged pull request. Each beat sets what the room looks like. Edit the day here; draw.ts only knows how to paint it.
  */
 
 export type Screen = "off" | "issue" | "code" | "fail" | "pass" | "pr" | "review" | "merged";
@@ -11,8 +10,6 @@ export type Light = { top: string; bottom: string; dark: number };
 
 export type Beat = {
   seconds: number;
-  clock: string;
-  caption: string;
   screen: Screen;
   pose: Pose;
   /** Shivering and visible breath. */
@@ -28,10 +25,9 @@ const DUSK: Light = { top: "#4b4a6a", bottom: "#b08a8f", dark: 0.35 };
 const NIGHT: Light = { top: "#0c1018", bottom: "#1a2230", dark: 0.7 };
 
 export const BEATS: Beat[] = [
+  // 07:40  Too cold to leave the blanket. Laptop open anyway.
   {
     seconds: 4.5,
-    clock: "07:40",
-    caption: "Too cold to leave the blanket. Laptop open anyway.",
     screen: "off",
     pose: "idle",
     cold: true,
@@ -39,10 +35,9 @@ export const BEATS: Beat[] = [
     mug: false,
     light: DAWN,
   },
+  // 08:10  Chai first.
   {
     seconds: 4,
-    clock: "08:10",
-    caption: "Chai first.",
     screen: "off",
     pose: "sip",
     cold: true,
@@ -50,10 +45,9 @@ export const BEATS: Beat[] = [
     mug: true,
     light: DAWN,
   },
+  // 09:30  Picks an issue that has been open since October.
   {
     seconds: 5,
-    clock: "09:30",
-    caption: "Picks an issue that has been open since October.",
     screen: "issue",
     pose: "idle",
     cold: true,
@@ -61,10 +55,9 @@ export const BEATS: Beat[] = [
     mug: true,
     light: DAY,
   },
+  // 11:00  Writes the fix.
   {
     seconds: 6,
-    clock: "11:00",
-    caption: "Writes the fix.",
     screen: "code",
     pose: "type",
     cold: false,
@@ -72,10 +65,9 @@ export const BEATS: Beat[] = [
     mug: true,
     light: DAY,
   },
+  // 13:20  Tests fail. Fingers are frozen.
   {
     seconds: 4,
-    clock: "13:20",
-    caption: "Tests fail. Fingers are frozen.",
     screen: "fail",
     pose: "slump",
     cold: true,
@@ -83,10 +75,9 @@ export const BEATS: Beat[] = [
     mug: true,
     light: DAY,
   },
+  // 13:25  Heater on. More chai.
   {
     seconds: 4.5,
-    clock: "13:25",
-    caption: "Heater on. More chai.",
     screen: "fail",
     pose: "rub",
     cold: false,
@@ -94,10 +85,9 @@ export const BEATS: Beat[] = [
     mug: true,
     light: DAY,
   },
+  // 16:40  Tests pass.
   {
     seconds: 5,
-    clock: "16:40",
-    caption: "Tests pass.",
     screen: "pass",
     pose: "type",
     cold: false,
@@ -105,10 +95,9 @@ export const BEATS: Beat[] = [
     mug: true,
     light: DUSK,
   },
+  // 18:00  Opens the pull request.
   {
     seconds: 4,
-    clock: "18:00",
-    caption: "Opens the pull request.",
     screen: "pr",
     pose: "idle",
     cold: false,
@@ -116,10 +105,9 @@ export const BEATS: Beat[] = [
     mug: true,
     light: DUSK,
   },
+  // 21:10  A maintainer replies with three comments.
   {
     seconds: 4.5,
-    clock: "21:10",
-    caption: "A maintainer replies with three comments.",
     screen: "review",
     pose: "slump",
     cold: false,
@@ -127,10 +115,9 @@ export const BEATS: Beat[] = [
     mug: true,
     light: NIGHT,
   },
+  // 23:30  Fixes all three.
   {
     seconds: 4.5,
-    clock: "23:30",
-    caption: "Fixes all three.",
     screen: "code",
     pose: "type",
     cold: false,
@@ -138,10 +125,9 @@ export const BEATS: Beat[] = [
     mug: true,
     light: NIGHT,
   },
+  // 00:05  Merged.
   {
     seconds: 5,
-    clock: "00:05",
-    caption: "Merged.",
     screen: "merged",
     pose: "cheer",
     cold: false,
@@ -149,10 +135,9 @@ export const BEATS: Beat[] = [
     mug: true,
     light: NIGHT,
   },
+  // 00:30  Asleep at the desk. Worth it.
   {
     seconds: 5,
-    clock: "00:30",
-    caption: "Asleep at the desk. Worth it.",
     screen: "merged",
     pose: "sleep",
     cold: false,

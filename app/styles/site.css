@@ -666,26 +666,6 @@
   image-rendering: pixelated;
 }
 
-.winter-day-caption {
-  display: flex;
-  align-items: baseline;
-  gap: 0.9rem;
-  /* Two lines reserved, so a long caption never changes the height of the card. */
-  min-height: 4.1rem;
-  padding: 0.9rem 1.25rem 1rem;
-  font-size: 0.9688rem;
-  line-height: 1.4;
-  color: var(--color-mist-1);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.winter-day-caption span {
-  flex: none;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8125rem;
-  color: var(--color-green);
-}
-
 /* Page transition */
 
 /* A black curtain rises over the page, the route changes behind it, and it carries on
