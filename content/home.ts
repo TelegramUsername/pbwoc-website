@@ -1,13 +1,4 @@
-/** Copy for the home page. The bar here is the short form; /rules has the full wording. */
-
-export const bar = [
-  "People use it, and you can show us who",
-  "A working deployment or a real site, not only a README",
-  "Open issues that are two to three months old, not written the night before applying",
-  "Contributors from outside your own circle",
-  "Docs that cover using it and building it",
-  "CONTRIBUTING.md, a code of conduct, a license and a privacy policy",
-];
+/** Copy for the home page. */
 
 export const comparison = [
   {

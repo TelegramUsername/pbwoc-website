@@ -2,22 +2,9 @@ import Link from "@/components/Link";
 import Reveal from "@/components/Reveal";
 import Words from "@/components/Words";
 import WinterDay from "@/components/pixel/WinterDay";
-import { bar, comparison, steps } from "@/content/home";
+import { comparison, steps } from "@/content/home";
 
 const v = (i: number) => ({ "--i": i }) as React.CSSProperties;
-
-function Tick() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden>
-      <path
-        d="M2.5 8.5 6 12l7.5-8"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="square"
-      />
-    </svg>
-  );
-}
 
 export default function Home() {
   return (
@@ -51,27 +38,7 @@ export default function Home() {
         </div>
       </section>
 
-      <Reveal as="section" id="bar" className="wrap py-16 sm:py-20">
-        <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-          <h2 className="section-title r-wipe">What a project has to clear</h2>
-          <p className="section-sub r-rise" style={v(1)}>
-            Published before applications open, so you can judge your own project before spending
-            time on a form.
-          </p>
-        </div>
-        <ul className="bar-grid mt-12">
-          {bar.map((item, i) => (
-            <li key={item} className="bar-item r-rise" style={v(i)}>
-              <span className="chip" style={v(i)}>
-                <Tick />
-              </span>
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      </Reveal>
-
-      <Reveal as="section" id="why" className="wrap pb-20 sm:pb-28">
+      <Reveal as="section" id="why" className="wrap py-16 sm:py-24">
         <h2 className="section-title r-wipe" style={{ maxWidth: "20ch" }}>
           Reward volume and you get volume.
         </h2>
