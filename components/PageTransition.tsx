@@ -77,7 +77,7 @@ export default function PageTransition() {
 
   return (
     <div className="curtain" data-phase={phase} onTransitionEnd={onTransitionEnd} aria-hidden>
-      <LogoMark size={60} />
+      <LogoMark height={34} />
     </div>
   );
 }

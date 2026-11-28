@@ -5,8 +5,11 @@ import { beatAt, BEATS, type Beat, type Screen } from "./script";
 export const WIDTH = 144;
 export const HEIGHT = 108;
 
-/** The PBWoC mark. The merged pull request ends the day by assembling it on the wall. */
-const MARK = ["X.X.X", ".XXX.", "XXXXX", ".XXX.", "X.X.X"];
+/**
+ * The PBWoC mark, "<. >", in squares. The merged pull request ends the day by
+ * assembling it on the wall.
+ */
+const MARK = ["..X.....X..", ".X.......X.", "X.........X", ".X.......X.", "..X.X...X.."];
 const MARK_CELLS = MARK.flatMap((row, y) =>
   [...row].flatMap((cell, x) => (cell === "X" ? [{ x, y }] : [])),
 );
@@ -344,17 +347,17 @@ function reviewBubble(ctx: Ctx, time: number, elapsed: number) {
   }
 }
 
-/** Thirteen green squares leave the laptop and settle on the wall as the mark. */
+/** Green squares leave the laptop and settle on the wall as the mark. */
 function mark(ctx: Ctx, amount: number, fade: number) {
   if (amount <= 0 || fade <= 0) return;
   ctx.globalAlpha = fade;
   MARK_CELLS.forEach((cell, i) => {
     const arrive = ease((amount * 1.6 - i * 0.045) / 1);
-    const targetX = 101 + cell.x * 5;
-    const targetY = 9 + cell.y * 5;
+    const targetX = 95 + cell.x * 4;
+    const targetY = 11 + cell.y * 4;
     const x = 113 + (targetX - 113) * arrive + Math.sin(i * 2.1) * 10 * (1 - arrive) * arrive * 2;
     const y = 50 + (targetY - 50) * arrive;
-    if (arrive > 0) px(ctx, x, y, 4, 4, C.green);
+    if (arrive > 0) px(ctx, x, y, 3, 3, C.green);
   });
   ctx.globalAlpha = 1;
 }

@@ -4,23 +4,21 @@ import { launch } from "./lib.mjs";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 const BRAND = process.argv[2];
 const G = "#37FF00",
-  K = "#0D0D0D",
-  P = ["X.X.X", ".XXX.", "XXXXX", ".XXX.", "X.X.X"];
-const flake = (ox, oy, cell, gap) =>
-  P.flatMap((row, y) =>
-    [...row].map((c, x) =>
-      c === "X"
-        ? `<rect x="${ox + x * cell + gap / 2}" y="${oy + y * cell + gap / 2}" width="${cell - gap}" height="${cell - gap}" fill="${G}"/>`
-        : "",
-    ),
-  ).join("");
-// Tile: the mark on black, so the green never sits on a pale surface.
-const tile = (gap) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges"><rect width="32" height="32" fill="${K}"/>${flake(6, 6, 4, gap)}</svg>`;
-const bare = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" shape-rendering="crispEdges">${flake(0, 0, 4, 0.36)}</svg>`;
-writeFileSync("app/icon.svg", tile(0));
+  K = "#0D0D0D";
+const shape = JSON.parse(readFileSync("components/logo-shape.json", "utf8"));
+const glyph = `<path d="${shape.left}"/><path d="${shape.right}"/><circle cx="${shape.dot.cx}" cy="${shape.dot.cy}" r="${shape.dot.r}"/>`;
+// The mark on its own, and on a black square for anywhere the background is not ours.
+const bare = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${shape.width} ${shape.height}" fill="${G}">${glyph}</svg>`;
+const tile = () => {
+  const side = 200;
+  const scale = (side * 0.88) / shape.width;
+  const x = (side - shape.width * scale) / 2;
+  const y = (side - shape.height * scale) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}"><rect width="${side}" height="${side}" fill="${K}"/><g transform="translate(${x} ${y}) scale(${scale})" fill="${G}">${glyph}</g></svg>`;
+};
+writeFileSync("app/icon.svg", tile());
 writeFileSync(`${BRAND}/pbwoc-mark.svg`, bare);
-writeFileSync(`${BRAND}/pbwoc-tile.svg`, tile(0.36));
+writeFileSync(`${BRAND}/pbwoc-tile.svg`, tile());
 
 const fonts = readdirSync(".next/static/media")
   .filter((f) => f.endsWith(".woff2"))
@@ -43,16 +41,19 @@ async function shot(html, w, h, path, scale = 1, transparent = false) {
   await page.close();
 }
 const sized = (svg, px) => svg.replace("<svg", `<svg width="${px}" height="${px}"`);
-await shot(sized(tile(0), 32), 32, 32, `${BRAND}/favicon-32.png`);
-await shot(sized(tile(0.36), 180), 180, 180, "app/apple-icon.png");
-await shot(sized(tile(0.36), 512), 512, 512, `${BRAND}/pbwoc-tile-512.png`);
+// The mark is wider than it is tall, so it is sized by height.
+const mark = (h) =>
+  bare.replace("<svg", `<svg height="${h}" width="${(h * shape.width) / shape.height}"`);
+await shot(sized(tile(), 32), 32, 32, `${BRAND}/favicon-32.png`);
+await shot(sized(tile(), 180), 180, 180, "app/apple-icon.png");
+await shot(sized(tile(), 512), 512, 512, `${BRAND}/pbwoc-tile-512.png`);
 const lockup = (color) =>
-  `<div style="display:flex;align-items:center;gap:22px;padding:30px;font-weight:700;font-size:96px;letter-spacing:-.045em;color:${color};width:max-content">${sized(color === K ? tile(0.36) : bare, 96)}PBWoC</div>`;
-await shot(lockup("#fff"), 520, 160, `${BRAND}/pbwoc-lockup-on-dark.png`, 2, true);
-await shot(lockup(K), 520, 160, `${BRAND}/pbwoc-lockup-on-light.png`, 2, true);
+  `<div style="display:flex;align-items:center;gap:22px;padding:30px;font-weight:700;font-size:96px;letter-spacing:-.045em;color:${color};width:max-content">${mark(52)}PBWoC</div>`;
+await shot(lockup("#fff"), 640, 160, `${BRAND}/pbwoc-lockup-on-dark.png`, 2, true);
+await shot(lockup(K), 640, 160, `${BRAND}/pbwoc-lockup-on-light.png`, 2, true);
 await shot(
   `<div style="width:1200px;height:630px;background:${K};color:#fff;padding:72px 80px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between">
-  <div style="display:flex;align-items:center;gap:18px;font-weight:700;font-size:40px;letter-spacing:-.04em">${sized(bare, 44)}PBWoC</div>
+  <div style="display:flex;align-items:center;gap:18px;font-weight:700;font-size:40px;letter-spacing:-.04em">${mark(26)}PBWoC</div>
   <div><div style="font-weight:700;font-size:86px;line-height:.96;letter-spacing:-.045em">Most winter of code programs will take anything. <span style="color:${G}">This one will not.</span></div>
   <div style="margin-top:34px;font-size:28px;color:#9ba199">Point Blank Winter of Code. Maintainer registration is open.</div></div></div>`,
   1200,
@@ -77,7 +78,7 @@ head.writeUInt32LE(22, 18);
 writeFileSync("app/favicon.ico", Buffer.concat([head, png]));
 // One sheet to look at everything together.
 await shot(
-  `<div style="display:grid;grid-template-columns:1fr 1fr"><div style="background:${K};padding:40px;display:flex;align-items:center;gap:36px">${lockup("#fff")}${sized(tile(0), 32)}${sized(tile(0), 16)}</div><div style="background:#f1f3f0;padding:40px;display:flex;align-items:center;gap:36px">${lockup(K)}${sized(tile(0), 32)}${sized(tile(0), 16)}</div></div>`,
+  `<div style="display:grid;grid-template-columns:1fr 1fr"><div style="background:${K};padding:40px;display:flex;align-items:center;gap:36px">${lockup("#fff")}${sized(tile(), 32)}${sized(tile(), 16)}</div><div style="background:#f1f3f0;padding:40px;display:flex;align-items:center;gap:36px">${lockup(K)}${sized(tile(), 32)}${sized(tile(), 16)}</div></div>`,
   1500,
   240,
   `${BRAND}/logo-final.png`,
