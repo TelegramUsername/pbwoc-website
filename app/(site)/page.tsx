@@ -30,12 +30,12 @@ export default function Home() {
               care about them, and a chance to do some meaningful work together.
             </p>
             <div className="hero-in mt-9 flex flex-wrap gap-3" style={v(14)}>
-              <Link href="/apply" className="btn btn-solid btn-lg">
-                Register as a maintainer
+              <Link href="/register" className="btn btn-solid btn-lg">
+                Register
               </Link>
-              <Link href="/contribute" className="btn btn-line btn-lg">
-                Register as a contributor
-              </Link>
+              <a href="#why" className="btn btn-line btn-lg">
+                Why PBWoC
+              </a>
             </div>
             <p className="meta hero-in mt-8" style={v(15)}>
               Maintainer registration is open until 10 December.
