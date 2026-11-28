@@ -6,15 +6,15 @@ const BRAND = process.argv[2];
 const G = "#37FF00",
   K = "#0D0D0D";
 const shape = JSON.parse(readFileSync("components/logo-shape.json", "utf8"));
-const glyph = `<path d="${shape.left}"/><path d="${shape.right}"/><circle cx="${shape.dot.cx}" cy="${shape.dot.cy}" r="${shape.dot.r}"/>`;
-// The mark on its own, and on a black square for anywhere the background is not ours.
-const bare = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${shape.width} ${shape.height}" fill="${G}">${glyph}</svg>`;
+const art = `<path d="${shape.flake}" fill="#fff" fill-rule="evenodd"/><g transform="translate(${shape.glyph.x} ${shape.glyph.y})" fill="${G}"><path d="${shape.glyph.left}"/><path d="${shape.glyph.right}"/><circle cx="${shape.glyph.dot.cx}" cy="${shape.glyph.dot.cy}" r="${shape.glyph.dot.r}"/></g>`;
+// The mark on its own (for dark backgrounds), and on a black square for anywhere else.
+const bare = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${shape.width} ${shape.height}">${art}</svg>`;
 const tile = () => {
-  const side = 200;
-  const scale = (side * 0.88) / shape.width;
+  const side = 1200;
+  const scale = (side * 0.8) / Math.max(shape.width, shape.height);
   const x = (side - shape.width * scale) / 2;
   const y = (side - shape.height * scale) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}"><rect width="${side}" height="${side}" fill="${K}"/><g transform="translate(${x} ${y}) scale(${scale})" fill="${G}">${glyph}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}"><rect width="${side}" height="${side}" fill="${K}"/><g transform="translate(${x} ${y}) scale(${scale})">${art}</g></svg>`;
 };
 writeFileSync("app/icon.svg", tile());
 writeFileSync(`${BRAND}/pbwoc-mark.svg`, bare);
@@ -41,19 +41,18 @@ async function shot(html, w, h, path, scale = 1, transparent = false) {
   await page.close();
 }
 const sized = (svg, px) => svg.replace("<svg", `<svg width="${px}" height="${px}"`);
-// The mark is wider than it is tall, so it is sized by height.
 const mark = (h) =>
   bare.replace("<svg", `<svg height="${h}" width="${(h * shape.width) / shape.height}"`);
 await shot(sized(tile(), 32), 32, 32, `${BRAND}/favicon-32.png`);
 await shot(sized(tile(), 180), 180, 180, "app/apple-icon.png");
 await shot(sized(tile(), 512), 512, 512, `${BRAND}/pbwoc-tile-512.png`);
 const lockup = (color) =>
-  `<div style="display:flex;align-items:center;gap:22px;padding:30px;font-weight:700;font-size:96px;letter-spacing:-.045em;color:${color};width:max-content">${mark(52)}PBWoC</div>`;
-await shot(lockup("#fff"), 640, 160, `${BRAND}/pbwoc-lockup-on-dark.png`, 2, true);
-await shot(lockup(K), 640, 160, `${BRAND}/pbwoc-lockup-on-light.png`, 2, true);
+  `<div style="display:flex;align-items:center;gap:22px;padding:30px;font-weight:700;font-size:96px;letter-spacing:-.045em;color:${color};width:max-content">${color === K ? sized(tile(), 104) : mark(104)}PBWoC</div>`;
+await shot(lockup("#fff"), 560, 170, `${BRAND}/pbwoc-lockup-on-dark.png`, 2, true);
+await shot(lockup(K), 560, 170, `${BRAND}/pbwoc-lockup-on-light.png`, 2, true);
 await shot(
   `<div style="width:1200px;height:630px;background:${K};color:#fff;padding:72px 80px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between">
-  <div style="display:flex;align-items:center;gap:18px;font-weight:700;font-size:40px;letter-spacing:-.04em">${mark(26)}PBWoC</div>
+  <div style="display:flex;align-items:center;gap:18px;font-weight:700;font-size:40px;letter-spacing:-.04em">${mark(52)}PBWoC</div>
   <div><div style="font-weight:700;font-size:86px;line-height:.96;letter-spacing:-.045em">Most winter of code programs will take anything. <span style="color:${G}">This one will not.</span></div>
   <div style="margin-top:34px;font-size:28px;color:#9ba199">Point Blank Winter of Code. Maintainer registration is open.</div></div></div>`,
   1200,
