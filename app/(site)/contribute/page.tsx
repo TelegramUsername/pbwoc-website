@@ -24,7 +24,7 @@ export default function ContributePage() {
   return (
     <PageShell
       title="Contribute"
-      lede="Contributor applications are not open yet. They open once the project list is published, and that list is published once. Leave your email and we will tell you the day it is out."
+      lede="Contributor registration is not open yet. Selected projects are announced on 16 December, and the contribution window runs from then until 31 December. Leave your email and we will tell you the day it opens."
       prose={false}
     >
       <SubmissionForm
@@ -35,7 +35,7 @@ export default function ContributePage() {
         successBody="We will email you when the project list is published and applications open. Nothing before that."
       />
       <p className="form-intro mt-12">
-        In the meantime, <Link href="/how-it-works">see how the program runs</Link>.
+        In the meantime, read <Link href="/contributors">how to get in</Link>.
       </p>
     </PageShell>
   );

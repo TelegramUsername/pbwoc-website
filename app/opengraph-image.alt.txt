@@ -1,1 +1,1 @@
-PBWoC: Most winter of code programs will take anything. This one will not.
+PBWoC: A winter of code where maintainers matter as much as contributors.

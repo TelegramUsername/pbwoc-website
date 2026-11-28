@@ -18,11 +18,11 @@ export const metadata: Metadata = {
     template: "%s | PBWoC",
   },
   description:
-    "A winter of code that publishes its standard before it opens. Maintainer first, no leaderboard, one project list.",
+    "A small open source winter program run by Point Blank. Handpicked projects, maintainers who choose who they mentor, and no leaderboard.",
   openGraph: {
     title: "Point Blank Winter of Code",
     description:
-      "A winter of code that publishes its standard before it opens. Maintainer first, no leaderboard, one project list.",
+      "A small open source winter program run by Point Blank. Handpicked projects, maintainers who choose who they mentor, and no leaderboard.",
     type: "website",
   },
 };

@@ -100,7 +100,7 @@ export default function Timeline() {
         role="tablist"
         aria-label="Program timeline"
         onKeyDown={onKeyDown}
-        style={{ "--progress": progress } as React.CSSProperties}
+        style={{ "--progress": progress, "--count": STAGES.length } as React.CSSProperties}
       >
         {STAGES.map((item, index) => {
           const state =

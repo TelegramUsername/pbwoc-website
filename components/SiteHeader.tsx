@@ -2,8 +2,8 @@ import Link from "@/components/Link";
 import { LogoMark } from "@/components/Logo";
 
 const links = [
-  { href: "/about", label: "About" },
-  { href: "/how-it-works", label: "How it works" },
+  { href: "/maintainers", label: "Maintainers" },
+  { href: "/contributors", label: "Contributors" },
   { href: "/rules", label: "Rules" },
   { href: "/help", label: "Help" },
   { href: "/sponsor", label: "Get featured" },

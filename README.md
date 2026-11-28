@@ -66,8 +66,11 @@ placeholders until the organisers settle the real numbers.
 message it has already sent in the last day. If the database is down the limiter lets requests
 through instead of locking everyone out.
 
-**Timeline.** The dates live in `content/timeline.ts` and nowhere else. The timeline on How it
-works reads them and works out in the browser which stage today falls in.
+**Copy.** The wording of the home page, For maintainers, For contributors and Rules comes from
+the team's Notion pages ("Website Content"). When it changes there, it is copied in here by hand.
+
+**Timeline.** The dates live in `content/timeline.ts` and nowhere else. The timeline on the home
+page reads them and works out in the browser which stage today falls in.
 
 **Pixel drawings.** Everything in `components/pixel` is painted on a small canvas and scaled up
 by whole pixels. `PixelCanvas` handles sizing and only animates while on screen. The hero's day

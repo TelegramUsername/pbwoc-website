@@ -17,8 +17,8 @@ export const launch = () => chromium.launch({ channel: "chrome" });
 
 export const ROUTES = [
   "/",
-  "/about",
-  "/how-it-works",
+  "/maintainers",
+  "/contributors",
   "/register",
   "/help",
   "/rules",

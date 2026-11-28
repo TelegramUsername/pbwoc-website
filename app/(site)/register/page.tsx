@@ -36,8 +36,9 @@ export default function RegisterPage() {
               Contributor <span className="role-badge">Coming soon</span>
             </h2>
             <p>
-              You want to spend the winter working on a real project with the people who maintain
-              it. Applications open once the project list is published.
+              You want to work on a real open source project with the people who maintain it.
+              Selected projects are announced on 16 December and the contribution window opens the
+              same day.
             </p>
             <Link href="/contribute" className="role-link">
               Tell me when it opens

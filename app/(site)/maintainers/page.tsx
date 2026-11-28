@@ -1,0 +1,159 @@
+import type { Metadata } from "next";
+import Link from "@/components/Link";
+import PageShell from "@/components/PageShell";
+
+export const metadata: Metadata = {
+  title: "For maintainers",
+  description:
+    "What Point Blank Winter of Code offers maintainers, how it works, and what we ask of you.",
+};
+
+export default function MaintainersPage() {
+  return (
+    <PageShell
+      label="For maintainers"
+      title="You have put time into building something. Let's help more people become part of it."
+      sentence
+    >
+      <section>
+        <h2>Why we are doing this</h2>
+        <p>
+          If you have maintained a project during KWoC or GSSoC, you probably know what we are
+          talking about.
+        </p>
+        <p>
+          Your notifications are full of &quot;/assign me&quot; comments. Pull requests come in
+          fixing things that don&apos;t really need fixing. Sometimes, people submit code without
+          even taking the time to understand the project.
+        </p>
+        <p>
+          Some of us have been contributors in these programs. Some of us have mentored people too.
+          We know how exciting they can be, and we know how frustrating things can get.
+        </p>
+        <p>
+          The problem isn&apos;t the contributors. Most people join these programs because they
+          genuinely want to learn and work on open source. The problem is what these programs
+          encourage people to chase.
+        </p>
+        <p>
+          When you give points for pull requests and put people on a leaderboard, people naturally
+          start chasing those numbers. GSSoC&apos;s own organisers have had to warn people about
+          leaderboard spam. KWoC has also accepted projects with very little activity or structure.
+        </p>
+        <p>We don&apos;t think that&apos;s what open source should be about.</p>
+        <p>
+          A project doesn&apos;t grow because someone opens ten pull requests in a week. It grows
+          when someone understands the code, keeps contributing, helps others and eventually becomes
+          someone you can trust with the project.
+        </p>
+        <p>That&apos;s what we want to encourage through PBWoC.</p>
+        <p>
+          We are keeping the program small, checking every project before accepting it, and opening
+          it to contributors from across the world.
+        </p>
+      </section>
+
+      <section>
+        <h2>What you get</h2>
+        <ul>
+          <li>
+            <b>You choose who works with you.</b> You get to select contributors based on their
+            short proposal and who have already spent time exploring and working on your project.
+            You won&apos;t be assigned people randomly.
+          </li>
+          <li>
+            <b>Fewer unnecessary pull requests.</b> No leaderboards, no points and no rewards for
+            opening more PRs. Our moderators will help deal with obvious spam on your repository
+            very strictly.
+          </li>
+          <li>
+            <b>Help when you need it.</b> Our team can help you improve documentation, security
+            basics and your contributing guide.
+          </li>
+          <li>
+            <b>More people discovering your project.</b> We will promote every selected project on
+            Hacker News, Reddit and LinkedIn. Your project will also have its own public profile on
+            our website.
+          </li>
+          <li>
+            <b>A chance to meet other maintainers.</b> You will be invited to our maintainers&apos;
+            meetup in Bengaluru. There will also be PBWoC merchandise.
+          </li>
+          <li>
+            <b>A report at the end.</b> You will receive a short report covering what happened in
+            your repository during the program.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>How it works</h2>
+        <ol>
+          <li>
+            <b>Register your project or organisation.</b> If you maintain multiple repositories, you
+            can register as an organisation. If you maintain one project, you can register it
+            individually.
+          </li>
+          <li>
+            <b>Tell us how people can contribute.</b> You can share a list of ideas, group
+            repositories into different levels or simply let contributors explore the project
+            themselves. We are happy to go with what works best for you.
+          </li>
+          <li>
+            <b>16–31 December: Contribution window.</b> Contributors can start working on your
+            issues. They will also send you a short note explaining why they want to work with your
+            project.
+          </li>
+          <li>
+            <b>1–7 January: Choose your contributors.</b> Go through the contributions and pick the
+            people you would like to mentor. We will discuss the number of contributors with you
+            beforehand, keeping your project and availability in mind.
+          </li>
+          <li>
+            <b>10 January–10 February: Coding period.</b> Start with a call with each contributor
+            and agree on what they will work on. After that, we expect around 4–5 hours of your time
+            every week.
+          </li>
+          <li>
+            <b>End of February: Nominations.</b> You will have a fixed number of nomination slots,
+            which we will decide together beforehand. For example, an organisation might get five
+            slots, while an individual project might get one. Pick the people who genuinely made a
+            difference to your project, not the people who simply opened the most pull requests. We
+            will send nominated contributors a PBWoC jacket and goodies.
+          </li>
+          <li>
+            <b>Share your feedback.</b> Every contributor you mentor should receive a few honest
+            lines about their work, whether or not they get nominated. We want everyone to leave
+            knowing what they did well and where they can improve.
+          </li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>What we ask of you</h2>
+        <ul>
+          <li>
+            Your project should meet our requirements. People should actually use it, and it should
+            have proper documentation, a license, a code of conduct and a contributing guide.
+          </li>
+          <li>Please try to reply to contributors within three working days.</li>
+          <li>
+            Choose and nominate people based on their work, not their college or personal
+            connections.
+          </li>
+          <li>
+            If things get busy and you cannot continue mentoring, just let us know early. We will
+            work something out.
+          </li>
+        </ul>
+      </section>
+
+      <section className="page-cta">
+        <Link href="/apply" className="btn btn-solid btn-lg">
+          Register your project or organisation
+        </Link>
+        <p>Registration closes on 10 December.</p>
+      </section>
+    </PageShell>
+  );
+}

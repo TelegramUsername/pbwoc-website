@@ -31,7 +31,7 @@ const faq = [
   },
   {
     q: "My repository is new. Can I register it?",
-    a: "Probably not this time. We look for real users and for open issues that are at least two to three months old.",
+    a: "Probably not this time. People should actually use the project, and it needs proper documentation, a license, a code of conduct and a contributing guide.",
   },
 ];
 

@@ -1,6 +1,6 @@
 /**
  * The program's dates. This is the only place they are written down: the timeline on the
- * How it works page reads from here, including working out which stage is happening today.
+ * home page reads from here, including working out which stage is happening today.
  *
  * `start` and `end` are in Indian time. `when` is what people read, so the two must agree.
  */
@@ -20,47 +20,56 @@ export type Stage = {
 export const STAGES: Stage[] = [
   {
     id: "registration",
-    title: "Project registration",
-    when: "30 November to 15 December",
+    title: "Maintainer registration",
+    when: "30 Nov to 10 Dec",
     start: "2026-11-30T00:00:00+05:30",
-    end: "2026-12-15T23:59:59+05:30",
+    end: "2026-12-10T23:59:59+05:30",
     who: ["maintainers"],
-    body: "Maintainers register their projects. A person reads every one and checks it against the bar, and every one gets a reply.",
+    body: "Maintainers register a project or an organisation. Registration opens on 30 November and closes on 10 December.",
   },
   {
-    id: "list",
-    title: "Project list published",
-    when: "16 December",
+    id: "announced",
+    title: "Projects announced",
+    when: "16 Dec",
     start: "2026-12-16T00:00:00+05:30",
     end: "2026-12-16T12:00:00+05:30",
     who: ["maintainers", "contributors"],
-    body: "The accepted projects go up together, once. Nothing is added afterwards, so you can read the whole list before choosing.",
+    body: "Selected projects and organisations are announced.",
   },
   {
     id: "contributions",
     title: "Contribution window",
-    when: "16 to 31 December",
+    when: "16 to 31 Dec",
     start: "2026-12-16T12:00:00+05:30",
     end: "2026-12-31T23:59:59+05:30",
     who: ["contributors"],
-    body: "Contributors pick a project, make real contributions to it, and write a short reason for wanting to work on it. Not a long proposal.",
+    body: "Explore projects, make contributions and tell maintainers why you want to work with them.",
   },
   {
     id: "selection",
     title: "Maintainers choose",
-    when: "First week of January",
+    when: "1 to 7 Jan",
     start: "2027-01-01T00:00:00+05:30",
-    end: "2027-01-10T23:59:59+05:30",
+    end: "2027-01-07T23:59:59+05:30",
     who: ["maintainers", "contributors"],
-    body: "Each maintainer picks contributors from the people who turned up and did the work. Then the final list of contributors is published.",
+    body: "Maintainers choose their contributors. Selected contributors are announced on 10 January.",
   },
   {
     id: "coding",
     title: "Coding period",
-    when: "Mid January onwards",
-    start: "2027-01-11T00:00:00+05:30",
-    end: "2027-03-10T23:59:59+05:30",
+    when: "10 Jan to 10 Feb",
+    start: "2027-01-10T00:00:00+05:30",
+    end: "2027-02-10T23:59:59+05:30",
     who: ["maintainers", "contributors"],
-    body: "One to two months. Contributors work on their project with its maintainers. At the end, work is judged on what was done, with written feedback, and not on a count of pull requests.",
+    body: "Contributors work on their project with its maintainer.",
+  },
+  {
+    id: "nominations",
+    title: "Nominations and report",
+    when: "End of Feb",
+    start: "2027-02-22T00:00:00+05:30",
+    end: "2027-02-28T23:59:59+05:30",
+    who: ["maintainers", "contributors"],
+    body: "Maintainers nominate their best contributors. We publish the final report.",
   },
 ];

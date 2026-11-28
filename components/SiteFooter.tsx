@@ -3,8 +3,8 @@ import { LogoMark } from "@/components/Logo";
 import { CONTACT_EMAIL } from "@/content/site";
 
 const links = [
-  { href: "/about", label: "About" },
-  { href: "/how-it-works", label: "How it works" },
+  { href: "/maintainers", label: "For maintainers" },
+  { href: "/contributors", label: "For contributors" },
   { href: "/register", label: "Register" },
   { href: "/rules", label: "Rules" },
   { href: "/help", label: "Help" },
@@ -37,11 +37,6 @@ export default function SiteFooter() {
             </Link>
           ))}
         </nav>
-      </div>
-      <div className="wrap pb-8">
-        <p className="text-[0.8125rem] text-mist-5">
-          Draft. Dates, rules and the code of conduct are not final yet.
-        </p>
       </div>
     </footer>
   );

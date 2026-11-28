@@ -1,15 +1,22 @@
 import Words from "@/components/Words";
 
 export default function PageShell({
+  label,
   title,
   lede,
+  sentence = false,
   prose = true,
   wide = false,
   banner,
   children,
 }: {
+  /** A short line above the title, saying who the page is for. */
+  label?: string;
   title: string;
-  lede: string;
+  /** Optional line under the title. */
+  lede?: string;
+  /** Set for titles that are a sentence or two, which need smaller type. */
+  sentence?: boolean;
   /** Long-form text styling. Forms turn it off. */
   prose?: boolean;
   /** Use the full page width, for pages with something beside the main column. */
@@ -22,12 +29,18 @@ export default function PageShell({
     <>
       <div className="on-ink page-hero">
         <div className="wrap">
-          <h1 className="display-xl page-title">
+          {label && <p className="page-label hero-in">{label}</p>}
+          <h1 className={sentence ? "display-lg page-sentence" : "display-xl page-title"}>
             <Words text={title} />
           </h1>
-          <p className="lede hero-in mt-6 text-mist-2" style={{ "--i": 4 } as React.CSSProperties}>
-            {lede}
-          </p>
+          {lede && (
+            <p
+              className="lede hero-in mt-6 text-mist-2"
+              style={{ "--i": 4 } as React.CSSProperties}
+            >
+              {lede}
+            </p>
+          )}
           {banner && (
             <div className="hero-in mt-12" style={{ "--i": 7 } as React.CSSProperties}>
               {banner}
