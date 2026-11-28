@@ -104,3 +104,11 @@ npx netlify-cli deploy --build --prod
 
 The three variables above are set on the Netlify project. Netlify refuses to deploy Next.js
 versions with known critical vulnerabilities, so keep `next` current.
+
+## License
+
+The code is released under the [MIT License](LICENSE).
+
+Two things in the repository are not ours to relicense: the Archivo typeface in `app/fonts` and
+`public/fonts` is under the SIL Open Font License, and the Point Blank and PBWoC names and logo
+remain Point Blank's.
