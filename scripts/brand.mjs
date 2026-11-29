@@ -53,15 +53,15 @@ await shot(lockup(K), 560, 170, `${BRAND}/pbwoc-lockup-on-light.png`, 2, true);
 await shot(
   `<div style="width:1200px;height:630px;background:${K};color:#fff;padding:72px 80px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between">
   <div style="display:flex;align-items:center;gap:18px;font-weight:700;font-size:40px;letter-spacing:-.04em">${mark(52)}PBWoC</div>
-  <div><div style="font-weight:700;font-size:76px;line-height:.98;letter-spacing:-.045em">A winter of code where maintainers matter as much as contributors.</div>
-  <div style="margin-top:34px;font-size:28px;color:#9ba199">Point Blank Winter of Code 2026. No leaderboards, no points.</div></div></div>`,
+  <div><div style="font-weight:700;font-size:70px;line-height:.98;letter-spacing:-.045em">Forget contributions that mean nothing beyond a green square on GitHub.</div>
+  <div style="margin-top:34px;font-size:28px;color:#9ba199">Point Blank Winter of Code 2026. Open source, the way it should be.</div></div></div>`,
   1200,
   630,
   "app/opengraph-image.png",
 );
 writeFileSync(
   "app/opengraph-image.alt.txt",
-  "PBWoC: A winter of code where maintainers matter as much as contributors.",
+  "PBWoC: Forget contributions that mean nothing beyond a green square on GitHub.",
 );
 // A PNG wrapped in an ICO container, for browsers that still ask for /favicon.ico.
 const png = readFileSync(`${BRAND}/favicon-32.png`);

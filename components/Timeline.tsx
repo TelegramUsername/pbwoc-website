@@ -32,11 +32,9 @@ function daysUntil(now: number, then: number) {
 /** One line saying where the program is today. */
 function standing(now: number): string {
   const index = stageAt(now);
-  if (now < STARTS[index]) {
-    return `${STAGES[index].title} ${index === 0 ? "opens" : "starts"} ${daysUntil(now, STARTS[index])}.`;
-  }
+  if (now < STARTS[index]) return `Next: ${STAGES[index].title} ${daysUntil(now, STARTS[index])}.`;
   if (now > ENDS[index]) return "This edition has finished.";
-  return `Happening now: ${STAGES[index].title.toLowerCase()}.`;
+  return `Now: ${STAGES[index].title}.`;
 }
 
 const FILTERS: { value: Audience | null; label: string }[] = [
