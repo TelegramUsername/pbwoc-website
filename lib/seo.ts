@@ -15,7 +15,7 @@ export const OPEN_GRAPH = {
       url: "/opengraph-image.png",
       width: 1200,
       height: 630,
-      alt: "PBWoC: Forget contributions that mean nothing beyond a green square on GitHub.",
+      alt: "PBWoC: A winter of code where maintainers matter as much as contributors.",
     },
   ],
 };
