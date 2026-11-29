@@ -1,4 +1,5 @@
 import { db, mongoConfigured } from "./mongo";
+import { withinHourlyLimit, type Bucket } from "./rate-limit";
 import { COLLECTIONS, STATUSES, type Kind } from "./statuses";
 import { EMAIL_PATTERN } from "./validate";
 
@@ -28,7 +29,24 @@ function clean(value: unknown): string {
   return typeof value === "string" ? value.trim().slice(0, MAX_FIELD) : "";
 }
 
-export async function saveSubmission(kind: Kind, body: unknown): Promise<SubmissionResult> {
+/** The whole of a form endpoint: read the request, save it, and answer. */
+export async function answerSubmission(request: Request, kind: Kind, bucket: Bucket) {
+  const body = await request.json().catch(() => null);
+  const result = await saveSubmission(kind, body, () => withinHourlyLimit(request.headers, bucket));
+  return result.ok
+    ? Response.json({ ok: true })
+    : Response.json({ error: result.error }, { status: result.status });
+}
+
+/**
+ * `withinLimit` is asked only once the submission is known to be valid, so a form sent
+ * with a mistake in it does not use up the sender's allowance for the hour.
+ */
+export async function saveSubmission(
+  kind: Kind,
+  body: unknown,
+  withinLimit: () => Promise<boolean> = async () => true,
+): Promise<SubmissionResult> {
   if (typeof body !== "object" || body === null) {
     return { ok: false, status: 400, error: "Invalid request body." };
   }
@@ -64,6 +82,14 @@ export async function saveSubmission(kind: Kind, body: unknown): Promise<Submiss
 
   if (!EMAIL_PATTERN.test(doc.email)) {
     return { ok: false, status: 400, error: "That email address does not look valid." };
+  }
+
+  if (!(await withinLimit())) {
+    return {
+      ok: false,
+      status: 429,
+      error: "Too many submissions from this address. Try again in an hour.",
+    };
   }
 
   if (!mongoConfigured()) {

@@ -36,6 +36,16 @@ function isFilled(field: Field, value: string) {
   return v.length > 1;
 }
 
+/** What is wrong with an answer, in words for the person filling the form in. */
+function problemWith(field: Field, value: string): string | null {
+  const v = value.trim();
+  if (!v) return field.required ? "This one is needed." : null;
+  if (field.type === "email" && !EMAIL_PATTERN.test(v)) {
+    return "That email address does not look valid.";
+  }
+  return field.required && !isFilled(field, v) ? "That looks too short." : null;
+}
+
 function Tick({ on }: { on: boolean }) {
   return (
     <svg
@@ -67,6 +77,7 @@ export default function SubmissionForm({
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
+  const [problems, setProblems] = useState<Record<string, string>>({});
 
   const required = useMemo(() => fields.filter((f) => f.required), [fields]);
   const doneCount = required.filter((f) => isFilled(f, values[f.name] ?? "")).length;
@@ -75,6 +86,24 @@ export default function SubmissionForm({
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+
+    // Checked here first, so nothing is sent until the form can actually be accepted.
+    const found: Record<string, string> = {};
+    for (const field of fields) {
+      if (field.type === "list") continue;
+      const problem = problemWith(field, values[field.name] ?? "");
+      if (problem) found[field.name] = problem;
+    }
+    setProblems(found);
+    const first = Object.keys(found)[0];
+    if (first) {
+      const count = Object.keys(found).length;
+      setError(
+        count === 1 ? "One answer above needs a look." : `${count} answers above need a look.`,
+      );
+      document.getElementById(`field-${first}`)?.focus();
+      return;
+    }
 
     const box = agreement && event.currentTarget.elements.namedItem(agreement.name);
     if (agreement && box instanceof HTMLInputElement && !box.checked) {
@@ -137,16 +166,27 @@ export default function SubmissionForm({
       {fields.map((field) => {
         const id = `field-${field.name}`;
         const value = values[field.name] ?? "";
+        const problem = problems[field.name];
+        const describedBy =
+          [field.hint && `${id}-hint`, problem && `${id}-problem`].filter(Boolean).join(" ") ||
+          undefined;
         const shared = {
           id,
           name: field.name,
           value,
           required: field.required,
           placeholder: field.placeholder,
-          "aria-describedby": field.hint ? `${id}-hint` : undefined,
+          "aria-describedby": describedBy,
+          "aria-invalid": problem ? true : undefined,
           className: "input",
-          onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-            setValues((prev) => ({ ...prev, [field.name]: e.target.value })),
+          onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+            setValues((prev) => ({ ...prev, [field.name]: e.target.value }));
+            if (problem) {
+              setProblems((prev) =>
+                Object.fromEntries(Object.entries(prev).filter(([name]) => name !== field.name)),
+              );
+            }
+          },
         };
 
         return (
@@ -173,6 +213,11 @@ export default function SubmissionForm({
               <textarea {...shared} rows={field.rows ?? 4} />
             ) : (
               <input {...shared} type={field.type ?? "text"} />
+            )}
+            {problem && (
+              <p id={`${id}-problem`} className="field-problem">
+                {problem}
+              </p>
             )}
           </div>
         );
