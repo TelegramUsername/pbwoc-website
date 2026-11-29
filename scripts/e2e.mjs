@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { MongoClient } from "mongodb";
 import { launch, loadEnv } from "./lib.mjs";
 
-const base = process.argv[2] ?? "http://localhost:3000";
+const base = process.argv[2] ?? "http://localhost:3000/woc";
 const env = loadEnv();
 const marker = `e2e-${Date.now()}`;
 

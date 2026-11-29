@@ -49,7 +49,7 @@ export default function Dashboard({
       [tab]: prev[tab].map((e) => (e.id === id ? { ...e, ...change } : e)),
     }));
     try {
-      const response = await fetch(`/api/admin/applications/${id}`, {
+      const response = await fetch(`/woc/api/admin/applications/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kind: tab, ...change }),
