@@ -1,16 +1,13 @@
-import type { Metadata } from "next";
 import Link from "@/components/Link";
 import PageShell from "@/components/PageShell";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "For maintainers",
-  description:
-    "What Point Blank Winter of Code offers maintainers, how it works, and what we ask of you.",
-};
+export const metadata = pageMeta("/maintainers");
 
 export default function MaintainersPage() {
   return (
     <PageShell
+      path="/maintainers"
       label="For maintainers"
       title="You have put time into building something. Let's help more people become a part of it."
       sentence

@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
 import Link from "@/components/Link";
 import PageShell from "@/components/PageShell";
 import SubmissionForm, { type Field } from "@/components/SubmissionForm";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contribute",
-  description:
-    "Contributor applications for Point Blank Winter of Code open once the project list is published.",
-};
+export const metadata = pageMeta("/contribute");
 
 const fields: Field[] = [
   {
@@ -23,6 +19,7 @@ const fields: Field[] = [
 export default function ContributePage() {
   return (
     <PageShell
+      path="/contribute"
       title="Contribute"
       lede="Contributor registration is not open yet. Selected projects are announced on 16 December, and the contribution window runs from then until 31 December. Leave your email and we will tell you the day it opens."
       prose={false}

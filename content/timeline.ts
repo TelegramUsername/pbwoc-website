@@ -92,3 +92,17 @@ export const STAGES: Stage[] = [
     body: "Maintainers nominate their best contributors. We publish the final report.",
   },
 ];
+
+const FULL_DAY = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Asia/Kolkata",
+});
+
+/** A stage's first or last day written out with its year, as in "10 December 2026". */
+export function dayOf(id: string, edge: "start" | "end" = "start"): string {
+  const stage = STAGES.find((item) => item.id === id);
+  if (!stage) throw new Error(`No stage called ${id}`);
+  return FULL_DAY.format(new Date(stage[edge]));
+}

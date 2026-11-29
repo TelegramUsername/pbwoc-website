@@ -1,9 +1,14 @@
+import JsonLd from "@/components/JsonLd";
 import Link from "@/components/Link";
 import WinterDay from "@/components/pixel/WinterDay";
 import Reveal from "@/components/Reveal";
 import Timeline from "@/components/Timeline";
 import Words from "@/components/Words";
 import { SO_FAR } from "@/content/home";
+import { pageMeta } from "@/lib/seo";
+import { programGraph } from "@/lib/structured-data";
+
+export const metadata = pageMeta("/");
 
 const v = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
@@ -12,6 +17,7 @@ export default function Home() {
 
   return (
     <>
+      <JsonLd data={programGraph()} />
       <section className="wrap hero-fit">
         <div className="grid gap-12 lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-center lg:gap-16">
           <div>

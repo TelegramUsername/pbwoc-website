@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
 import Link from "@/components/Link";
+import JsonLd from "@/components/JsonLd";
 import PageShell from "@/components/PageShell";
+import { pageMeta } from "@/lib/seo";
+import { faqPage } from "@/lib/structured-data";
 
-export const metadata: Metadata = { title: "Help" };
+export const metadata = pageMeta("/help");
 
 const faq = [
   {
@@ -37,7 +39,8 @@ const faq = [
 
 export default function HelpPage() {
   return (
-    <PageShell title="Help" lede="Short answers to what people ask first.">
+    <PageShell path="/help" title="Help" lede="Short answers to what people ask first.">
+      <JsonLd data={faqPage(faq)} />
       <div className="faq">
         {faq.map((item) => (
           <details key={item.q}>

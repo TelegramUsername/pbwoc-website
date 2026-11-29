@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/auth";
 import { loadEntries } from "@/lib/admin-data";
@@ -6,7 +5,6 @@ import { KINDS, type Entry, type Kind } from "@/lib/statuses";
 import { mongoConfigured } from "@/lib/mongo";
 import Dashboard from "@/components/admin/Dashboard";
 
-export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {

@@ -69,6 +69,14 @@ through instead of locking everyone out.
 **Copy.** The wording of the home page, For maintainers, For contributors and Rules comes from
 the team's Notion pages ("Website Content"). When it changes there, it is copied in here by hand.
 
+**Search and AI assistants.** `content/pages.ts` lists every public page with its title and
+description. Page metadata (`lib/seo.ts`), `sitemap.xml`, the breadcrumbs and `llms.txt` are all
+built from that list, so a new page is added there first. The structured data is in
+`lib/structured-data.ts`: the organisation, the site and the program with its stages on the home
+page, the questions on Help, breadcrumbs everywhere else. None of it may say anything the pages do
+not, and its dates come from `content/timeline.ts`. `/admin` and `/api` are sent with a noindex
+header from `next.config.ts`.
+
 **Timeline.** The dates live in `content/timeline.ts` and nowhere else. The timeline on the home
 page reads them and works out in the browser which stage today falls in.
 

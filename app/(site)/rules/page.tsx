@@ -1,11 +1,8 @@
-import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
 import { CONTACT_EMAIL } from "@/content/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Rules and code of conduct",
-  description: "The rules and code of conduct for everyone taking part in PBWoC.",
-};
+export const metadata = pageMeta("/rules");
 
 const sources = [
   [
@@ -35,6 +32,7 @@ const sources = [
 export default function RulesPage() {
   return (
     <PageShell
+      path="/rules"
       title="Rules and code of conduct"
       lede="These rules apply to everyone participating in PBWoC. Individual projects may also have their own code of conduct and contribution guidelines. Please follow those too. If a project's rules are stricter than ours, follow the project's rules."
     >

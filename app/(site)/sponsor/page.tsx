@@ -1,12 +1,8 @@
-import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
 import SubmissionForm, { type Field } from "@/components/SubmissionForm";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Get featured",
-  description:
-    "Support Point Blank Winter of Code. Contributions go towards prizes and gifts for participants.",
-};
+export const metadata = pageMeta("/sponsor");
 
 const fields: Field[] = [
   { name: "name", label: "Your name", required: true },
@@ -26,6 +22,7 @@ const fields: Field[] = [
 export default function SponsorPage() {
   return (
     <PageShell
+      path="/sponsor"
       title="Get featured"
       lede="Contributions go to prizes and gifts for the people doing the work. How good those prizes are depends on what comes in. Leave your details and someone from Point Blank will get in touch."
       prose={false}

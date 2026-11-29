@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { pageAt } from "@/content/pages";
+import { SITE_NAME, SITE_URL } from "@/content/site";
+import { OPEN_GRAPH } from "@/lib/seo";
 import "./globals.css";
 
 // Archivo (SIL Open Font License), bundled so a build never depends on reaching Google.
@@ -11,20 +14,19 @@ const archivo = localFont({
   display: "swap",
 });
 
+// What a page falls back to when it sets nothing itself: the 404 and the admin. Public
+// pages get theirs, canonical address included, from pageMeta().
+const home = pageAt("/");
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://pbwoc.netlify.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Point Blank Winter of Code",
-    template: "%s | PBWoC",
+    default: home.title,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "A small open source winter program run by Point Blank. Handpicked projects, maintainers who choose who they mentor, and no leaderboard.",
-  openGraph: {
-    title: "Point Blank Winter of Code",
-    description:
-      "A small open source winter program run by Point Blank. Handpicked projects, maintainers who choose who they mentor, and no leaderboard.",
-    type: "website",
-  },
+  description: home.description,
+  applicationName: SITE_NAME,
+  openGraph: { ...OPEN_GRAPH, title: home.title, description: home.description },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

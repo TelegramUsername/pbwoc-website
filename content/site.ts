@@ -7,3 +7,13 @@ export const CONTACT_EMAIL = "contact@pointblank.club";
 export const NOREPLY_EMAIL = "noreply@pointblank.club";
 
 export const SITE_URL = "https://pbwoc.netlify.app";
+
+export const SITE_NAME = "Point Blank Winter of Code";
+export const SITE_SHORT_NAME = "PBWoC";
+
+/** The edition this site is for, as the home page names it. */
+export const EDITION = `${SITE_NAME} 2026`;
+
+/** The community that runs the program. */
+export const ORG_NAME = "Point Blank";
+export const ORG_URL = "https://pointblank.club";

@@ -1,13 +1,10 @@
-import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
 import SubmissionForm, { type Field } from "@/components/SubmissionForm";
 import { CONTACT_EMAIL } from "@/content/site";
 import { mailConfigured } from "@/lib/mail";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Write to the people running Point Blank Winter of Code.",
-};
+export const metadata = pageMeta("/contact");
 
 const fields: Field[] = [
   { name: "name", label: "Your name", required: true },
@@ -34,6 +31,7 @@ export default function ContactPage() {
 
   return (
     <PageShell
+      path="/contact"
       title="Contact"
       lede="Questions about registering a project, supporting the program, or anything the Help page does not cover. A person on the organising team reads every message."
       prose={false}

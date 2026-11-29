@@ -69,7 +69,6 @@ export default function Timeline() {
     markers.current[next]?.focus();
   }
 
-  const stage = STAGES[selected];
   const progress = now === null ? 0 : progressAt(now);
   const current = now === null ? -1 : stageAt(now);
 
@@ -119,7 +118,7 @@ export default function Timeline() {
               role="tab"
               id={`tl-tab-${item.id}`}
               aria-selected={index === selected}
-              aria-controls="tl-panel"
+              aria-controls={`tl-panel-${item.id}`}
               tabIndex={index === selected ? 0 : -1}
               className="tl-stage"
               data-state={state}
@@ -134,22 +133,27 @@ export default function Timeline() {
         })}
       </div>
 
-      <div
-        key={stage.id}
-        id="tl-panel"
-        role="tabpanel"
-        aria-labelledby={`tl-tab-${stage.id}`}
-        className="tl-panel"
-      >
-        <p className="tl-panel-when">{stage.when}</p>
-        <h2 className="tl-panel-title">{stage.title}</h2>
-        <p className="tl-panel-body">{stage.body}</p>
-        <p className="tl-panel-who">
-          {stage.who.map((who) => (
-            <span key={who}>{who === "maintainers" ? "Maintainers" : "Contributors"}</span>
-          ))}
-        </p>
-      </div>
+      {/* Every stage's panel is in the page from the start, so the whole timeline can be
+          read without running the script. Only the selected one is shown. */}
+      {STAGES.map((item, index) => (
+        <div
+          key={item.id}
+          id={`tl-panel-${item.id}`}
+          role="tabpanel"
+          aria-labelledby={`tl-tab-${item.id}`}
+          className="tl-panel"
+          hidden={index !== selected}
+        >
+          <p className="tl-panel-when">{item.when}</p>
+          <h3 className="tl-panel-title">{item.title}</h3>
+          <p className="tl-panel-body">{item.body}</p>
+          <p className="tl-panel-who">
+            {item.who.map((who) => (
+              <span key={who}>{who === "maintainers" ? "Maintainers" : "Contributors"}</span>
+            ))}
+          </p>
+        </div>
+      ))}
     </div>
   );
 }
