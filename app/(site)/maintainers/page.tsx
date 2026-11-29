@@ -129,7 +129,8 @@ export default function MaintainersPage() {
         <ul>
           <li>
             Your project should meet our requirements. People should actually use it, and it should
-            have proper documentation, a license, a code of conduct and a contributing guide.
+            have proper documentation, a license, a code of conduct and a contributing guide. New
+            projects from experienced maintainers are the exception, as explained below.
           </li>
           <li>Please try to reply to contributors within three working days.</li>
           <li>
@@ -141,6 +142,24 @@ export default function MaintainersPage() {
             work something out.
           </li>
         </ul>
+      </section>
+
+      <section>
+        <h2>Starting something new</h2>
+        <p>
+          If you have shipped open source software before, you do not need an existing project to
+          take part. Experienced maintainers can register a new project that begins as a blank
+          repository and an idea.
+        </p>
+        <p>
+          Tell us what you have built and maintained before, and what you want to build this winter.
+          If we accept it, you and your contributors build it up from scratch together.
+        </p>
+        <p>
+          The requirement that people already use the project does not apply here. We look at your
+          history as a maintainer instead. The repository still needs a license, a code of conduct
+          and a contributing guide before the contribution window opens.
+        </p>
       </section>
 
       <section className="page-cta">
