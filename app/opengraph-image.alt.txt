@@ -1,1 +1,1 @@
-PBWoC: Forget contributions that mean nothing beyond a green square on GitHub.
+PBWoC: A winter of code where maintainers matter as much as contributors.

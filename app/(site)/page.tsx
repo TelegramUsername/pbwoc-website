@@ -3,7 +3,7 @@ import WinterDay from "@/components/pixel/WinterDay";
 import Reveal from "@/components/Reveal";
 import Timeline from "@/components/Timeline";
 import Words from "@/components/Words";
-import { APART, ROLES, SO_FAR } from "@/content/home";
+import { SO_FAR } from "@/content/home";
 
 const v = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
@@ -19,21 +19,15 @@ export default function Home() {
               Point Blank Winter of Code 2026
             </p>
             <h1 className="hero-title mt-3">
-              <Words text="Forget contributions that mean nothing beyond a green square on GitHub." />
+              <Words text="A winter of code where maintainers matter as much as contributors." />
             </h1>
-            <p className="lede hero-in mt-5 text-ink-soft" style={v(12)}>
-              This winter, you get to write code that actually solves problems faced by the tech
-              community.
+            <p className="lede hero-in mt-6 text-ink-soft" style={v(12)}>
+              We are bringing together a small number of open source projects, their maintainers and
+              people who genuinely want to work on them.
             </p>
-            <p className="hero-more hero-in" style={v(13)}>
-              Point Blank Winter of Code (PBWoC) is a global, online program that brings together
-              passionate developers and handpicked open source projects from around the world. You
-              get to work on real projects, learn directly from the people building them, and
-              collaborate with maintainers who care about your growth.
-            </p>
-            <p className="hero-more hero-in" style={v(13)}>
-              There are no leaderboards based on contributions.{" "}
-              <b>This is open source, the way it should be.</b>
+            <p className="lede hero-in mt-4 text-ink-soft" style={v(13)}>
+              No leaderboards. No points for opening pull requests. Just good projects, people who
+              care about them, and a chance to do some meaningful work together.
             </p>
             <div className="hero-in mt-7 flex flex-wrap gap-3" style={v(14)}>
               <Link href="/register" className="btn btn-solid btn-lg">
@@ -76,44 +70,6 @@ export default function Home() {
           <p className="meta mt-6">We update these numbers manually every day.</p>
         </Reveal>
       )}
-
-      <Reveal as="section" id="apart" className="wrap pt-20 sm:pt-24">
-        <h2 className="section-title r-wipe">What sets PBWoC apart</h2>
-        <ul className="apart">
-          {APART.map((item, i) => (
-            <li key={item.title} className="r-rise" style={v(i)}>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </li>
-          ))}
-        </ul>
-      </Reveal>
-
-      <Reveal as="section" id="roles" className="wrap pt-20 sm:pt-24">
-        <h2 className="section-title r-wipe">Roles</h2>
-        <div className="roles-table r-rise" style={v(1)}>
-          <div className="roles-head" aria-hidden>
-            <span>Role</span>
-            <span>Who</span>
-            <span>What you get</span>
-          </div>
-          {ROLES.map((row) => (
-            <div key={row.role} className="roles-row">
-              <h3>{row.role}</h3>
-              <ul aria-label="Who">
-                {row.who.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-              <ul aria-label="What you get">
-                {row.gets.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </Reveal>
 
       <Reveal as="section" id="why" className="wrap py-20 sm:py-24">
         <h2 className="section-title r-wipe">Why another winter of code?</h2>
@@ -204,16 +160,12 @@ export default function Home() {
 
       <section className="on-ink">
         <Reveal className="wrap py-24 sm:py-28">
-          <h2 className="display-lg r-wipe" style={{ maxWidth: "24ch" }}>
-            The best open-source projects aren&apos;t built by one person. They&apos;re built by
-            communities.
+          <h2 className="display-lg r-wipe" style={{ maxWidth: "22ch" }}>
+            Maintaining an open source project? We would love to have you with us.
           </h2>
-          <p className="lede r-rise mt-7 text-mist-2" style={v(2)}>
-            Find yours this winter.
-          </p>
-          <div className="r-rise mt-9" style={v(3)}>
-            <Link href="/register" className="btn btn-green btn-lg">
-              Register
+          <div className="r-rise mt-9" style={v(2)}>
+            <Link href="/apply" className="btn btn-green btn-lg">
+              Register your project
             </Link>
           </div>
         </Reveal>
