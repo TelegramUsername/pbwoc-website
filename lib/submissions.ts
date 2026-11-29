@@ -5,8 +5,10 @@ import { EMAIL_PATTERN } from "./validate";
 export type SubmissionResult = { ok: true } | { ok: false; status: number; error: string };
 
 /** Fields we accept per form. Anything else in the body is dropped. */
-const schemas: Record<Kind, { required: string[]; optional: string[] }> = {
+const schemas: Record<Kind, { required: string[]; optional: string[]; mustAgree?: string }> = {
   mentor: {
+    // The checkbox confirming the code of conduct and rules have been read.
+    mustAgree: "agreedToRules",
     required: ["name", "email", "projectName", "repoUrl", "description", "expectations"],
     optional: ["maintainers", "linkedin", "projectUrl", "secondaryEmail"],
   },
@@ -52,6 +54,14 @@ export async function saveSubmission(kind: Kind, body: unknown): Promise<Submiss
     if (value) doc[field] = value;
   }
 
+  if (schema.mustAgree && raw[schema.mustAgree] !== "on") {
+    return {
+      ok: false,
+      status: 400,
+      error: "Read the code of conduct and rules, then tick the box to confirm.",
+    };
+  }
+
   if (!EMAIL_PATTERN.test(doc.email)) {
     return { ok: false, status: 400, error: "That email address does not look valid." };
   }
@@ -66,7 +76,14 @@ export async function saveSubmission(kind: Kind, body: unknown): Promise<Submiss
 
   try {
     const collection = (await db()).collection(COLLECTIONS[kind]);
-    const entry = { ...doc, kind, status: STATUSES[kind][0], notes: "", submittedAt: new Date() };
+    const entry = {
+      ...doc,
+      ...(schema.mustAgree && { [schema.mustAgree]: true }),
+      kind,
+      status: STATUSES[kind][0],
+      notes: "",
+      submittedAt: new Date(),
+    };
     if (kind === "notify") {
       // One row per address, however many times it is entered.
       const email = doc.email.toLowerCase();

@@ -20,6 +20,7 @@ const submit = await fetch(`${base}/api/apply`, {
     repoUrl: "https://github.com/pointblank-club/vestigo",
     description: "Created by scripts/e2e.mjs.",
     expectations: "To be deleted at the end of the run.",
+    agreedToRules: "on",
   }),
 });
 assert.equal(submit.status, 200, "form submission");

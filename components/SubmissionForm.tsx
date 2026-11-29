@@ -22,6 +22,8 @@ type Props = {
   submitLabel: string;
   successTitle: string;
   successBody: string;
+  /** A box that has to be ticked before the form can be sent, shown above the button. */
+  agreement?: { name: string; label: React.ReactNode; missing: string };
   /** Something to sit beside the form. It is handed a way to fill fields in. */
   aside?: (fill: (values: Record<string, string>) => void) => React.ReactNode;
 };
@@ -59,6 +61,7 @@ export default function SubmissionForm({
   submitLabel,
   successTitle,
   successBody,
+  agreement,
   aside,
 }: Props) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
@@ -72,6 +75,13 @@ export default function SubmissionForm({
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+
+    const box = agreement && event.currentTarget.elements.namedItem(agreement.name);
+    if (agreement && box instanceof HTMLInputElement && !box.checked) {
+      setError(agreement.missing);
+      box.focus();
+      return;
+    }
     setState("sending");
 
     const data = Object.fromEntries(new FormData(event.currentTarget).entries());
@@ -167,6 +177,13 @@ export default function SubmissionForm({
           </div>
         );
       })}
+
+      {agreement && (
+        <label className="agree">
+          <input type="checkbox" name={agreement.name} required />
+          <span>{agreement.label}</span>
+        </label>
+      )}
 
       {error && (
         <p role="alert" className="text-[0.9375rem] text-danger-ink">

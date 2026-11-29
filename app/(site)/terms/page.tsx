@@ -1,4 +1,5 @@
 import PageShell from "@/components/PageShell";
+import { DISCLAIMER } from "@/content/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta("/terms");
@@ -33,6 +34,10 @@ export default function TermsPage() {
           Reviewing your registration, replying to you, and planning the program. The Point Blank
           organising team reads it.
         </p>
+      </section>
+      <section>
+        <h2>Disclaimer</h2>
+        <p>{DISCLAIMER}</p>
       </section>
       <section>
         <h2>Full terms</h2>

@@ -17,3 +17,7 @@ export const EDITION = `${SITE_NAME} 2026`;
 /** The community that runs the program. */
 export const ORG_NAME = "Point Blank";
 export const ORG_URL = "https://pointblank.club";
+
+/** Shown in the footer of every page and on the terms page. */
+export const DISCLAIMER =
+  "All the intellectual property belongs to the respective organizations, owners and contributors. Point Blank does not take any liability or offer any warranty for any of the projects or their code.";

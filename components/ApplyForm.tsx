@@ -61,6 +61,19 @@ export default function ApplyForm() {
       endpoint="/api/apply"
       fields={fields}
       submitLabel="Submit application"
+      agreement={{
+        name: "agreedToRules",
+        label: (
+          <>
+            I have read the{" "}
+            <a href="/rules" target="_blank" rel="noopener">
+              code of conduct and rules
+            </a>{" "}
+            and agree to follow them.
+          </>
+        ),
+        missing: "Read the code of conduct and rules, then tick the box to confirm.",
+      }}
       successTitle="Application received."
       successBody="We read these by hand, so give us a little time. You will hear back at the email you gave us whether your project is accepted or not, with feedback either way."
       aside={(fill) => (

@@ -1,6 +1,6 @@
 import Link from "@/components/Link";
 import { LogoMark } from "@/components/Logo";
-import { CONTACT_EMAIL } from "@/content/site";
+import { CONTACT_EMAIL, DISCLAIMER } from "@/content/site";
 
 const links = [
   { href: "/maintainers", label: "For maintainers" },
@@ -37,6 +37,9 @@ export default function SiteFooter() {
             </Link>
           ))}
         </nav>
+      </div>
+      <div className="wrap footer-legal">
+        <p>{DISCLAIMER}</p>
       </div>
     </footer>
   );

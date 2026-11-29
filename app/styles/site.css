@@ -276,6 +276,18 @@
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+.footer-legal {
+  padding-block: 1.25rem 1.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--color-mist-4);
+}
+
+.footer-legal p {
+  max-width: 78ch;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scroll-progress {
     display: none;
