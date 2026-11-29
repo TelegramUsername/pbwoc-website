@@ -12,7 +12,7 @@ export default function MaintainersPage() {
   return (
     <PageShell
       label="For maintainers"
-      title="You have put time into building something. Let's help more people become part of it."
+      title="You have put time into building something. Let's help more people become a part of it."
       sentence
     >
       <section>
@@ -21,11 +21,9 @@ export default function MaintainersPage() {
           If you have maintained a project during KWoC or GSSoC, you probably know what we are
           talking about.
         </p>
-        <p>
-          Your notifications are full of &quot;/assign me&quot; comments. Pull requests come in
-          fixing things that don&apos;t really need fixing. Sometimes, people submit code without
-          even taking the time to understand the project.
-        </p>
+        <p>Your notifications are full of &quot;/assign me&quot; comments.</p>
+        <p>Pull requests come in fixing things that don&apos;t really need fixing.</p>
+        <p>Sometimes, people submit code without even taking the time to understand the project.</p>
         <p>
           Some of us have been contributors in these programs. Some of us have mentored people too.
           We know how exciting they can be, and we know how frustrating things can get.
@@ -57,30 +55,30 @@ export default function MaintainersPage() {
         <h2>What you get</h2>
         <ul>
           <li>
-            <b>You choose who works with you.</b> You get to select contributors based on their
+            <b>You choose who works with you:</b> You get to select contributors based on their
             short proposal and who have already spent time exploring and working on your project.
             You won&apos;t be assigned people randomly.
           </li>
           <li>
-            <b>Fewer unnecessary pull requests.</b> No leaderboards, no points and no rewards for
+            <b>Fewer unnecessary pull requests:</b> No leaderboards, no points and no rewards for
             opening more PRs. Our moderators will help deal with obvious spam on your repository
             very strictly.
           </li>
           <li>
-            <b>Help when you need it.</b> Our team can help you improve documentation, security
+            <b>Help when you need it:</b> Our team can help you improve documentation, security
             basics and your contributing guide.
           </li>
           <li>
-            <b>More people discovering your project.</b> We will promote every selected project on
+            <b>More people discovering your project:</b> We will promote every selected project on
             Hacker News, Reddit and LinkedIn. Your project will also have its own public profile on
             our website.
           </li>
           <li>
-            <b>A chance to meet other maintainers.</b> You will be invited to our maintainers&apos;
+            <b>A chance to meet other maintainers:</b> You will be invited to our maintainers&apos;
             meetup in Bengaluru. There will also be PBWoC merchandise.
           </li>
           <li>
-            <b>A report at the end.</b> You will receive a short report covering what happened in
+            <b>A report at the end:</b> You will receive a short report covering what happened in
             your repository during the program.
           </li>
         </ul>
@@ -90,40 +88,40 @@ export default function MaintainersPage() {
         <h2>How it works</h2>
         <ol>
           <li>
-            <b>Register your project or organisation.</b> If you maintain multiple repositories, you
+            <b>Register your project or organisation:</b> If you maintain multiple repositories, you
             can register as an organisation. If you maintain one project, you can register it
             individually.
           </li>
           <li>
-            <b>Tell us how people can contribute.</b> You can share a list of ideas, group
+            <b>Tell us how people can contribute:</b> You can share a list of ideas, group
             repositories into different levels or simply let contributors explore the project
             themselves. We are happy to go with what works best for you.
           </li>
           <li>
-            <b>16–31 December: Contribution window.</b> Contributors can start working on your
-            issues. They will also send you a short note explaining why they want to work with your
-            project.
+            <b>16th to 31st December - The Contribution window:</b> Contributors can start working
+            on your issues. They will also send you a short note explaining why they want to work
+            with your project.
           </li>
           <li>
-            <b>1–7 January: Choose your contributors.</b> Go through the contributions and pick the
-            people you would like to mentor. We will discuss the number of contributors with you
-            beforehand, keeping your project and availability in mind.
+            <b>1st to 7th January - Choose your contributors:</b> Go through the contributions and
+            pick the people you would like to mentor. We will discuss the number of contributors
+            with you beforehand, keeping your project and availability in mind.
           </li>
           <li>
-            <b>10 January–10 February: Coding period.</b> Start with a call with each contributor
-            and agree on what they will work on. After that, we expect around 4–5 hours of your time
-            every week.
+            <b>10 January to 10 February - Coding period:</b> Start with a call with each
+            contributor and agree on what they will work on. After that, we expect around 4–5 hours
+            of your time every week.
           </li>
           <li>
-            <b>End of February: Nominations.</b> You will have a fixed number of nomination slots,
+            <b>End of February - Nominations:</b> You will have a fixed number of nomination slots,
             which we will decide together beforehand. For example, an organisation might get five
             slots, while an individual project might get one. Pick the people who genuinely made a
             difference to your project, not the people who simply opened the most pull requests. We
             will send nominated contributors a PBWoC jacket and goodies.
           </li>
           <li>
-            <b>Share your feedback.</b> Every contributor you mentor should receive a few honest
-            lines about their work, whether or not they get nominated. We want everyone to leave
+            <b>Share your feedback:</b> Every contributor you mentor should receive a few honest
+            lines about their work and whether or not they get nominated. We want everyone to leave
             knowing what they did well and where they can improve.
           </li>
         </ol>
