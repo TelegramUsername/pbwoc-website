@@ -12,16 +12,16 @@ export default function Home() {
 
   return (
     <>
-      <section className="wrap pb-16 pt-14 sm:pt-20">
+      <section className="wrap hero-fit">
         <div className="grid gap-12 lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-center lg:gap-16">
           <div>
             <p className="meta hero-in" style={v(0)}>
               Point Blank Winter of Code 2026
             </p>
-            <h1 className="display-lg mt-4">
+            <h1 className="hero-title mt-3">
               <Words text="Forget contributions that mean nothing beyond a green square on GitHub." />
             </h1>
-            <p className="lede hero-in mt-8 text-ink-soft" style={v(12)}>
+            <p className="lede hero-in mt-5 text-ink-soft" style={v(12)}>
               This winter, you get to write code that actually solves problems faced by the tech
               community.
             </p>
@@ -35,7 +35,7 @@ export default function Home() {
               There are no leaderboards based on contributions.{" "}
               <b>This is open source, the way it should be.</b>
             </p>
-            <div className="hero-in mt-9 flex flex-wrap gap-3" style={v(14)}>
+            <div className="hero-in mt-7 flex flex-wrap gap-3" style={v(14)}>
               <Link href="/register" className="btn btn-solid btn-lg">
                 Register
               </Link>
@@ -43,7 +43,7 @@ export default function Home() {
                 Why PBWoC
               </a>
             </div>
-            <p className="meta hero-in mt-8" style={v(15)}>
+            <p className="meta hero-in mt-5" style={v(15)}>
               Maintainer registration is open until 10 December.
             </p>
           </div>
