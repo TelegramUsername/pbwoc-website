@@ -15,7 +15,7 @@ export default function MaintainersPage() {
       <section>
         <h2>Why we are doing this</h2>
         <p>
-          If you have maintained a project during KWoC or GSSoC, you probably know what we are
+          If you have maintained a project during a program like this, you probably know what we are
           talking about.
         </p>
         <p>Your notifications are full of &quot;/assign me&quot; comments.</p>
@@ -32,8 +32,8 @@ export default function MaintainersPage() {
         </p>
         <p>
           When you give points for pull requests and put people on a leaderboard, people naturally
-          start chasing those numbers. GSSoC&apos;s own organisers have had to warn people about
-          leaderboard spam. KWoC has also accepted projects with very little activity or structure.
+          start chasing those numbers. Some organisers have had to warn people about leaderboard
+          spam. Other programs have accepted projects with very little activity or structure.
         </p>
         <p>We don&apos;t think that&apos;s what open source should be about.</p>
         <p>

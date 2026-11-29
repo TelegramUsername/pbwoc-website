@@ -94,12 +94,12 @@ export default function Home() {
             In some open source programs, contributors are ranked on a leaderboard, with points
             attached to issue labels. This often means issues get flooded with &quot;/assign
             me&quot; comments, labels get inflated, and maintainers end up reviewing pull requests
-            that nobody has properly looked at. Even the organisers have had to speak up about
+            that nobody has properly looked at. Some organisers have even had to speak up about
             leaderboard spam.
           </p>
           <p>
-            Other programmes have their own problems, with projects sometimes being accepted with
-            little more than a README and a couple of open issues. The focus often ended up being on
+            Other programs have their own problems, with projects sometimes being accepted with
+            little more than a README and a couple of open issues. The focus often ends up being on
             how many commits and pull requests someone made.
           </p>
           <p>
