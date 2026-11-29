@@ -58,7 +58,7 @@ const fields: Field[] = [
 export default function ApplyForm() {
   return (
     <SubmissionForm
-      endpoint="/api/apply"
+      endpoint="/woc/api/apply"
       fields={fields}
       submitLabel="Submit application"
       agreement={{
