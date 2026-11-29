@@ -18,6 +18,14 @@ pnpm dev
 | `ADMIN_PASSWORD`                                   | The one shared password for `/admin`. Changing it signs everyone out.   |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Optional. The mailbox the contact form sends through.                   |
 | `GITHUB_TOKEN`                                     | Optional. A token with no scopes, for the bar check's GitHub allowance. |
+| `NEXT_PUBLIC_POSTHOG_KEY`                          | Optional. PostHog project key. Analytics stays off without it.          |
+| `NEXT_PUBLIC_POSTHOG_HOST`                         | PostHog ingestion host; defaults to `https://us.i.posthog.com`.         |
+
+PostHog uses the same `/ingest` reverse proxy setup as `pbctf`, under this site's `/woc`
+base path. Browser events, SDK assets and remote configuration go through `/woc/ingest`;
+site cookies and unrelated authorization headers are removed before forwarding to PostHog.
+Set the PostHog variables in the hosting environment before building, since Next.js embeds
+`NEXT_PUBLIC_*` values in the browser bundle. Use a project key, never a personal API key.
 
 ## Layout
 
@@ -92,6 +100,7 @@ are tokens in `app/globals.css`.
 
 ```sh
 pnpm check                              # types, lint, formatting
+node scripts/posthog-check.mjs           # analytics/proxy checks; no events sent
 pnpm build && pnpm start &
 pnpm shots /tmp/shots                   # every page, desktop and phone, motion off
 pnpm e2e                                # form -> admin -> status -> notes -> email preview -> bar check
