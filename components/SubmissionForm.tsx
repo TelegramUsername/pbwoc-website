@@ -24,8 +24,6 @@ type Props = {
   successBody: string;
   /** A box that has to be ticked before the form can be sent, shown above the button. */
   agreement?: { name: string; label: React.ReactNode; missing: string };
-  /** Something to sit beside the form. It is handed a way to fill fields in. */
-  aside?: (fill: (values: Record<string, string>) => void) => React.ReactNode;
 };
 
 function isFilled(field: Field, value: string) {
@@ -72,7 +70,6 @@ export default function SubmissionForm({
   successTitle,
   successBody,
   agreement,
-  aside,
 }: Props) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -145,9 +142,7 @@ export default function SubmissionForm({
     );
   }
 
-  const fill = (filled: Record<string, string>) => setValues((prev) => ({ ...prev, ...filled }));
-
-  const form = (
+  return (
     <form onSubmit={onSubmit} className="grid gap-7" noValidate>
       <div aria-hidden className="absolute left-[-9999px] h-px w-px overflow-hidden">
         <label htmlFor="website_url">Leave this empty</label>
@@ -242,13 +237,5 @@ export default function SubmissionForm({
         </button>
       </div>
     </form>
-  );
-
-  if (!aside) return form;
-  return (
-    <div className="form-with-aside">
-      {form}
-      <aside>{aside(fill)}</aside>
-    </div>
   );
 }

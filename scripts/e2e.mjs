@@ -71,18 +71,6 @@ try {
   const row = await page.innerText(`tr:has-text("${marker}")`);
   assert.match(row, /Rejected/, "status survives a reload");
 
-  // The repository check sits beside the registration form and can fill it in.
-  await page.goto(`${base}/apply`);
-  await page.fill("#bar-repo", "pointblank-club/vestigo");
-  await page.click(".check-form button");
-  await page.waitForSelector(".review-verdict", { timeout: 20_000 });
-  await page.click(".review-verdict .check-link");
-  assert.equal(
-    await page.inputValue("#field-repoUrl"),
-    "https://github.com/pointblank-club/vestigo",
-    "the check fills in the form",
-  );
-
   // The contributor notify list takes an address once, however often it is entered.
   for (let i = 0; i < 2; i++) {
     const notify = await fetch(`${base}/api/notify`, {

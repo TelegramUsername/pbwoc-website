@@ -1,6 +1,5 @@
 "use client";
 
-import BarCheck from "@/components/BarCheck";
 import Link from "@/components/Link";
 import SubmissionForm, { type Field } from "@/components/SubmissionForm";
 import { BASE_PATH } from "@/content/site";
@@ -56,7 +55,7 @@ const fields: Field[] = [
   },
 ];
 
-/** The project registration form, with the repository check beside it. */
+/** The project registration form. */
 export default function ApplyForm() {
   return (
     <SubmissionForm
@@ -78,14 +77,6 @@ export default function ApplyForm() {
       }}
       successTitle="Application received."
       successBody="We read these by hand, so give us a little time. You will hear back at the email you gave us whether your project is accepted or not, with feedback either way."
-      aside={(fill) => (
-        <BarCheck
-          onUse={(repo) => {
-            fill({ repoUrl: `https://github.com/${repo}`, projectName: repo.split("/")[1] });
-            document.getElementById("field-projectName")?.scrollIntoView({ block: "center" });
-          }}
-        />
-      )}
     />
   );
 }

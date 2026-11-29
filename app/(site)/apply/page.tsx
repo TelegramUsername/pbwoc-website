@@ -12,11 +12,9 @@ export default function ApplyPage() {
       title="Register a project"
       lede="A person reads every one of these and replies to it. Projects are checked against the bar we published, and Point Blank repositories go through this same form."
       prose={false}
-      wide
     >
       <p className="form-intro">
-        Not sure your project is ready? Read <Link href="/rules">what it has to clear</Link>, or run
-        the check beside the form.
+        Not sure your project is ready? Read <Link href="/rules">what it has to clear</Link>.
       </p>
       <ApplyForm />
     </PageShell>
