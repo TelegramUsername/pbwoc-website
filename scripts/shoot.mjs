@@ -5,7 +5,7 @@
 import { mkdirSync } from "node:fs";
 import { ROUTES, launch } from "./lib.mjs";
 
-const [out, base = "http://localhost:3000"] = process.argv.slice(2);
+const [out, base = "http://localhost:3000/woc"] = process.argv.slice(2);
 if (!out) throw new Error("usage: node scripts/shoot.mjs <out-dir> [base-url]");
 mkdirSync(out, { recursive: true });
 

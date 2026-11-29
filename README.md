@@ -1,7 +1,7 @@
 # PBWoC site
 
 The site for Point Blank Winter of Code: the public pages, the two forms, and the admin panel
-the organisers use to review what comes in. Live at https://pbwoc.netlify.app.
+the organisers use to review what comes in. Live at https://pointblank.club/woc.
 
 ## Running it
 
@@ -95,7 +95,7 @@ pnpm check                              # types, lint, formatting
 pnpm build && pnpm start &
 pnpm shots /tmp/shots                   # every page, desktop and phone, motion off
 pnpm e2e                                # form -> admin -> status -> notes -> email preview -> bar check
-node scripts/filmstrip.mjs out.png http://localhost:3000 ".site-header >> text=Rules"
+node scripts/filmstrip.mjs out.png http://localhost:3000/woc ".site-header >> text=Rules"
 ```
 
 `pnpm shots` is deterministic, so running it before and after a refactor and comparing the files
@@ -109,12 +109,12 @@ that moves: a still screenshot cannot show a flash between two frames.
 
 ## Deploying
 
-```sh
-npx netlify-cli deploy --build --prod
-```
+The site is hosted on Vercel and served at `pointblank.club/woc`: the Point Blank website
+passes `/woc/*` through to it, and `woc.pointblank.club` redirects there. That is why
+`BASE_PATH` in `content/site.ts` is `/woc`. Next.js adds it to links, routes and redirects by
+itself; anything that calls `fetch` has to add it by hand.
 
-The three variables above are set on the Netlify project. Netlify refuses to deploy Next.js
-versions with known critical vulnerabilities, so keep `next` current.
+The variables above are set on the Vercel project.
 
 ## License
 

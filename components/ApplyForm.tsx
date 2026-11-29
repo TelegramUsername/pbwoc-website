@@ -1,7 +1,9 @@
 "use client";
 
 import BarCheck from "@/components/BarCheck";
+import Link from "@/components/Link";
 import SubmissionForm, { type Field } from "@/components/SubmissionForm";
+import { BASE_PATH } from "@/content/site";
 
 const fields: Field[] = [
   { name: "name", label: "Your name", required: true },
@@ -58,7 +60,7 @@ const fields: Field[] = [
 export default function ApplyForm() {
   return (
     <SubmissionForm
-      endpoint="/woc/api/apply"
+      endpoint={`${BASE_PATH}/api/apply`}
       fields={fields}
       submitLabel="Submit application"
       agreement={{
@@ -66,9 +68,9 @@ export default function ApplyForm() {
         label: (
           <>
             I have read the{" "}
-            <a href="/rules" target="_blank" rel="noopener">
+            <Link href="/rules" target="_blank" rel="noopener">
               code of conduct and rules
-            </a>{" "}
+            </Link>{" "}
             and agree to follow them.
           </>
         ),

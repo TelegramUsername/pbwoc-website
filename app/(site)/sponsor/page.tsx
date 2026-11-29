@@ -1,6 +1,7 @@
 import PageShell from "@/components/PageShell";
 import SubmissionForm, { type Field } from "@/components/SubmissionForm";
 import { pageMeta } from "@/lib/seo";
+import { BASE_PATH } from "@/content/site";
 
 export const metadata = pageMeta("/sponsor");
 
@@ -28,7 +29,7 @@ export default function SponsorPage() {
       prose={false}
     >
       <SubmissionForm
-        endpoint="/woc/api/sponsor"
+        endpoint={`${BASE_PATH}/api/sponsor`}
         fields={fields}
         submitLabel="Send it over"
         successTitle="Thanks, we have it."

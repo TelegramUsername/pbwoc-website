@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/content/site";
+import { BASE_PATH, SITE_URL } from "@/content/site";
 
 /**
  * Everyone may read the public pages, AI crawlers included. /admin is left out on purpose:
@@ -8,7 +8,7 @@ import { SITE_URL } from "@/content/site";
  */
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: "/woc/api/" },
+    rules: { userAgent: "*", allow: "/", disallow: `${BASE_PATH}/api/` },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

@@ -6,7 +6,9 @@ export const CONTACT_EMAIL = "contact@pointblank.club";
 /** What decision emails are sent from. Replies are pointed at CONTACT_EMAIL. */
 export const NOREPLY_EMAIL = "noreply@pointblank.club";
 
-export const SITE_URL = "https://pbwoc.netlify.app";
+/** The site lives under this path on pointblank.club. Next.js adds it to links and routes. */
+export const BASE_PATH = "/woc";
+export const SITE_URL = `https://pointblank.club${BASE_PATH}`;
 
 export const SITE_NAME = "Point Blank Winter of Code";
 export const SITE_SHORT_NAME = "PBWoC";

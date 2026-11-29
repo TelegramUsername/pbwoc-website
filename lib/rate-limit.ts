@@ -41,8 +41,10 @@ async function counters() {
  * home or phone connection owns that whole range and can hop around inside it freely.
  */
 export function networkOf(headers: Headers): string {
+  // pointblank.club sits behind Cloudflare, which names the visitor here. Requests that
+  // reach the host directly do not carry it and fall back to the forwarded address.
   const address =
-    headers.get("x-nf-client-connection-ip") ??
+    headers.get("cf-connecting-ip") ??
     headers.get("x-forwarded-for")?.split(",")[0].trim() ??
     "unknown";
   if (!address.includes(":")) return address;

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { decisionEmail, isDecision } from "@/content/emails";
-import { NOREPLY_EMAIL } from "@/content/site";
+import { BASE_PATH, NOREPLY_EMAIL } from "@/content/site";
 import type { Entry } from "@/lib/statuses";
 import { ago, cap } from "./format";
 
@@ -55,7 +55,7 @@ export default function DecisionEmail({ entry, feedbackDirty, onSent }: Props) {
     setState("sending");
     setError(null);
     try {
-      const response = await fetch(`/woc/api/admin/applications/${entry.id}/send`, {
+      const response = await fetch(`${BASE_PATH}/api/admin/applications/${entry.id}/send`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ again: Boolean(sent) }),

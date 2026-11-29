@@ -1,6 +1,6 @@
 import PageShell from "@/components/PageShell";
 import SubmissionForm, { type Field } from "@/components/SubmissionForm";
-import { CONTACT_EMAIL } from "@/content/site";
+import { BASE_PATH, CONTACT_EMAIL } from "@/content/site";
 import { mailConfigured } from "@/lib/mail";
 import { pageMeta } from "@/lib/seo";
 
@@ -42,7 +42,7 @@ export default function ContactPage() {
       </p>
       {canSend && (
         <SubmissionForm
-          endpoint="/woc/api/contact"
+          endpoint={`${BASE_PATH}/api/contact`}
           fields={fields}
           submitLabel="Send message"
           successTitle="Message sent."

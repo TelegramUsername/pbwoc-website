@@ -2,6 +2,7 @@ import Link from "@/components/Link";
 import PageShell from "@/components/PageShell";
 import SubmissionForm, { type Field } from "@/components/SubmissionForm";
 import { pageMeta } from "@/lib/seo";
+import { BASE_PATH } from "@/content/site";
 
 export const metadata = pageMeta("/contribute");
 
@@ -25,7 +26,7 @@ export default function ContributePage() {
       prose={false}
     >
       <SubmissionForm
-        endpoint="/woc/api/notify"
+        endpoint={`${BASE_PATH}/api/notify`}
         fields={fields}
         submitLabel="Tell me when it opens"
         successTitle="You are on the list."
