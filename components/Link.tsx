@@ -2,21 +2,20 @@
 
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
-import { useBasePath } from "@/context/base-path-context";
 import type { ComponentProps, MouseEvent } from "react";
 import { startPageTransition } from "./PageTransition";
 
+/**
+ * A next/link that plays the page transition. Anything unusual falls back to an ordinary
+ * navigation: a new tab, a modified click, a link to the current page, reduced motion.
+ */
 export default function Link({ href, onClick, ...rest }: ComponentProps<typeof NextLink>) {
   const pathname = usePathname();
-  const basePath = useBasePath();
-
-  const resolvedHref =
-    typeof href === "string" && href.startsWith("/") ? `${basePath}${href}` : href;
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     onClick?.(event);
 
-    const url = typeof resolvedHref === "string" ? resolvedHref : null;
+    const url = typeof href === "string" ? href : null;
     const plainClick =
       event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
     if (
@@ -30,8 +29,9 @@ export default function Link({ href, onClick, ...rest }: ComponentProps<typeof N
       return;
     }
 
+    // If the transition is not mounted, let the click through as a normal navigation.
     if (startPageTransition(url)) event.preventDefault();
   }
 
-  return <NextLink href={resolvedHref} onClick={handleClick} {...rest} />;
+  return <NextLink href={href} onClick={handleClick} {...rest} />;
 }

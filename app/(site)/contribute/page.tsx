@@ -25,7 +25,7 @@ export default function ContributePage() {
       prose={false}
     >
       <SubmissionForm
-        endpoint="/api/notify"
+        endpoint="/woc/api/notify"
         fields={fields}
         submitLabel="Tell me when it opens"
         successTitle="You are on the list."

@@ -28,7 +28,7 @@ export default function SponsorPage() {
       prose={false}
     >
       <SubmissionForm
-        endpoint="/api/sponsor"
+        endpoint="/woc/api/sponsor"
         fields={fields}
         submitLabel="Send it over"
         successTitle="Thanks, we have it."
