@@ -82,25 +82,25 @@ export default function Home() {
         <div className="story r-rise" style={v(1)}>
           <p className="story-lead">Honestly, because we think something has been missing.</p>
           <p>
-            Kharagpur Winter of Code and GirlScript Summer of Code were the reason many of us got
-            started with open source. Some of us joined as contributors, while others got the chance
-            to mentor people. We have a lot of respect for what these programs did for the
-            community.
+            Kharagpur Winter of Code and Hacktoberfest were the reason many of us got started with
+            open source. Some of us joined as contributors, while others got the chance to mentor
+            people. We have a lot of respect for what these programs did for the community.
           </p>
           <p>
             But over time, things started changing. What was supposed to be about learning and
             contributing slowly became a race to open more pull requests and collect more points.
           </p>
           <p>
-            In GSSoC, contributors are ranked on a leaderboard, with points attached to issue
-            labels. This often means issues get flooded with &quot;/assign me&quot; comments, labels
-            get inflated, and maintainers end up reviewing pull requests that nobody has properly
-            looked at. Even the organisers have had to speak up about leaderboard spam.
+            In some open source programs, contributors are ranked on a leaderboard, with points
+            attached to issue labels. This often means issues get flooded with &quot;/assign
+            me&quot; comments, labels get inflated, and maintainers end up reviewing pull requests
+            that nobody has properly looked at. Even the organisers have had to speak up about
+            leaderboard spam.
           </p>
           <p>
-            KWoC had its own problems, with projects sometimes being accepted with little more than
-            a README and a couple of open issues. The focus often ended up being on how many commits
-            and pull requests someone made.
+            Other programmes have their own problems, with projects sometimes being accepted with
+            little more than a README and a couple of open issues. The focus often ended up being on
+            how many commits and pull requests someone made.
           </p>
           <p>
             And somewhere in all this, we started forgetting the people who keep these projects
