@@ -1,5 +1,6 @@
 import Link from "@/components/Link";
 import { LogoMark } from "@/components/Logo";
+import MobileNav from "@/components/MobileNav";
 
 const links = [
   { href: "/maintainers", label: "Maintainers" },
@@ -27,9 +28,12 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        <Link href="/register" className="btn btn-green">
-          Register
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/register" className="btn btn-green">
+            Register
+          </Link>
+          <MobileNav links={links} />
+        </div>
       </div>
     </header>
   );

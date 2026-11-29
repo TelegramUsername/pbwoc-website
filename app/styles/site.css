@@ -195,7 +195,70 @@
 }
 
 .site-header {
+  position: relative;
+  z-index: 50;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Phone menu */
+
+.menu-btn {
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 2px;
+}
+
+.menu-btn span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: #fff;
+  transition: transform 180ms ease;
+}
+
+.menu-btn[aria-expanded="true"] span:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+
+.menu-btn[aria-expanded="true"] span:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+.mobile-nav {
+  position: absolute;
+  inset: 100% 0 auto 0;
+  padding-block: 0.5rem 1rem;
+  background: var(--color-ink);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 40px rgba(0, 0, 0, 0.35);
+}
+
+.mobile-nav a {
+  display: block;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.mobile-nav a:last-child {
+  border-bottom: 0;
+}
+
+.mobile-nav a[aria-current="page"] {
+  color: var(--color-green);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-btn span {
+    transition: none;
+  }
 }
 
 .brand {
