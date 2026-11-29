@@ -72,7 +72,7 @@ export default function MaintainersPage() {
           </li>
           <li>
             <b>A chance to meet other maintainers:</b> You will be invited to our maintainers&apos;
-            meetup in Bengaluru. There will also be PBWoC merchandise.
+            meetup in Bangalore. There will also be PBWoC merchandise.
           </li>
           <li>
             <b>A report at the end:</b> You will receive a short report covering what happened in

@@ -30,7 +30,7 @@ export function GET() {
 ## Key facts
 
 - Edition: ${EDITION}.
-- Organised by ${ORG_NAME} (${ORG_URL}), a student open source community based in Bengaluru.
+- Organised by ${ORG_NAME} (${ORG_URL}), a student open source community based in Bangalore.
 - Online, and open to projects and contributors from anywhere in the world.
 - There is no leaderboard and there are no points.
 - Every project is reviewed by a person before it is listed.

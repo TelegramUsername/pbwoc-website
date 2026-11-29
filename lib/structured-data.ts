@@ -38,8 +38,8 @@ export function programGraph() {
         name: ORG_NAME,
         url: ORG_URL,
         email: CONTACT_EMAIL,
-        description: "A student open source community based in Bengaluru.",
-        address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressCountry: "IN" },
+        description: "A student open source community based in Bangalore.",
+        address: { "@type": "PostalAddress", addressLocality: "Bangalore", addressCountry: "IN" },
         award: "Student Community of the Year, FOSS Awards 2026",
       },
       {

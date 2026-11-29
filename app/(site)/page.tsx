@@ -128,7 +128,7 @@ export default function Home() {
         <h2 className="section-title r-wipe">Who is behind this?</h2>
         <div className="story r-rise" style={v(1)}>
           <p>
-            PBWoC is organised by Point Blank, a student open source community based in Bengaluru.
+            PBWoC is organised by Point Blank, a student open source community based in Bangalore.
           </p>
           <p>
             78 of our members have had 1,800+ pull requests merged across 200+ open source
