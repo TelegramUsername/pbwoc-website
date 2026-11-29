@@ -1,17 +1,14 @@
-import type { Metadata } from "next";
 import ApplyForm from "@/components/ApplyForm";
 import Link from "@/components/Link";
 import PageShell from "@/components/PageShell";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Register your project",
-  description:
-    "Maintainer registration for Point Blank Winter of Code. Read the bar, then put your project in front of us.",
-};
+export const metadata = pageMeta("/apply");
 
 export default function ApplyPage() {
   return (
     <PageShell
+      path="/apply"
       title="Register a project"
       lede="A person reads every one of these and replies to it. Projects are checked against the bar we published, and Point Blank repositories go through this same form."
       prose={false}

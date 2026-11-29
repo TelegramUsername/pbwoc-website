@@ -1,0 +1,56 @@
+import { ROLES } from "@/content/home";
+import { PAGES, urlOf } from "@/content/pages";
+import { CONTACT_EMAIL, EDITION, ORG_NAME, ORG_URL } from "@/content/site";
+import { dayOf, STAGES, type Stage } from "@/content/timeline";
+
+// Built once, with the rest of the site.
+export const dynamic = "force-static";
+
+const list = (lines: string[]) => lines.map((line) => `- ${line}`).join("\n");
+
+/** "16–31 Dec" becomes "16 to 31 Dec 2026". The year is the one the stage ends in. */
+const when = (stage: Stage) => `${stage.when.replace("–", " to ")} ${stage.end.slice(0, 4)}`;
+
+const gets = (role: string) => list(ROLES.find((row) => row.role === role)?.gets ?? []);
+
+/**
+ * A plain summary of the program for AI assistants (llmstxt.org). It is put together from
+ * the same content files as the pages, so it cannot say anything they do not.
+ */
+export function GET() {
+  const text = `# ${PAGES[0].title}
+
+> ${PAGES[0].description}
+
+## Key facts
+
+- Edition: ${EDITION}.
+- Organised by ${ORG_NAME} (${ORG_URL}), a student open source community based in Bengaluru.
+- Online, and open to projects and contributors from anywhere in the world.
+- There is no leaderboard and there are no points.
+- Every project is reviewed by a person before it is listed.
+- Maintainers choose the contributors they mentor, and at the end they nominate the ones who made the biggest difference.
+- Contributors must be at least 18 years old by ${dayOf("selected")}.
+- Contact: ${CONTACT_EMAIL}
+
+## Timeline
+
+Dates are in Indian time.
+
+${list(STAGES.map((stage) => `${when(stage)}: ${stage.title}. ${stage.body}`))}
+
+## What maintainers get
+
+${gets("Maintainer (Mentor)")}
+
+## What contributors get
+
+${gets("Contributor")}
+
+## Pages
+
+${list(PAGES.map((page) => `[${page.name}](${urlOf(page.path)}): ${page.description}`))}
+`;
+
+  return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}

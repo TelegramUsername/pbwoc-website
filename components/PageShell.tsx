@@ -1,6 +1,9 @@
+import JsonLd from "@/components/JsonLd";
 import Words from "@/components/Words";
+import { breadcrumbs } from "@/lib/structured-data";
 
 export default function PageShell({
+  path,
   label,
   title,
   lede,
@@ -10,6 +13,8 @@ export default function PageShell({
   banner,
   children,
 }: {
+  /** The page's address, as listed in content/pages.ts. */
+  path: string;
   /** A short line above the title, saying who the page is for. */
   label?: string;
   title: string;
@@ -27,6 +32,7 @@ export default function PageShell({
 }) {
   return (
     <>
+      <JsonLd data={breadcrumbs(path)} />
       <div className="on-ink page-hero">
         <div className="wrap">
           {label && <p className="page-label hero-in">{label}</p>}

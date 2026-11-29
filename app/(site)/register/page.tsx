@@ -1,16 +1,14 @@
-import type { Metadata } from "next";
 import Link from "@/components/Link";
 import PageShell from "@/components/PageShell";
 import { ContributorPortrait, MaintainerPortrait } from "@/components/pixel/Portraits";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Register",
-  description: "Take part in Point Blank Winter of Code as a maintainer or as a contributor.",
-};
+export const metadata = pageMeta("/register");
 
 export default function RegisterPage() {
   return (
     <PageShell
+      path="/register"
       title="Register"
       lede="Two ways to take part. Pick the one that is you."
       prose={false}

@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Terms" };
+export const metadata = pageMeta("/terms");
 
 export default function TermsPage() {
   return (
     <PageShell
+      path="/terms"
       title="Terms"
       lede="The full terms are not written yet. This page says plainly what the site does with what you give it today."
     >

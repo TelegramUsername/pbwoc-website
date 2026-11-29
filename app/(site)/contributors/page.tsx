@@ -1,16 +1,13 @@
-import type { Metadata } from "next";
 import Link from "@/components/Link";
 import PageShell from "@/components/PageShell";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "For contributors",
-  description:
-    "Who can take part in Point Blank Winter of Code as a contributor, how to get in, and what you get.",
-};
+export const metadata = pageMeta("/contributors");
 
 export default function ContributorsPage() {
   return (
     <PageShell
+      path="/contributors"
       label="For contributors"
       title="We would rather see one good contribution than ten rushed pull requests."
       sentence
