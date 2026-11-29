@@ -40,7 +40,7 @@ export function programGraph() {
         email: CONTACT_EMAIL,
         description: "A student open source community based in Bangalore.",
         address: { "@type": "PostalAddress", addressLocality: "Bangalore", addressCountry: "IN" },
-        award: "Student Community of the Year, FOSS Awards 2026",
+        award: "Student Community of the Year, FOSS United IndiaFOSS 2026 awards",
       },
       {
         "@type": "WebSite",

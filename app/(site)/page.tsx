@@ -142,7 +142,15 @@ export default function Home() {
           <p>
             35+ of our members have been selected for Google Summer of Code, 10+ for LFX Mentorship,
             and 10+ have been Google Summer of Code mentors. This year we were named Student
-            Community of the Year at the FOSS Awards 2026.
+            Community of the Year at the{" "}
+            <a
+              href="https://fossunited.org/indiafoss/awards"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              FOSS United IndiaFOSS 2026 awards
+            </a>
+            .
           </p>
           <p>
             Most of us started our open source journeys through programs like these. Some of us have
