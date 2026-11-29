@@ -10,11 +10,13 @@ const list = (lines: string[]) => lines.map((line) => `- ${line}`).join("\n");
 /** "16–31 Dec" becomes "16 to 31 Dec 2026". The year is the one the stage ends in. */
 const when = (stage: Stage) => `${stage.when.replace("–", " to ")} ${stage.end.slice(0, 4)}`;
 
-/** Most stages say everything in their title. The body is added only when it says more. */
-const line = (stage: Stage) =>
-  stage.body.length > stage.title.length + 12
-    ? `${when(stage)}: ${stage.title}. ${stage.body}`
-    : `${when(stage)}: ${stage.title}.`;
+/** A stage's body often just repeats its title. Only what it adds is kept. */
+function line(stage: Stage) {
+  const extra = stage.body.replace(`${stage.title}.`, "").trim();
+  const repeats = extra.toLowerCase().includes(stage.title.toLowerCase());
+  const more = extra && !repeats ? ` ${extra}` : "";
+  return `${when(stage)}: ${stage.title}.${more}`;
+}
 
 /**
  * A plain summary of the program for AI assistants (llmstxt.org). It is put together from
