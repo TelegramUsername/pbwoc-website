@@ -9,7 +9,7 @@ export async function checkRepo(repo: string, fresh = false): Promise<Row[]> {
   const query = new URLSearchParams({ repo });
   if (fresh) query.set("fresh", "1");
 
-  const response = await fetch(`/woc/api/bar-check?${query}`).catch(() => null);
+  const response = await fetch(`/api/bar-check?${query}`).catch(() => null);
   if (response?.ok) return (await response.json()).rows;
   if (response?.status === 404) throw new Error("404");
   return runCheck(repo);

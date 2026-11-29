@@ -42,7 +42,7 @@ export default function ContactPage() {
       </p>
       {canSend && (
         <SubmissionForm
-          endpoint="/woc/api/contact"
+          endpoint="/api/contact"
           fields={fields}
           submitLabel="Send message"
           successTitle="Message sent."
