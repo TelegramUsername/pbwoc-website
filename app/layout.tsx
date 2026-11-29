@@ -4,6 +4,8 @@ import { pageAt } from "@/content/pages";
 import { SITE_NAME, SITE_URL } from "@/content/site";
 import { OPEN_GRAPH } from "@/lib/seo";
 import "./globals.css";
+import { headers } from "next/headers";
+import { BasePathProvider } from "@/context/base-path-context";
 
 // Archivo (SIL Open Font License), bundled so a build never depends on reaching Google.
 // This file is the Latin subset; accented and extended Latin is declared in base.css.
@@ -29,14 +31,17 @@ export const metadata: Metadata = {
   openGraph: { ...OPEN_GRAPH, title: home.title, description: home.description },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const headersList = await headers();
+  const basePath = headersList.get("x-base-path") || "";
+
   return (
     <html lang="en" className={archivo.variable}>
       <body>
         <noscript>
           <style>{`.r-rise,.r-wipe{opacity:1!important;transform:none!important;clip-path:none!important}[data-reveal] .rule{transform:none!important}.compare-old{text-decoration-color:currentColor!important}`}</style>
         </noscript>
-        {children}
+        <BasePathProvider basePath={basePath}>{children}</BasePathProvider>
       </body>
     </html>
   );
