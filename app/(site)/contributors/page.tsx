@@ -15,8 +15,8 @@ export default function ContributorsPage() {
       <section>
         <h2>Who can apply</h2>
         <p>
-          Anyone, from anywhere in the world. You must be at least 18 years old by 10th January to
-          be selected.
+          Anyone, from anywhere in the world. You must be at least 18 years old by 9th January to be
+          selected.
         </p>
         <p>
           PBWoC is for people who want to work on real open source projects, learn from the people
@@ -36,7 +36,7 @@ export default function ContributorsPage() {
         <h2>How to get in</h2>
         <ol>
           <li>
-            <b>Explore the projects from 16 December:</b> Take your time, look around and pick one
+            <b>Explore the projects from 14 December:</b> Take your time, look around and pick one
             or two projects that you actually find interesting. Don&apos;t just pick something
             because you think it will be easy.
           </li>
@@ -45,7 +45,7 @@ export default function ContributorsPage() {
             project works. Go through the documentation and spend some time reading the code.
           </li>
           <li>
-            <b>Start contributing between 16 and 31 December:</b> You can work on code,
+            <b>Start contributing between 14 and 31 December:</b> You can work on code,
             documentation, tests, reviews or design. We care more about the quality of your
             contribution than the number of pull requests you open.
           </li>
@@ -57,7 +57,7 @@ export default function ContributorsPage() {
           </li>
           <li>
             <b>Wait for the maintainer&apos;s decision:</b> Maintainers will select their
-            contributors by 7 January. We will announce the selected contributors on 10th January,
+            contributors by 7 January. We will announce the selected contributors on 9th January,
             and the coding period will continue until 10th February.
           </li>
         </ol>

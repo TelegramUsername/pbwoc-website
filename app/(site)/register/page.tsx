@@ -35,7 +35,7 @@ export default function RegisterPage() {
             </h2>
             <p>
               You want to work on a real open source project with the people who maintain it.
-              Selected projects are announced on 16 December and the contribution window opens the
+              Selected projects are announced on 14 December and the contribution window opens the
               same day.
             </p>
             <Link href="/contribute" className="role-link">

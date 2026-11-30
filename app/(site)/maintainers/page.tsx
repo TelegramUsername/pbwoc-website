@@ -94,7 +94,7 @@ export default function MaintainersPage() {
             themselves. We are happy to go with what works best for you.
           </li>
           <li>
-            <b>16th to 31st December - The Contribution window:</b> Contributors can start working
+            <b>14th to 31st December - The Contribution window:</b> Contributors can start working
             on your issues. They will also send you a short note explaining why they want to work
             with your project.
           </li>
@@ -104,9 +104,9 @@ export default function MaintainersPage() {
             with you beforehand, keeping your project and availability in mind.
           </li>
           <li>
-            <b>10 January to 10 February - Coding period:</b> Start with a call with each
-            contributor and agree on what they will work on. After that, we expect around 4–5 hours
-            of your time every week.
+            <b>9 January to 10 February - Coding period:</b> Start with a call with each contributor
+            and agree on what they will work on. After that, we expect around 4–5 hours of your time
+            every week.
           </li>
           <li>
             <b>End of February - Nominations:</b> You will have a fixed number of nomination slots,

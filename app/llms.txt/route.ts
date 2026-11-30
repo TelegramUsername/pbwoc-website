@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 
 const list = (lines: string[]) => lines.map((line) => `- ${line}`).join("\n");
 
-/** "16–31 Dec" becomes "16 to 31 Dec 2026". The year is the one the stage ends in. */
+/** "14–31 Dec" becomes "14 to 31 Dec 2026". The year is the one the stage ends in. */
 const when = (stage: Stage) => `${stage.when.replace("–", " to ")} ${stage.end.slice(0, 4)}`;
 
 /** A stage's body often just repeats its title. Only what it adds is kept. */

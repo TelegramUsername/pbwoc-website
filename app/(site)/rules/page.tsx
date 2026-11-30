@@ -108,7 +108,7 @@ export default function RulesPage() {
             participate.
           </li>
           <li>
-            <b>Age requirement.</b> Selected contributors must be at least 18 years old on 10
+            <b>Age requirement.</b> Selected contributors must be at least 18 years old on 9
             January, when the coding period begins.
           </li>
           <li>

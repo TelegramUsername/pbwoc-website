@@ -1,6 +1,6 @@
 import Link from "@/components/Link";
 import { LogoMark } from "@/components/Logo";
-import { CONTACT_EMAIL, DISCLAIMER } from "@/content/site";
+import { CONTACT_EMAIL, DISCLAIMER, ORG_URL } from "@/content/site";
 
 const links = [
   { href: "/maintainers", label: "For maintainers" },
@@ -23,10 +23,17 @@ export default function SiteFooter() {
             Point Blank Winter of Code
           </p>
           <p className="mt-3 text-[0.875rem] leading-relaxed text-mist-4">
-            Run by Point Blank, a student open source community in Bangalore.
+            Run by{" "}
+            <a href={ORG_URL} className="footer-org">
+              Point Blank
+            </a>
+            , a student open source community in Bangalore.
           </p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="nav-link mt-3 inline-block">
             {CONTACT_EMAIL}
+          </a>
+          <a href={ORG_URL} className="nav-link mt-2 block">
+            pointblank.club
           </a>
         </div>
 

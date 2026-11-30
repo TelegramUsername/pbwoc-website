@@ -22,7 +22,7 @@ export default function ContributePage() {
     <PageShell
       path="/contribute"
       title="Contribute"
-      lede="Contributor registration is not open yet. Selected projects are announced on 16 December, and the contribution window runs from then until 31 December. Leave your email and we will tell you the day it opens."
+      lede="Contributor registration is not open yet. Selected projects are announced on 14 December, and the contribution window runs from then until 31 December. Leave your email and we will tell you the day it opens."
       prose={false}
     >
       <SubmissionForm
