@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { EMAIL_PATTERN } from "@/lib/validate";
 import ListField from "./ListField";
 
@@ -22,6 +22,11 @@ type Props = {
   submitLabel: string;
   successTitle: string;
   successBody: string;
+  /**
+   * A set of fields that can be filled in more than once, such as one set per project.
+   * They are sent as a list under `name`, after the ordinary fields.
+   */
+  repeat?: { name: string; itemName: string; fields: Field[]; note?: React.ReactNode };
   /** A box that has to be ticked before the form can be sent, shown above the button. */
   agreement?: { name: string; label: React.ReactNode; missing: string };
 };
@@ -69,6 +74,7 @@ export default function SubmissionForm({
   submitLabel,
   successTitle,
   successBody,
+  repeat,
   agreement,
 }: Props) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
@@ -76,7 +82,24 @@ export default function SubmissionForm({
   const [values, setValues] = useState<Record<string, string>>({});
   const [problems, setProblems] = useState<Record<string, string>>({});
 
-  const required = useMemo(() => fields.filter((f) => f.required), [fields]);
+  // Each repeated set keeps the number it was given when added, so removing one from the
+  // middle leaves the answers in the others where they are.
+  const [sets, setSets] = useState([0]);
+  const nextSet = useRef(1);
+  const inSet = (set: number, field: Field): Field => ({
+    ...field,
+    name: `${repeat?.name}.${set}.${field.name}`,
+  });
+
+  const allFields = useMemo(
+    () => [
+      ...fields,
+      ...(repeat ? sets.flatMap((set) => repeat.fields.map((field) => inSet(set, field))) : []),
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- inSet only reads `repeat`
+    [fields, repeat, sets],
+  );
+  const required = useMemo(() => allFields.filter((f) => f.required), [allFields]);
   const doneCount = required.filter((f) => isFilled(f, values[f.name] ?? "")).length;
   const ratio = required.length ? doneCount / required.length : 0;
 
@@ -86,7 +109,7 @@ export default function SubmissionForm({
 
     // Checked here first, so nothing is sent until the form can actually be accepted.
     const found: Record<string, string> = {};
-    for (const field of fields) {
+    for (const field of allFields) {
       if (field.type === "list") continue;
       const problem = problemWith(field, values[field.name] ?? "");
       if (problem) found[field.name] = problem;
@@ -110,7 +133,20 @@ export default function SubmissionForm({
     }
     setState("sending");
 
-    const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const entries = [...new FormData(event.currentTarget).entries()];
+    const data: Record<string, unknown> = Object.fromEntries(
+      entries.filter(([name]) => !repeat || !name.startsWith(`${repeat.name}.`)),
+    );
+    if (repeat) {
+      data[repeat.name] = sets.map((set) => {
+        const prefix = `${repeat.name}.${set}.`;
+        return Object.fromEntries(
+          entries
+            .filter(([name]) => name.startsWith(prefix))
+            .map(([name, value]) => [name.slice(prefix.length), value]),
+        );
+      });
+    }
 
     try {
       const response = await fetch(endpoint, {
@@ -142,6 +178,66 @@ export default function SubmissionForm({
     );
   }
 
+  function renderField(field: Field) {
+    const id = `field-${field.name}`;
+    const value = values[field.name] ?? "";
+    const problem = problems[field.name];
+    const describedBy =
+      [field.hint && `${id}-hint`, problem && `${id}-problem`].filter(Boolean).join(" ") ||
+      undefined;
+    const shared = {
+      id,
+      name: field.name,
+      value,
+      required: field.required,
+      placeholder: field.placeholder,
+      "aria-describedby": describedBy,
+      "aria-invalid": problem ? true : undefined,
+      className: "input",
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        setValues((prev) => ({ ...prev, [field.name]: e.target.value }));
+        if (problem) {
+          setProblems((prev) =>
+            Object.fromEntries(Object.entries(prev).filter(([name]) => name !== field.name)),
+          );
+        }
+      },
+    };
+
+    return (
+      <div key={field.name}>
+        <label htmlFor={id} className="field-label">
+          {field.label}
+          {!field.required && <span className="field-opt"> (optional)</span>}
+          {field.required && <Tick on={isFilled(field, value)} />}
+        </label>
+        {field.hint && (
+          <p id={`${id}-hint`} className="field-hint">
+            {field.hint}
+          </p>
+        )}
+        {field.type === "list" ? (
+          <ListField
+            id={id}
+            name={field.name}
+            placeholder={field.placeholder}
+            describedBy={field.hint ? `${id}-hint` : undefined}
+            itemName={field.itemName ?? "entry"}
+          />
+        ) : field.type === "textarea" ? (
+          <textarea {...shared} rows={field.rows ?? 4} />
+        ) : (
+          <input {...shared} type={field.type ?? "text"} />
+        )}
+        {problem && (
+          <p id={`${id}-problem`} className="field-problem">
+            {problem}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <form onSubmit={onSubmit} className="grid gap-7" noValidate>
       <div aria-hidden className="absolute left-[-9999px] h-px w-px overflow-hidden">
@@ -158,65 +254,39 @@ export default function SubmissionForm({
         </p>
       </div>
 
-      {fields.map((field) => {
-        const id = `field-${field.name}`;
-        const value = values[field.name] ?? "";
-        const problem = problems[field.name];
-        const describedBy =
-          [field.hint && `${id}-hint`, problem && `${id}-problem`].filter(Boolean).join(" ") ||
-          undefined;
-        const shared = {
-          id,
-          name: field.name,
-          value,
-          required: field.required,
-          placeholder: field.placeholder,
-          "aria-describedby": describedBy,
-          "aria-invalid": problem ? true : undefined,
-          className: "input",
-          onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-            setValues((prev) => ({ ...prev, [field.name]: e.target.value }));
-            if (problem) {
-              setProblems((prev) =>
-                Object.fromEntries(Object.entries(prev).filter(([name]) => name !== field.name)),
-              );
-            }
-          },
-        };
+      {fields.map(renderField)}
 
-        return (
-          <div key={field.name}>
-            <label htmlFor={id} className="field-label">
-              {field.label}
-              {!field.required && <span className="field-opt"> (optional)</span>}
-              {field.required && <Tick on={isFilled(field, value)} />}
-            </label>
-            {field.hint && (
-              <p id={`${id}-hint`} className="field-hint">
-                {field.hint}
-              </p>
+      {repeat &&
+        sets.map((set, index) => (
+          <fieldset key={set} className="repeat-set">
+            <legend>
+              {repeat.itemName} {index + 1}
+            </legend>
+            {sets.length > 1 && (
+              <button
+                type="button"
+                className="repeat-remove"
+                onClick={() => setSets((prev) => prev.filter((other) => other !== set))}
+              >
+                Remove this {repeat.itemName.toLowerCase()}
+              </button>
             )}
-            {field.type === "list" ? (
-              <ListField
-                id={id}
-                name={field.name}
-                placeholder={field.placeholder}
-                describedBy={field.hint ? `${id}-hint` : undefined}
-                itemName={field.itemName ?? "entry"}
-              />
-            ) : field.type === "textarea" ? (
-              <textarea {...shared} rows={field.rows ?? 4} />
-            ) : (
-              <input {...shared} type={field.type ?? "text"} />
-            )}
-            {problem && (
-              <p id={`${id}-problem`} className="field-problem">
-                {problem}
-              </p>
-            )}
-          </div>
-        );
-      })}
+            {repeat.fields.map((field) => renderField(inSet(set, field)))}
+          </fieldset>
+        ))}
+
+      {repeat && (
+        <div className="repeat-more">
+          <button
+            type="button"
+            className="btn btn-line"
+            onClick={() => setSets((prev) => [...prev, nextSet.current++])}
+          >
+            + Add another {repeat.itemName.toLowerCase()}
+          </button>
+          {repeat.note && <p className="field-hint">{repeat.note}</p>}
+        </div>
+      )}
 
       {agreement && (
         <label className="agree">

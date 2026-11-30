@@ -4,7 +4,7 @@ import Link from "@/components/Link";
 import SubmissionForm, { type Field } from "@/components/SubmissionForm";
 import { BASE_PATH } from "@/content/site";
 
-const fields: Field[] = [
+const person: Field[] = [
   { name: "name", label: "Your name", required: true },
   {
     name: "email",
@@ -14,6 +14,10 @@ const fields: Field[] = [
     hint: "We reply to every application at this address, accepted or not.",
   },
   { name: "secondaryEmail", label: "Second email", type: "email" },
+  { name: "linkedin", label: "LinkedIn", type: "url" },
+];
+
+const project: Field[] = [
   { name: "projectName", label: "Project name", required: true },
   {
     name: "repoUrl",
@@ -36,7 +40,6 @@ const fields: Field[] = [
     placeholder: "https://github.com/username",
     hint: "The GitHub profile of everyone who will actually review pull requests during the program.",
   },
-  { name: "linkedin", label: "LinkedIn", type: "url" },
   {
     name: "description",
     label: "What is the project",
@@ -55,12 +58,18 @@ const fields: Field[] = [
   },
 ];
 
-/** The project registration form. */
+/** The project registration form: who is registering, then one set of answers per project. */
 export default function ApplyForm() {
   return (
     <SubmissionForm
       endpoint={`${BASE_PATH}/api/apply`}
-      fields={fields}
+      fields={person}
+      repeat={{
+        name: "projects",
+        itemName: "Project",
+        fields: project,
+        note: "Maintain more than one project? Add each of them here. We only review projects that are registered through this form.",
+      }}
       submitLabel="Submit application"
       agreement={{
         name: "agreedToRules",

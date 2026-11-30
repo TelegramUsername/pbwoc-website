@@ -22,6 +22,44 @@
   max-width: 56ch;
 }
 
+/* A set of answers that can be given more than once, such as one per project. */
+.repeat-set {
+  display: grid;
+  gap: 1.75rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.repeat-set legend {
+  float: left;
+  width: 100%;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.repeat-remove {
+  justify-self: start;
+  margin-top: -1.1rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.repeat-remove:hover {
+  color: var(--color-danger-ink);
+}
+
+.repeat-more {
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.repeat-more .field-hint {
+  margin-top: 0.9rem;
+}
+
 .field-problem {
   margin-top: 0.45rem;
   font-size: 0.875rem;

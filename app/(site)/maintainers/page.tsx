@@ -85,8 +85,8 @@ export default function MaintainersPage() {
         <h2>How it works</h2>
         <ol>
           <li>
-            <b>Register your project:</b> If you maintain more than one project, register each one
-            separately.
+            <b>Register your project:</b> If you maintain more than one project, you can add all of
+            them in the same registration.
           </li>
           <li>
             <b>Tell us how people can contribute:</b> You can share a list of ideas, group

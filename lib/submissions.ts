@@ -6,10 +6,19 @@ import { EMAIL_PATTERN } from "./validate";
 export type SubmissionResult = { ok: true } | { ok: false; status: number; error: string };
 
 /** Fields we accept per form. Anything else in the body is dropped. */
-const schemas: Record<Kind, { required: string[]; optional: string[]; mustAgree?: string }> = {
+type Schema = {
+  required: string[];
+  optional: string[];
+  mustAgree?: string;
+  /** The key that may hold a list, when one submission can register several things. */
+  many?: string;
+};
+
+const schemas: Record<Kind, Schema> = {
   mentor: {
     // The checkbox confirming the code of conduct and rules have been read.
     mustAgree: "agreedToRules",
+    many: "projects",
     required: ["name", "email", "projectName", "repoUrl", "description", "expectations"],
     optional: ["maintainers", "linkedin", "projectUrl", "secondaryEmail"],
   },
@@ -24,6 +33,8 @@ const schemas: Record<Kind, { required: string[]; optional: string[]; mustAgree?
 };
 
 const MAX_FIELD = 4000;
+/** No limit is intended on projects per person. This only keeps one request a sane size. */
+const MAX_ITEMS = 200;
 
 function clean(value: unknown): string {
   return typeof value === "string" ? value.trim().slice(0, MAX_FIELD) : "";
@@ -58,18 +69,36 @@ export async function saveSubmission(
   }
 
   const schema = schemas[kind];
-  const doc: Record<string, string> = {};
 
-  for (const field of schema.required) {
-    const value = clean(raw[field]);
-    if (!value) {
-      return { ok: false, status: 400, error: `Missing required field: ${field}` };
-    }
-    doc[field] = value;
+  // A registration can carry several projects. Each becomes its own entry, with the
+  // answers about the person repeated on it.
+  const several = schema.many ? raw[schema.many] : undefined;
+  if (Array.isArray(several) && (several.length === 0 || several.length > MAX_ITEMS)) {
+    return { ok: false, status: 400, error: `Send between 1 and ${MAX_ITEMS} at a time.` };
   }
-  for (const field of schema.optional) {
-    const value = clean(raw[field]);
-    if (value) doc[field] = value;
+  const bodies: Record<string, unknown>[] = Array.isArray(several)
+    ? several.map((item) => ({ ...raw, ...(typeof item === "object" ? item : null) }))
+    : [raw];
+
+  const docs: Record<string, string>[] = [];
+  for (const [index, one] of bodies.entries()) {
+    const which = bodies.length > 1 ? `Project ${index + 1}: ` : "";
+    const doc: Record<string, string> = {};
+    for (const field of schema.required) {
+      const value = clean(one[field]);
+      if (!value) {
+        return { ok: false, status: 400, error: `${which}Missing required field: ${field}` };
+      }
+      doc[field] = value;
+    }
+    for (const field of schema.optional) {
+      const value = clean(one[field]);
+      if (value) doc[field] = value;
+    }
+    if (!EMAIL_PATTERN.test(doc.email)) {
+      return { ok: false, status: 400, error: "That email address does not look valid." };
+    }
+    docs.push(doc);
   }
 
   if (schema.mustAgree && raw[schema.mustAgree] !== "on") {
@@ -78,10 +107,6 @@ export async function saveSubmission(
       status: 400,
       error: "Read the code of conduct and rules, then tick the box to confirm.",
     };
-  }
-
-  if (!EMAIL_PATTERN.test(doc.email)) {
-    return { ok: false, status: 400, error: "That email address does not look valid." };
   }
 
   if (!(await withinLimit())) {
@@ -102,24 +127,24 @@ export async function saveSubmission(
 
   try {
     const collection = (await db()).collection(COLLECTIONS[kind]);
-    const entry = {
+    const entries = docs.map((doc) => ({
       ...doc,
       ...(schema.mustAgree && { [schema.mustAgree]: true }),
       kind,
       status: STATUSES[kind][0],
       notes: "",
       submittedAt: new Date(),
-    };
+    }));
     if (kind === "notify") {
       // One row per address, however many times it is entered.
-      const email = doc.email.toLowerCase();
+      const email = docs[0].email.toLowerCase();
       await collection.updateOne(
         { email },
-        { $setOnInsert: { ...entry, email } },
+        { $setOnInsert: { ...entries[0], email } },
         { upsert: true },
       );
     } else {
-      await collection.insertOne(entry);
+      await collection.insertMany(entries);
     }
     return { ok: true };
   } catch (err) {
