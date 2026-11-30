@@ -85,9 +85,8 @@ export default function MaintainersPage() {
         <h2>How it works</h2>
         <ol>
           <li>
-            <b>Register your project or organisation:</b> If you maintain multiple repositories, you
-            can register as an organisation. If you maintain one project, you can register it
-            individually.
+            <b>Register your project:</b> If you maintain more than one project, register each one
+            separately.
           </li>
           <li>
             <b>Tell us how people can contribute:</b> You can share a list of ideas, group
@@ -111,10 +110,10 @@ export default function MaintainersPage() {
           </li>
           <li>
             <b>End of February - Nominations:</b> You will have a fixed number of nomination slots,
-            which we will decide together beforehand. For example, an organisation might get five
-            slots, while an individual project might get one. Pick the people who genuinely made a
-            difference to your project, not the people who simply opened the most pull requests. We
-            will send nominated contributors a PBWoC jacket and goodies.
+            which we will decide together beforehand. For example, a larger project might get more
+            slots than a small one. Pick the people who genuinely made a difference to your project,
+            not the people who simply opened the most pull requests. We will send nominated
+            contributors a PBWoC jacket and goodies.
           </li>
           <li>
             <b>Share your feedback:</b> Every contributor you mentor should receive a few honest
@@ -164,7 +163,7 @@ export default function MaintainersPage() {
 
       <section className="page-cta">
         <Link href="/apply" className="btn btn-solid btn-lg">
-          Register your project or organisation
+          Register your project
         </Link>
         <p>Registration closes on 10 December.</p>
       </section>

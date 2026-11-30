@@ -15,6 +15,8 @@ type KindView = {
   notesHint?: string;
   /** Whether applicants of this kind are told the outcome by email from the panel. */
   decisionEmail?: boolean;
+  /** Whether entries from the same email address are shown together in the table. */
+  groupByPerson?: boolean;
 };
 
 const bare = (url = "") => url.replace(/^https?:\/\//, "");
@@ -41,6 +43,7 @@ export const KIND_VIEW: Record<Kind, KindView> = {
     notesLabel: "Internal notes",
     notesHint: "For the organisers only. Never sent to the applicant.",
     decisionEmail: true,
+    groupByPerson: true,
   },
   sponsor: {
     tab: "Get featured",

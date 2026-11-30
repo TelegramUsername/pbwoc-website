@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { logout } from "@/app/admin/login/actions";
 import { LogoMark } from "@/components/Logo";
 import { GOAL, KINDS, STATUSES, statusTone, type Entry, type Kind } from "@/lib/statuses";
@@ -38,8 +38,28 @@ export default function Dashboard({
         (!status || e.status === status) &&
         (!q || Object.values(e.fields).some((v) => v.toLowerCase().includes(q))),
     );
-    return newestFirst ? list : [...list].reverse();
-  }, [entries, query, status, newestFirst]);
+    const ordered = newestFirst ? list : [...list].reverse();
+    if (!view.groupByPerson) return ordered;
+
+    // Somebody with several projects registers each one separately. Their entries are
+    // brought together, in the place of the first one, so they can be reviewed as a set.
+    const byPerson = new Map<string, Entry[]>();
+    for (const entry of ordered) {
+      const person = entry.fields.email?.toLowerCase() ?? entry.id;
+      byPerson.set(person, [...(byPerson.get(person) ?? []), entry]);
+    }
+    return [...byPerson.values()].flat();
+  }, [entries, query, status, newestFirst, view.groupByPerson]);
+
+  /** How many of the rows on screen each person has, for the heading above a set. */
+  const perPerson = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const entry of visible) {
+      const person = entry.fields.email?.toLowerCase() ?? entry.id;
+      counts.set(person, (counts.get(person) ?? 0) + 1);
+    }
+    return counts;
+  }, [visible]);
 
   const current = entries.find((e) => e.id === selected) ?? null;
 
@@ -244,30 +264,47 @@ export default function Dashboard({
                   </tr>
                 </thead>
                 <tbody>
-                  {visible.map((e) => (
-                    <tr
-                      key={e.id}
-                      id={`row-${e.id}`}
-                      data-on={selected === e.id}
-                      onClick={() => setSelected(selected === e.id ? null : e.id)}
-                    >
-                      <td>
-                        <button type="button" className="adm-rowbtn">
-                          {view.title(e)}
-                        </button>
-                        <small className="adm-mono">{view.detail(e)}</small>
-                      </td>
-                      <td>
-                        {e.fields.name}
-                        <small>{e.fields.email}</small>
-                      </td>
-                      <td className="adm-nowrap">{ago(e.submittedAt)}</td>
-                      <td>
-                        <StatusPill kind={tab} status={e.status} />
-                        {e.decisionSent && <small>emailed {ago(e.decisionSent.at)}</small>}
-                      </td>
-                    </tr>
-                  ))}
+                  {visible.map((e, i) => {
+                    const person = e.fields.email?.toLowerCase() ?? e.id;
+                    const count = perPerson.get(person) ?? 1;
+                    const startsSet =
+                      view.groupByPerson &&
+                      count > 1 &&
+                      visible[i - 1]?.fields.email?.toLowerCase() !== person;
+                    return (
+                      <Fragment key={e.id}>
+                        {startsSet && (
+                          <tr className="adm-set">
+                            <td colSpan={4}>
+                              {e.fields.name}, {count} {noun}
+                            </td>
+                          </tr>
+                        )}
+                        <tr
+                          id={`row-${e.id}`}
+                          data-in-set={view.groupByPerson && count > 1 ? true : undefined}
+                          data-on={selected === e.id}
+                          onClick={() => setSelected(selected === e.id ? null : e.id)}
+                        >
+                          <td>
+                            <button type="button" className="adm-rowbtn">
+                              {view.title(e)}
+                            </button>
+                            <small className="adm-mono">{view.detail(e)}</small>
+                          </td>
+                          <td>
+                            {e.fields.name}
+                            <small>{e.fields.email}</small>
+                          </td>
+                          <td className="adm-nowrap">{ago(e.submittedAt)}</td>
+                          <td>
+                            <StatusPill kind={tab} status={e.status} />
+                            {e.decisionSent && <small>emailed {ago(e.decisionSent.at)}</small>}
+                          </td>
+                        </tr>
+                      </Fragment>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

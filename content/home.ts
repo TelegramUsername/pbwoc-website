@@ -1,8 +1,7 @@
 /**
- * Numbers shown on the home page under "So far". Updated by hand. While both are null
- * the section is left out, so the page never shows a placeholder.
+ * The number shown on the home page under "So far". Updated by hand. While it is null the
+ * section is left out, so the page never shows a placeholder.
  */
-export const SO_FAR: { projects: number | null; organisations: number | null } = {
+export const SO_FAR: { projects: number | null } = {
   projects: null,
-  organisations: null,
 };

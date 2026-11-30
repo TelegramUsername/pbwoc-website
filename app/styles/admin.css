@@ -417,6 +417,20 @@
   color: var(--color-mist-4);
 }
 
+/* The line above a set of registrations from one person. */
+.adm-table tbody tr.adm-set,
+.adm-table tbody tr.adm-set:hover {
+  cursor: default;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.adm-table tr.adm-set td {
+  padding-block: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-mist-3);
+}
+
 .adm-table tbody tr {
   cursor: pointer;
   transition: background-color 100ms ease;
@@ -424,6 +438,11 @@
 
 .adm-table tbody tr:hover {
   background: rgba(255, 255, 255, 0.035);
+}
+
+/* A bar down the side shows where a set ends. */
+.adm-table tbody tr[data-in-set] {
+  box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.16);
 }
 
 .adm-table tbody tr[data-on="true"] {

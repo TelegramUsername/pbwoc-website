@@ -10,7 +10,8 @@ import { db, mongoConfigured } from "./mongo";
  * using it up.
  */
 export const LIMITS = {
-  apply: { each: 10, total: 150 },
+  // One person may register many projects, one submission each.
+  apply: { each: 40, total: 150 },
   sponsor: { each: 10, total: 60 },
   contact: { each: 3, total: 25 },
   notify: { each: 10, total: 400 },

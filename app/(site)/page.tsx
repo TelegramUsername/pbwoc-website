@@ -13,7 +13,7 @@ export const metadata = pageMeta("/");
 const v = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
 export default function Home() {
-  const counted = SO_FAR.projects !== null && SO_FAR.organisations !== null;
+  const counted = SO_FAR.projects !== null;
 
   return (
     <>
@@ -69,11 +69,8 @@ export default function Home() {
             <p>
               <b>{SO_FAR.projects}</b> projects submitted
             </p>
-            <p>
-              <b>{SO_FAR.organisations}</b> organisations submitted
-            </p>
           </div>
-          <p className="meta mt-6">We update these numbers manually every day.</p>
+          <p className="meta mt-6">We update this number manually every day.</p>
         </Reveal>
       )}
 

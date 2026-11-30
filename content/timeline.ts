@@ -39,12 +39,12 @@ export const STAGES: Stage[] = [
   },
   {
     id: "announced",
-    title: "Selected projects and organisations are announced",
+    title: "Selected projects are announced",
     when: "14 Dec",
     start: "2026-12-14T00:00:00+05:30",
     end: "2026-12-14T11:59:59+05:30",
     who: ["maintainers", "contributors"],
-    body: "Selected projects and organisations are announced.",
+    body: "Selected projects are announced.",
   },
   {
     id: "contributions",
