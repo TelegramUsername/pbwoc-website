@@ -1,3 +1,4 @@
+import AccountLink from "@/components/account/AccountLink";
 import Link from "@/components/Link";
 import { LogoMark } from "@/components/Logo";
 import MobileNav from "@/components/MobileNav";
@@ -29,6 +30,7 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <AccountLink className="nav-link mr-3 hidden md:inline" />
           <Link href="/register" className="btn btn-green">
             Register
           </Link>

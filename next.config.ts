@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/admin/:path*", headers: noindex },
       { source: "/api/:path*", headers: noindex },
+      // Pages that only make sense to the person signed in.
+      { source: "/:page(signin|signup|welcome|dashboard)", headers: noindex },
     ];
   },
   async redirects() {

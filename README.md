@@ -116,6 +116,17 @@ that moves: a still screenshot cannot show a flash between two frames.
 
 `pnpm seed` and `pnpm seed clear` add and remove sample rows for looking at the admin with data.
 
+## Accounts
+
+People sign in with Google or GitHub through Firebase Authentication. Firebase is only used
+for that: the browser gets an ID token, `POST /api/session` checks it against Google's public
+keys and sets our own session cookie, and everything about the person lives in the `users`
+collection. The server holds no Firebase credential, only `SESSION_SECRET`.
+
+`node scripts/e2e-account.mjs <base-url>` covers sessions, the profile, redirects and the
+sign-in page. It cannot press the real Google and GitHub buttons, so it writes a test user's
+session cookie itself; check a real sign-in by hand after changing anything in `lib/account`.
+
 ## Deploying
 
 The site is hosted on Vercel and served at `pointblank.club/woc`: the Point Blank website

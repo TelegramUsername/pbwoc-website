@@ -80,7 +80,7 @@ export const PAGES: Page[] = [
     path: "/help",
     name: "Help",
     title: "Help and common questions",
-    description: `Short answers about ${SITE_SHORT_NAME}: why there is no login, when contributor applications open, whether there is a leaderboard, and what happens if a project is turned down.`,
+    description: `Short answers about ${SITE_SHORT_NAME}: whether you need an account, when contributor applications open, whether there is a leaderboard, and what happens if a project is turned down.`,
   },
   {
     path: "/terms",

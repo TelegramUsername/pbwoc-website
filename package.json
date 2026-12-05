@@ -16,6 +16,8 @@
     "seed": "node scripts/seed.mjs"
   },
   "dependencies": {
+    "firebase": "^13.4.0",
+    "jose": "^6.2.19",
     "mongodb": "^7.9.1",
     "next": "15.5.29",
     "nodemailer": "^10.6.1",

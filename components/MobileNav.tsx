@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import AccountLink from "@/components/account/AccountLink";
 import Link from "@/components/Link";
 
 /** The header links on a phone: a menu button and the panel it opens under the header. */
@@ -45,6 +46,7 @@ export default function MobileNav({ links }: { links: { href: string; label: str
               {l.label}
             </Link>
           ))}
+          <AccountLink onClick={() => setOpen(false)} />
         </div>
       </nav>
     </div>
