@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState, type CSSProperties } from "react";
+import EmailForm from "@/components/account/EmailForm";
 import Link from "@/components/Link";
 import { LogoMark } from "@/components/Logo";
 import { BASE_PATH } from "@/content/site";
@@ -12,11 +13,11 @@ type Mode = "signin" | "signup";
 const SIDES: Record<Mode, { title: string; lead: string }> = {
   signin: {
     title: "Sign in",
-    lead: "Welcome back. Use the account you signed up with.",
+    lead: "Welcome back. Sign in the same way you signed up.",
   },
   signup: {
     title: "Create your account",
-    lead: "Pick an account to sign up with. After that you fill in a short profile and connect GitHub.",
+    lead: "Sign up with Google, GitHub or your email. After that you fill in a short profile and connect GitHub.",
   },
 };
 
@@ -84,7 +85,7 @@ function Mark({ provider }: { provider: Provider }) {
 export default function SignIn({ next }: { next: string }) {
   // The mode lives in the address, so the back button and shared links carry it.
   const mode: Mode = useSearchParams().get("mode") === "signup" ? "signup" : "signin";
-  const [busy, setBusy] = useState<Provider | null>(null);
+  const [busy, setBusy] = useState<Provider | "email" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function switchTo(to: Mode) {
@@ -95,14 +96,17 @@ export default function SignIn({ next }: { next: string }) {
     setError(null);
   }
 
+  function finish({ profileDone }: { profileDone: boolean }) {
+    const to = profileDone ? next : `/welcome?next=${encodeURIComponent(next)}`;
+    // A full load, so the server renders the next page with the new session.
+    window.location.assign(BASE_PATH + to);
+  }
+
   async function choose(provider: Provider) {
     setError(null);
     setBusy(provider);
     try {
-      const { profileDone } = await signIn(provider);
-      const to = profileDone ? next : `/welcome?next=${encodeURIComponent(next)}`;
-      // A full load, so the server renders the next page with the new session.
-      window.location.assign(BASE_PATH + to);
+      finish(await signIn(provider));
     } catch (problem) {
       setError(signInProblem(problem));
       setBusy(null);
@@ -145,6 +149,19 @@ export default function SignIn({ next }: { next: string }) {
               {error}
             </p>
           )}
+
+          <p className="auth-or">
+            <span>or with your email</span>
+          </p>
+          <EmailForm
+            mode={side}
+            locked={busy !== null || !signInConfigured}
+            onStart={() => {
+              setError(null);
+              setBusy("email");
+            }}
+            onDone={(result) => (result ? finish(result) : setBusy(null))}
+          />
 
           <p className="auth-small">
             By continuing you agree to follow the{" "}

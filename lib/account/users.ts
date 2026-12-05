@@ -9,6 +9,8 @@ export type Role = "contributor" | "maintainer";
 export type User = {
   _id: string;
   email: string | null;
+  /** Whether the address is confirmed. Google and GitHub confirm it; a password does not. */
+  emailVerified: boolean;
   name: string;
   photo: string | null;
   providers: string[];
@@ -73,6 +75,7 @@ export async function rememberSignIn(identity: Identity): Promise<User> {
     {
       $set: {
         email: identity.email,
+        emailVerified: identity.emailVerified,
         photo: identity.photo,
         providers: identity.providers,
         roles: await rolesFor(identity.emailVerified ? identity.email : null),
@@ -209,6 +212,7 @@ export async function connectGithub(user: User, accessToken: unknown): Promise<P
 export const publicProfile = (user: User) => ({
   name: user.name,
   email: user.email,
+  emailVerified: user.emailVerified,
   photo: user.photo,
   github: user.github?.login ?? null,
   roles: user.roles,

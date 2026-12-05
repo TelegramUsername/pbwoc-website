@@ -15,7 +15,7 @@ export type Identity = {
   emailVerified: boolean;
   name: string | null;
   photo: string | null;
-  /** Provider IDs this person can sign in with, such as "google.com" or "github.com". */
+  /** How this person can sign in: "google.com", "github.com" or "password". */
   providers: string[];
 };
 
@@ -40,7 +40,10 @@ export async function identityFrom(idToken: unknown): Promise<Identity | null> {
       emailVerified: payload.email_verified === true,
       name: typeof payload.name === "string" ? payload.name : null,
       photo: typeof payload.picture === "string" ? payload.picture : null,
-      providers: Object.keys(firebase?.identities ?? {}).filter((id) => id !== "email"),
+      // "email" here means an email and password, which Firebase calls "password" elsewhere.
+      providers: Object.keys(firebase?.identities ?? {}).map((id) =>
+        id === "email" ? "password" : id,
+      ),
     };
   } catch {
     return null;

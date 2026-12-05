@@ -66,7 +66,14 @@ export default async function DashboardPage() {
               </div>
               <div>
                 <dt>Email</dt>
-                <dd>{user.email ?? "Not shared by your sign-in"}</dd>
+                <dd>
+                  {user.email ?? "Not shared by your sign-in"}
+                  {user.email && !user.emailVerified && (
+                    <small>
+                      Not confirmed yet. Use the link we emailed you, then sign in again.
+                    </small>
+                  )}
+                </dd>
               </div>
               <div>
                 <dt>GitHub</dt>

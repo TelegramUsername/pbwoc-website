@@ -339,7 +339,7 @@ try {
       `${name}: no sideways scroll`,
     );
     assert.equal(
-      await page.locator(".auth-side:not([inert]) button:not([disabled])").count(),
+      await page.locator(".auth-side:not([inert]) .auth-button:not([disabled])").count(),
       2,
       `${name}: both sign-in buttons are ready`,
     );

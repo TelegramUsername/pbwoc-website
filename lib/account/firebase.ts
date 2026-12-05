@@ -37,6 +37,23 @@ export function signInProblem(error: unknown): string | null {
   if (code === "auth/credential-already-in-use") {
     return "That GitHub account is already connected to another PBWoC account.";
   }
+  if (
+    code === "auth/invalid-credential" ||
+    code === "auth/wrong-password" ||
+    code === "auth/user-not-found"
+  ) {
+    return "That email and password do not match an account.";
+  }
+  if (code === "auth/email-already-in-use") {
+    return "That email already has an account. Sign in instead.";
+  }
+  if (code === "auth/invalid-email") return "That email address does not look valid.";
+  if (code === "auth/weak-password") return "Use a longer password.";
+  if (code === "auth/too-many-requests") {
+    return "Too many attempts. Wait a few minutes, or reset your password.";
+  }
+  if (code === "auth/user-disabled") return "This account has been blocked.";
+  if (code === "auth/operation-not-allowed") return "Signing in with email is not switched on yet.";
   if (code === "auth/network-request-failed") {
     return "Could not reach the sign-in service. Check your connection.";
   }
@@ -68,6 +85,33 @@ export async function signIn(provider: Provider): Promise<{ profileDone: boolean
       ? auth.GithubAuthProvider.credentialFromResult(result)?.accessToken
       : undefined;
   return send("/api/session", "POST", { idToken: await result.user.getIdToken(), githubToken });
+}
+
+/**
+ * Signs in with an email and password, or creates the account when `create` is set. A new
+ * account is sent a link to confirm the address.
+ */
+export async function signInWithEmail(
+  email: string,
+  password: string,
+  create: boolean,
+): Promise<{ profileDone: boolean }> {
+  const { auth, instance } = await firebase();
+  const result = create
+    ? await auth.createUserWithEmailAndPassword(instance, email, password)
+    : await auth.signInWithEmailAndPassword(instance, email, password);
+  // Not waited for: a slow or failed email must not hold up signing in.
+  if (create) auth.sendEmailVerification(result.user).catch(() => {});
+  return send("/api/session", "POST", { idToken: await result.user.getIdToken() });
+}
+
+/** Emails a link to choose a new password. Says nothing about whether the address exists. */
+export async function sendPasswordReset(email: string) {
+  const { auth, instance } = await firebase();
+  await auth.sendPasswordResetEmail(instance, email).catch((error) => {
+    // An unknown address is not reported, so this cannot be used to look accounts up.
+    if ((error as { code?: string }).code !== "auth/user-not-found") throw error;
+  });
 }
 
 /** Connects a GitHub account to the person already signed in. Returns the username. */

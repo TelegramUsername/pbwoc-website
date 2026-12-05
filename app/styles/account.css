@@ -9,7 +9,7 @@
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 33rem;
+  min-height: 42rem;
   overflow: hidden;
   border: 1px solid var(--color-rule);
   border-radius: 4px;
@@ -20,7 +20,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 3rem clamp(1.5rem, 5vw, 4rem);
+  padding: 2.75rem clamp(1.5rem, 5vw, 4rem);
   transition: transform var(--slide);
 }
 
@@ -52,8 +52,62 @@
 .auth-buttons {
   display: grid;
   gap: 0.75rem;
-  margin-top: 2rem;
+  margin-top: 1.75rem;
   max-width: 22rem;
+}
+
+/* "or with your email", with a line running out to each side. */
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  max-width: 22rem;
+  margin-block: 1.5rem 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-rule);
+}
+
+.auth-email {
+  display: grid;
+  gap: 1rem;
+  max-width: 22rem;
+}
+
+.auth-email .input {
+  margin-top: 0.4rem;
+}
+
+.auth-email-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.25rem;
+}
+
+.auth-forgot {
+  font-size: 0.875rem;
+  color: var(--color-ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-forgot:hover {
+  color: var(--color-ink);
+}
+
+.auth-notice {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-ink-body);
 }
 
 .auth-button {
@@ -69,10 +123,13 @@
 }
 
 .auth-error {
-  margin-top: 1rem;
   max-width: 36ch;
   font-size: 0.9375rem;
   color: var(--color-danger-ink);
+}
+
+.auth-buttons + .auth-error {
+  margin-top: 1rem;
 }
 
 .auth-small {
@@ -178,7 +235,7 @@
 /* Whole steps, like snow on a low-resolution screen. */
 @keyframes auth-fall {
   to {
-    transform: translate3d(0, 620px, 0);
+    transform: translate3d(0, 780px, 0);
   }
 }
 
@@ -284,6 +341,13 @@
 }
 
 .account dt {
+  color: var(--color-muted);
+}
+
+.account dd small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.875rem;
   color: var(--color-muted);
 }
 
