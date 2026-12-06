@@ -640,10 +640,8 @@ try {
   await db.collection("applications").deleteMany({ uid: { $regex: `^${tag}` } });
   await db.collection("mentor_applications").deleteMany({ e2e: tag });
   // The local test network's counters, so neither real use nor the next run is locked out.
-  await db
-    .collection("rate_limits")
-    .deleteMany({
-      _id: { $regex: "^(session|account-write):(unknown|0:0:0:0::/64|127\\.0\\.0\\.1):" },
-    });
+  await db.collection("rate_limits").deleteMany({
+    _id: { $regex: "^(session|account-write):(unknown|0:0:0:0::/64|127\\.0\\.0\\.1):" },
+  });
   await mongo.close();
 }
