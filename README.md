@@ -127,6 +127,21 @@ collection. The server holds no Firebase credential, only `SESSION_SECRET`.
 sign-in page. It cannot press the real Google and GitHub buttons, so it writes a test user's
 session cookie itself; check a real sign-in by hand after changing anything in `lib/account`.
 
+## Projects and applications
+
+A project is an accepted registration. Contributors apply to up to three from their dashboard
+and write a proposal for each; maintainers see the applicants of the projects registered from
+their own confirmed email, and select from them. `lib/program.ts` holds the dates that open
+and close each step.
+
+A test deployment sets `PBWOC_PREVIEW=1`, which opens every step whatever the date, and
+`MONGODB_DB` to a staging database. `scripts/seed-preview.mjs` fills that database with sample
+projects. Run the scripts against it the same way:
+
+```sh
+MONGODB_DB=pbwoc_staging node scripts/e2e-account.mjs http://localhost:3000/woc
+```
+
 ## Deploying
 
 The site is hosted on Vercel and served at `pointblank.club/woc`: the Point Blank website

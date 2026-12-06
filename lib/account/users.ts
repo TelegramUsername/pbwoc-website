@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { db, mongoConfigured } from "@/lib/mongo";
-import { COLLECTIONS, GOAL } from "@/lib/statuses";
+import { projectsOf } from "@/lib/projects";
 import { sessionUid } from "./session";
 import type { Identity } from "./token";
 
@@ -37,33 +38,9 @@ async function users() {
   return collection;
 }
 
-/** Matches an email whatever capitals it was typed with on the registration form. */
-const sameEmail = (email: string) => ({
-  $regex: `^${email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
-  $options: "i",
-});
-
-/** Someone whose email is on an accepted project registration is a maintainer. */
+/** Someone whose confirmed email is on an accepted project registration is a maintainer. */
 async function rolesFor(email: string | null): Promise<Role[]> {
-  if (!email) return ["contributor"];
-  const accepted = await (
-    await db()
-  )
-    .collection(COLLECTIONS.mentor)
-    .findOne({ status: GOAL.mentor, email: sameEmail(email) }, { projection: { _id: 1 } });
-  return accepted ? ["contributor", "maintainer"] : ["contributor"];
-}
-
-/** The names of the accepted projects registered from this person's email. */
-export async function maintainedProjects(user: User): Promise<string[]> {
-  if (!user.email) return [];
-  const rows = await (
-    await db()
-  )
-    .collection(COLLECTIONS.mentor)
-    .find({ status: GOAL.mentor, email: sameEmail(user.email) }, { projection: { projectName: 1 } })
-    .toArray();
-  return rows.map((row) => String(row.projectName));
+  return (await projectsOf(email)).length ? ["contributor", "maintainer"] : ["contributor"];
 }
 
 /** Creates the account at first sign-in, and refreshes what the provider tells us after that. */
@@ -97,12 +74,19 @@ export async function rememberSignIn(identity: Identity): Promise<User> {
 }
 
 /** The signed-in person, or null. A blocked or deleted account counts as signed out. */
-export async function currentUser(): Promise<User | null> {
+export const currentUser = cache(async (): Promise<User | null> => {
   if (!mongoConfigured()) return null;
   const uid = await sessionUid();
   if (!uid) return null;
   const user = await (await users()).findOne({ _id: uid });
   return user && !user.blocked ? user : null;
+});
+
+/** For the signed-in pages: the person, with their profile filled in. */
+export async function requireMember(here: string): Promise<User> {
+  const user = await requireUser(here);
+  if (!profileDone(user)) redirect(`/welcome?next=${encodeURIComponent(here)}`);
+  return user;
 }
 
 /** For pages: the signed-in person, or off to sign in and back here afterwards. */

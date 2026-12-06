@@ -1,4 +1,4 @@
-import { BASE_PATH } from "@/content/site";
+import { send } from "./api";
 
 export type Provider = "google" | "github";
 
@@ -58,17 +58,6 @@ export function signInProblem(error: unknown): string | null {
     return "Could not reach the sign-in service. Check your connection.";
   }
   return error instanceof Error && !code ? error.message : "Sign-in did not go through. Try again.";
-}
-
-async function send(path: string, method: string, body?: unknown) {
-  const response = await fetch(`${BASE_PATH}${path}`, {
-    method,
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(payload.error ?? "That did not go through. Try again.");
-  return payload;
 }
 
 /**

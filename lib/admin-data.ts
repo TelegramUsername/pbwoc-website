@@ -8,6 +8,7 @@ const META = new Set([
   "notes",
   "feedback",
   "decisionSent",
+  "invited",
   "submittedAt",
   "updatedAt",
 ]);
@@ -40,6 +41,7 @@ export async function loadEntries(kind: Kind): Promise<Entry[]> {
             to: String(doc.decisionSent.to),
           }
         : null,
+      invitedAt: doc.invited?.at ? new Date(doc.invited.at).toISOString() : null,
       submittedAt: new Date(doc.submittedAt ?? Date.now()).toISOString(),
       fields,
     };

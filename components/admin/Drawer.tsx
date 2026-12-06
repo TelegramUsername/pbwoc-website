@@ -6,6 +6,7 @@ import { checkErrorMessage, checkRepo } from "@/lib/barcheck-client";
 import { STATUSES, statusTone, type Entry } from "@/lib/statuses";
 import { ago, cap } from "./format";
 import DecisionEmail from "./DecisionEmail";
+import InviteMaintainer from "./InviteMaintainer";
 import { KIND_VIEW } from "./kinds";
 import NoteField from "./NoteField";
 
@@ -171,6 +172,7 @@ export default function Drawer({
               onDirty={setFeedbackDirty}
             />
             <DecisionEmail entry={entry} feedbackDirty={feedbackDirty} onSent={onSent} />
+            <InviteMaintainer entry={entry} />
           </>
         )}
 

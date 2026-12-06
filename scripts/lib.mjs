@@ -9,6 +9,9 @@ export function loadEnv(file = ".env.local") {
     if (at < 1 || line.startsWith("#")) continue;
     env[line.slice(0, at)] = line.slice(at + 1).replace(/^["']|["']$/g, "");
   }
+  // A value given on the command line wins, as it does for the app itself. That is how the
+  // scripts are pointed at a staging database: MONGODB_DB=pbwoc_staging node scripts/...
+  for (const key of Object.keys(env)) env[key] = process.env[key] ?? env[key];
   return env;
 }
 

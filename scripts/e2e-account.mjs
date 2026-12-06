@@ -140,7 +140,7 @@ try {
   // Profile
   assert.equal(
     goesTo(await call("/dashboard", { cookie })),
-    "/woc/welcome",
+    "/woc/welcome?next=%2Fdashboard",
     "an unfinished profile goes to the profile step",
   );
   assert.equal((await call("/welcome", { cookie })).status, 200, "the profile step opens");
@@ -283,6 +283,239 @@ try {
   assert.match(cleared, /Path=\/woc/i, "and which is scoped to this site");
   assert.match(cleared, /SameSite=lax/i);
 
+  // Projects and applications. These need an accepted project, so they only run against a
+  // database that is not the live one.
+  if (db.databaseName !== "pbwoc") {
+    const registrations = db.collection("mentor_applications");
+    const applications = db.collection("applications");
+    const maintainerUid = `${tag}-m`;
+    const projectIds = [];
+    for (const n of [1, 2, 3, 4]) {
+      const { insertedId } = await registrations.insertOne({
+        kind: "mentor",
+        status: "accepted",
+        name: "Test Maintainer",
+        email: `${maintainerUid}@example.com`,
+        projectName: `${tag} project ${n}`,
+        repoUrl: "https://github.com/example/project",
+        description: "A test project.",
+        expectations: "Tests.",
+        notes: "",
+        submittedAt: new Date(),
+        e2e: tag,
+      });
+      projectIds.push(String(insertedId));
+    }
+    const hidden = String(
+      (
+        await registrations.insertOne({
+          kind: "mentor",
+          status: "new",
+          name: "x",
+          email: "x@example.com",
+          projectName: `${tag} not accepted`,
+          repoUrl: "https://github.com/example/no",
+          description: "d",
+          expectations: "e",
+          notes: "",
+          submittedAt: new Date(),
+          e2e: tag,
+        })
+      ).insertedId,
+    );
+    await users.updateOne({ _id: uid }, { $unset: { blocked: "" } });
+    const applyTo = (projectId, as = cookie) =>
+      call("/api/applications", { cookie: as, method: "POST", body: { projectId } });
+
+    const listed = await (await call("/projects")).text();
+    assert.ok(
+      listed.includes(`${tag} project 1`) && !listed.includes(`${tag} not accepted`),
+      "the public list shows accepted projects only",
+    );
+    assert.equal((await applyTo(projectIds[0], null)).status, 401, "applying needs a session");
+    assert.equal(
+      (await applyTo(hidden)).status,
+      404,
+      "a project that was not accepted cannot be applied to",
+    );
+    assert.equal((await applyTo("not-an-id")).status, 404, "nor can a made-up one");
+    assert.equal((await applyTo(projectIds[0])).status, 200, "a contributor can apply");
+    assert.equal((await applyTo(projectIds[0])).status, 200, "applying twice is harmless");
+    assert.equal(await applications.countDocuments({ uid }), 1, "and leaves one application");
+    await applyTo(projectIds[1]);
+    await applyTo(projectIds[2]);
+    r = await applyTo(projectIds[3]);
+    assert.equal(r.status, 409, "a fourth project is refused");
+    assert.match((await r.json()).error, /3 projects at most/);
+
+    const [first] = await applications.find({ uid }).sort({ createdAt: 1 }).toArray();
+    const edit = (id, body, as = cookie) =>
+      call(`/api/applications/${id}`, { cookie: as, method: "PATCH", body });
+    assert.equal(
+      (
+        await edit(first._id, {
+          proposal: "I want to work on the parser.\n<script>alert(1)</script>",
+          resume: "https://example.com/cv",
+        })
+      ).status,
+      200,
+      "a proposal saves",
+    );
+    assert.equal(
+      (await edit(first._id, { proposal: "x".repeat(6001) })).status,
+      400,
+      "an overlong proposal is refused",
+    );
+    assert.equal(
+      (await edit(first._id, { proposal: "ok", resume: "javascript:alert(1)" })).status,
+      400,
+      "a link that is not https is refused",
+    );
+    const otherUid = `${tag}-c`;
+    await users.insertOne(
+      newUser(otherUid, {
+        github: { id: 990000003, login: "other-test" },
+        country: "India",
+        adult: true,
+        agreedToRulesAt: new Date(),
+        profileDoneAt: new Date(),
+      }),
+    );
+    const other = await cookieFor(otherUid);
+    assert.equal(
+      (await edit(first._id, { proposal: "hijacked" }, other)).status,
+      404,
+      "nobody can edit someone else's proposal",
+    );
+    assert.equal(
+      (await call(`/api/applications/${first._id}`, { cookie: other, method: "DELETE" })).status,
+      404,
+      "or withdraw it",
+    );
+    assert.match(
+      (await applications.findOne({ _id: first._id })).proposal,
+      /^I want to work on the parser/,
+      "it is untouched",
+    );
+    const mine = await (await call("/dashboard/mine", { cookie })).text();
+    assert.ok(
+      mine.includes(`${tag} project 1`) && mine.includes("I want to work on the parser"),
+      "My projects shows the application and its proposal",
+    );
+    assert.ok(!mine.includes("<script>alert(1)</script>"), "with the proposal shown as text");
+
+    // The maintainer: a confirmed email that matches the accepted registrations
+    const pick = (id, selected, as) =>
+      call(`/api/applications/${id}/select`, { cookie: as, method: "POST", body: { selected } });
+    assert.equal(
+      (await pick(first._id, true, other)).status,
+      404,
+      "a contributor cannot select anyone",
+    );
+    assert.equal(
+      (await call(`/dashboard/maintain/${projectIds[0]}`, { cookie: other })).status,
+      404,
+      "or open a project's applicants",
+    );
+    await users.insertOne(
+      newUser(maintainerUid, {
+        emailVerified: false,
+        roles: ["contributor", "maintainer"],
+        github: { id: 990000004, login: "maint-test" },
+        country: "India",
+        adult: true,
+        agreedToRulesAt: new Date(),
+        profileDoneAt: new Date(),
+      }),
+    );
+    const maintainer = await cookieFor(maintainerUid);
+    assert.equal(
+      (await pick(first._id, true, maintainer)).status,
+      404,
+      "an unconfirmed email does not make a maintainer",
+    );
+    await users.updateOne({ _id: maintainerUid }, { $set: { emailVerified: true } });
+    const applicantsPage = await (
+      await call(`/dashboard/maintain/${projectIds[0]}`, { cookie: maintainer })
+    ).text();
+    assert.ok(
+      applicantsPage.includes("asha-test") &&
+        applicantsPage.includes("I want to work on the parser"),
+      "the maintainer sees the applicant and the proposal",
+    );
+    assert.equal(
+      (await pick(first._id, "yes", maintainer)).status,
+      400,
+      "selecting takes true or false",
+    );
+    assert.equal(
+      (await pick(first._id, true, maintainer)).status,
+      200,
+      "the maintainer can select an applicant",
+    );
+    assert.equal((await applications.findOne({ _id: first._id })).selected, true);
+    assert.equal((await edit(first._id, { proposal: "still mine", selected: false })).status, 200);
+    assert.equal(
+      (await applications.findOne({ _id: first._id })).selected,
+      true,
+      "a contributor cannot change their own selection",
+    );
+
+    assert.equal(
+      (await call(`/api/applications/${first._id}`, { cookie, method: "DELETE" })).status,
+      200,
+      "a contributor can withdraw",
+    );
+    assert.equal(await applications.countDocuments({ uid }), 2);
+    assert.equal(
+      (await applyTo(projectIds[3])).status,
+      200,
+      "which frees a place for another project",
+    );
+
+    // In a real browser: the confirmation box, then writing a proposal
+    const context2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await context2.addCookies([
+      {
+        name: "pbwoc_session",
+        value: other.split("=")[1],
+        domain: new URL(base).hostname,
+        path: "/woc",
+        httpOnly: true,
+      },
+    ]);
+    const page = await context2.newPage();
+    await page.goto(`${base}/dashboard`, { waitUntil: "networkidle" });
+    const card = page.locator(".project", { hasText: `${tag} project 2` });
+    await card.getByRole("button", { name: "Apply" }).click();
+    await page.locator("dialog[open]").getByRole("button", { name: "Cancel" }).click();
+    assert.equal(
+      await applications.countDocuments({ uid: otherUid }),
+      0,
+      "cancelling the box applies to nothing",
+    );
+    await card.getByRole("button", { name: "Apply" }).click();
+    await page.locator("dialog[open]").getByRole("button", { name: "Apply" }).click();
+    await page.waitForURL("**/dashboard/mine");
+    await page.locator("textarea").fill("Written in the browser.");
+    await page.getByRole("button", { name: "Save proposal" }).click();
+    await page.getByText("Saved. You can keep editing").waitFor();
+    assert.equal(
+      (await applications.findOne({ uid: otherUid })).proposal,
+      "Written in the browser.",
+      "applying and saving a proposal work from the page",
+    );
+    await context2.close();
+
+    await applications.deleteMany({ uid: { $regex: `^${tag}` } });
+    await registrations.deleteMany({ e2e: tag });
+    console.log(
+      "ok: public list, applying, the limit of three, proposals, ownership, maintainer view, selecting, withdrawing",
+    );
+  } else {
+    console.log("skipped: projects and applications (this is the live database)");
+  }
+
   // The sign-in page and its switch
   for (const [name, viewport] of [
     ["desktop", { width: 1280, height: 800 }],
@@ -404,9 +637,13 @@ try {
 } finally {
   await browser.close();
   await users.deleteMany({ _id: { $regex: `^${tag}` } });
-  // The local test network's sign-in counter, so real sign-ins are not locked out after a run.
+  await db.collection("applications").deleteMany({ uid: { $regex: `^${tag}` } });
+  await db.collection("mentor_applications").deleteMany({ e2e: tag });
+  // The local test network's counters, so neither real use nor the next run is locked out.
   await db
     .collection("rate_limits")
-    .deleteMany({ _id: { $regex: "^session:(unknown|0:0:0:0::/64|127\\.0\\.0\\.1):" } });
+    .deleteMany({
+      _id: { $regex: "^(session|account-write):(unknown|0:0:0:0::/64|127\\.0\\.0\\.1):" },
+    });
   await mongo.close();
 }

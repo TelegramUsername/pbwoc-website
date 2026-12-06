@@ -1,100 +1,56 @@
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import SignOutButton from "@/components/account/SignOutButton";
+import { ApplyButton } from "@/components/account/ApplicationActions";
+import ProjectCard from "@/components/account/ProjectCard";
 import Link from "@/components/Link";
 import { dayOf } from "@/content/timeline";
-import { maintainedProjects, profileDone, requireUser } from "@/lib/account/users";
+import { requireMember } from "@/lib/account/users";
+import { applicationsOf } from "@/lib/applications";
+import { applicationsOpen, MAX_APPLICATIONS, projectsVisible } from "@/lib/program";
+import { listProjects } from "@/lib/projects";
 
-export const metadata: Metadata = {
-  title: "Dashboard",
-  robots: { index: false, follow: false },
-};
+/** The Projects tab: every project taking part, and a way to apply to each. */
+export default async function DashboardProjects() {
+  const user = await requireMember("/dashboard");
 
-export default async function DashboardPage() {
-  const user = await requireUser("/dashboard");
-  if (!profileDone(user)) redirect("/welcome");
+  if (!projectsVisible()) {
+    return (
+      <div className="dash-note">
+        <h2>Projects are announced on {dayOf("announced")}</h2>
+        <p>
+          From that day you can look through them here and apply. Until then, read{" "}
+          <Link href="/contributors">how contributors get in</Link> and the{" "}
+          <Link href="/rules">rules</Link>.
+        </p>
+      </div>
+    );
+  }
 
-  const maintainer = user.roles.includes("maintainer");
-  const projects = maintainer ? await maintainedProjects(user) : [];
-  const firstName = user.name.split(" ")[0];
+  const [projects, mine] = await Promise.all([listProjects(), applicationsOf(user._id)]);
+  const applied = new Set(mine.map((application) => application.projectId));
+  const open = applicationsOpen();
+  const full = mine.length >= MAX_APPLICATIONS;
 
   return (
     <>
-      <div className="on-ink page-hero">
-        <div className="wrap">
-          <p className="page-label">{maintainer ? "Maintainer" : "Contributor"}</p>
-          <h1 className="display-xl page-title">Hello, {firstName}.</h1>
-        </div>
-      </div>
-
-      <div className="wrap py-14 sm:py-20">
-        <div className="account">
-          <section>
-            <h2>What happens next</h2>
-            {maintainer ? (
-              <>
-                <p>
-                  Your {projects.length === 1 ? "project is" : "projects are"} in:{" "}
-                  <b>{projects.join(", ")}</b>.
-                </p>
-                <p>
-                  Selected projects are announced on {dayOf("announced")}, and contributors start
-                  working on them the same day. From 1 January you will choose who you mentor here.
-                </p>
-              </>
-            ) : (
-              <>
-                <p>
-                  Selected projects are announced on {dayOf("announced")}. From that day you can
-                  look through them here and tell a maintainer why you want to work on their
-                  project.
-                </p>
-                <p>
-                  Until then, read <Link href="/contributors">how contributors get in</Link> and the{" "}
-                  <Link href="/rules">rules</Link>.
-                </p>
-              </>
-            )}
-          </section>
-
-          <section>
-            <h2>Your account</h2>
-            <dl>
-              <div>
-                <dt>Name</dt>
-                <dd>{user.name}</dd>
-              </div>
-              <div>
-                <dt>Email</dt>
-                <dd>
-                  {user.email ?? "Not shared by your sign-in"}
-                  {user.email && !user.emailVerified && (
-                    <small>
-                      Not confirmed yet. Use the link we emailed you, then sign in again.
-                    </small>
-                  )}
-                </dd>
-              </div>
-              <div>
-                <dt>GitHub</dt>
-                <dd>
-                  <a
-                    href={`https://github.com/${user.github?.login}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {user.github?.login}
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt>Country</dt>
-                <dd>{user.country}</dd>
-              </div>
-            </dl>
-            <SignOutButton />
-          </section>
-        </div>
+      <p className="dash-lead">
+        {open
+          ? `Apply to up to ${MAX_APPLICATIONS} projects. You have applied to ${mine.length}. Proposals are due by ${dayOf("contributions", "end")}.`
+          : "Applications are closed. The contribution window has ended."}
+      </p>
+      {projects.length === 0 && <p className="dash-empty">No projects have been listed yet.</p>}
+      <div className="projects">
+        {projects.map((project) => (
+          <ProjectCard key={project.id} project={project}>
+            {applied.has(project.id) ? (
+              <Link href="/dashboard/mine" className="dash-applied">
+                Applied
+              </Link>
+            ) : open && !full ? (
+              <ApplyButton projectId={project.id} name={project.name} limit={MAX_APPLICATIONS} />
+            ) : open ? (
+              <span className="dash-muted">Limit reached</span>
+            ) : null}
+          </ProjectCard>
+        ))}
       </div>
     </>
   );

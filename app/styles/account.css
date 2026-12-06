@@ -361,3 +361,347 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Dashboard */
+
+.dash-hero {
+  padding-block: 3rem 0;
+}
+
+.dash-hero h1 {
+  margin-top: 0.6rem;
+}
+
+.dash-tabs {
+  display: flex;
+  gap: 0.25rem 1.75rem;
+  margin-top: 2.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dash-tabs a {
+  flex: none;
+  padding-block: 0.9rem;
+  border-bottom: 3px solid transparent;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-mist-3);
+}
+
+.dash-tabs a:hover {
+  color: #fff;
+}
+
+.dash-tabs a[aria-current="page"] {
+  border-color: var(--color-green);
+  color: #fff;
+}
+
+.dash {
+  padding-block: 3rem 5rem;
+}
+
+.dash a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dash-lead {
+  max-width: 62ch;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+  color: var(--color-ink-body);
+}
+
+.dash-note {
+  max-width: 40rem;
+  padding: 1.75rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: #fbfcfa;
+}
+
+.dash-note h2,
+.dash-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.dash-note p {
+  margin-top: 0.75rem;
+  line-height: 1.6;
+  color: var(--color-ink-body);
+}
+
+.dash-empty,
+.dash-muted {
+  color: var(--color-muted);
+}
+
+.dash-back {
+  margin-bottom: 1.25rem;
+  font-size: 0.9375rem;
+}
+
+.dash-applied {
+  font-weight: 600;
+}
+
+.dash-quiet {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dash-quiet:hover {
+  color: var(--color-danger-ink);
+}
+
+/* Project cards, and anything laid out like one */
+
+.projects,
+.applicants,
+.mine-list {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.projects {
+  max-width: 52rem;
+}
+
+.project,
+.applicant,
+.mine-item {
+  padding: 1.6rem 1.75rem 1.75rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: #fbfcfa;
+}
+
+.applicant[data-selected] {
+  border-color: var(--color-ink);
+  box-shadow: 6px 6px 0 var(--color-green);
+}
+
+.project-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.project h2,
+.mine-item h2,
+.applicant h3 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.project h3,
+.mine-item h3 {
+  margin-top: 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.project-text {
+  margin-top: 0.9rem;
+  max-width: 68ch;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--color-ink-body);
+}
+
+.project h3 + .project-text {
+  margin-top: 0.35rem;
+}
+
+.project-by {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+/* My projects: the applications, with the writing guidance beside them */
+
+.mine {
+  display: grid;
+  gap: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  .mine {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .mine-guide {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.mine-guide h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.mine-guide p,
+.mine-guide ul {
+  margin-top: 0.8rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-ink-body);
+}
+
+.mine-guide li {
+  margin-top: 0.5rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--color-rule);
+}
+
+.mine-outcome {
+  margin-top: 1rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.mine-outcome[data-selected] {
+  color: var(--color-ink);
+}
+
+.proposal {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.proposal textarea {
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.proposal-count {
+  margin-top: 0.35rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.proposal-count[data-over] {
+  color: var(--color-danger-ink);
+}
+
+.proposal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.proposal-state {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+/* A maintainer's projects */
+
+.maintain-list {
+  max-width: 40rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.maintain-list a:not(.btn) {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--color-rule);
+  text-decoration: none;
+}
+
+.maintain-list a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.maintain-list span {
+  color: var(--color-muted);
+}
+
+.applicants {
+  margin-top: 1.75rem;
+  max-width: 56rem;
+}
+
+/* The "are you sure" box */
+
+.confirm {
+  width: min(28rem, calc(100vw - 2.5rem));
+  margin: auto;
+  padding: 1.75rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 4px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 8px 8px 0 var(--color-green);
+}
+
+.confirm::backdrop {
+  background: rgb(13 13 13 / 0.6);
+}
+
+.confirm h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.confirm-body {
+  margin-top: 0.75rem;
+  line-height: 1.55;
+  color: var(--color-ink-body);
+}
+
+.confirm-error {
+  margin-top: 0.9rem;
+  font-size: 0.9375rem;
+  color: var(--color-danger-ink);
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* The button under a step on the contributors page */
+
+.step-link,
+.page-body .step-link {
+  display: flex;
+  width: fit-content;
+  margin-block: 0.9rem 0.4rem;
+  text-decoration: none;
+}
