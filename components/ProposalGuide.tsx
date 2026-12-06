@@ -5,10 +5,11 @@ export default function ProposalGuide() {
   return (
     <>
       <p>
-        For each project you apply to, you write one proposal. It has to be in by{" "}
-        <b>{dayOf("contributions", "end")}</b>. You can save it and keep editing until then.
+        For each project you apply to, you upload one proposal, as a PDF or a document. It has to be
+        in by <b>{dayOf("contributions", "end")}</b>, and you can replace it as often as you like
+        until then. You can add your résumé too, but you do not have to.
       </p>
-      <p>A page is plenty. Cover these:</p>
+      <p>A page or two is plenty. Cover these:</p>
       <ul>
         <li>
           <b>Why this project:</b> What drew you to it, and what you have learnt about it so far.

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { SelectButton } from "@/components/account/ApplicationActions";
 import Link from "@/components/Link";
+import { BASE_PATH } from "@/content/site";
 import { requireMember } from "@/lib/account/users";
 import { applicantsOf } from "@/lib/applications";
 import { projectsOf } from "@/lib/projects";
@@ -63,18 +64,29 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
               </div>
               <SelectButton id={applicant.id} selected={applicant.selected} />
             </div>
-            {applicant.proposal ? (
-              <p className="project-text">{applicant.proposal}</p>
-            ) : (
-              <p className="dash-muted">No proposal written yet.</p>
-            )}
-            {applicant.resume && (
-              <p className="project-links">
-                <a href={applicant.resume} target="_blank" rel="noopener noreferrer nofollow">
-                  Résumé or portfolio
+            <p className="applicant-files">
+              {applicant.proposalFile ? (
+                <a
+                  href={`${BASE_PATH}/api/files/${applicant.proposalFile.id}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="btn btn-line"
+                >
+                  Read the proposal
                 </a>
-              </p>
-            )}
+              ) : (
+                <span className="dash-muted">No proposal uploaded yet.</span>
+              )}
+              {applicant.resumeFile && (
+                <a
+                  href={`${BASE_PATH}/api/files/${applicant.resumeFile.id}`}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Résumé
+                </a>
+              )}
+            </p>
           </article>
         ))}
       </div>

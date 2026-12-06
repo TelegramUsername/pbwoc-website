@@ -55,7 +55,7 @@ export default function ContributorsPage() {
           </li>
           <li>
             <b>Apply and write your proposal:</b> Sign in, apply to up to three projects from your
-            dashboard, and write a short proposal for each by 31 December. Tell the maintainer why
+            dashboard, and upload a short proposal for each by 31 December. Tell the maintainer why
             you want to work on their project and what you would do. There is more on this below.
           </li>
           <li>

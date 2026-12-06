@@ -9,8 +9,6 @@ export const PREVIEW = process.env.PBWOC_PREVIEW === "1";
 /** How many projects one contributor can have applied to at once. */
 export const MAX_APPLICATIONS = 3;
 
-export const PROPOSAL_MAX = 6000;
-
 function edge(id: string, which: "start" | "end"): number {
   const stage = STAGES.find((item) => item.id === id);
   if (!stage) throw new Error(`No stage called ${id}`);

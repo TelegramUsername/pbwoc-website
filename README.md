@@ -130,9 +130,13 @@ session cookie itself; check a real sign-in by hand after changing anything in `
 ## Projects and applications
 
 A project is an accepted registration. Contributors apply to up to three from their dashboard
-and write a proposal for each; maintainers see the applicants of the projects registered from
+and upload a proposal for each, with a résumé if they like; maintainers see the applicants of the projects registered from
 their own confirmed email, and select from them. `lib/program.ts` holds the dates that open
 and close each step.
+
+Uploads are kept in the same MongoDB cluster, in GridFS (`uploads`). `lib/files.ts` checks each
+one: 2 MB at most, a document format, and contents that match the extension. It also stops
+accepting files past 300 MB in total, because the cluster is shared with other sites.
 
 A test deployment sets `PBWOC_PREVIEW=1`, which opens every step whatever the date, and
 `MONGODB_DB` to a staging database. `scripts/seed-preview.mjs` fills that database with sample

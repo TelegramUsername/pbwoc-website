@@ -1,12 +1,17 @@
 import { WithdrawButton } from "@/components/account/ApplicationActions";
-import ProposalForm from "@/components/account/ProposalForm";
+import FileField from "@/components/account/FileField";
 import Link from "@/components/Link";
 import ProposalGuide from "@/components/ProposalGuide";
+import { BASE_PATH } from "@/content/site";
 import { dayOf } from "@/content/timeline";
 import { requireMember } from "@/lib/account/users";
 import { applicationsOf } from "@/lib/applications";
-import { applicationsOpen, PROPOSAL_MAX, selectionsVisible } from "@/lib/program";
+import { ACCEPTED_WORDS, type StoredFile } from "@/lib/file-rules";
+import { applicationsOpen, selectionsVisible } from "@/lib/program";
 import { listProjects } from "@/lib/projects";
+
+/** Only what the upload control needs crosses to the browser. */
+const slim = (file: StoredFile | null) => file && { id: file.id, name: file.name, size: file.size };
 
 /** The My projects tab: the projects this contributor applied to, each with its proposal. */
 export default async function MyProjects() {
@@ -22,7 +27,7 @@ export default async function MyProjects() {
         <h2>You have not applied to a project yet</h2>
         <p>
           Look through the <Link href="/dashboard">projects</Link> and apply to the ones you want to
-          work on. Each one you apply to shows up here, with a place to write your proposal.
+          work on. Each one you apply to shows up here, with a place to upload your proposal.
         </p>
       </div>
     );
@@ -57,19 +62,45 @@ export default async function MyProjects() {
                 </p>
               )}
               {open ? (
-                <ProposalForm
-                  id={id}
-                  proposal={application.proposal}
-                  resume={application.resume}
-                  max={PROPOSAL_MAX}
-                />
+                <div className="mine-files">
+                  <FileField
+                    applicationId={id}
+                    kind="proposal"
+                    label="Proposal"
+                    file={slim(application.proposalFile)}
+                  />
+                  <FileField
+                    applicationId={id}
+                    kind="resume"
+                    label="Résumé"
+                    optional
+                    file={slim(application.resumeFile)}
+                  />
+                  <p className="file-hint">{ACCEPTED_WORDS}. Up to 2 MB each.</p>
+                </div>
               ) : (
-                <>
-                  <h3>Your proposal</h3>
-                  <p className="project-text">
-                    {application.proposal || "No proposal was submitted."}
-                  </p>
-                </>
+                <p className="project-links">
+                  {application.proposalFile ? (
+                    <a
+                      href={`${BASE_PATH}/api/files/${application.proposalFile.id}`}
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      Your proposal
+                    </a>
+                  ) : (
+                    <span>No proposal was submitted.</span>
+                  )}
+                  {application.resumeFile && (
+                    <a
+                      href={`${BASE_PATH}/api/files/${application.resumeFile.id}`}
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      Your résumé
+                    </a>
+                  )}
+                </p>
               )}
             </section>
           );

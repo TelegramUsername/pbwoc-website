@@ -6,7 +6,7 @@
 
 import assert from "node:assert/strict";
 import { generateKeyPair, SignJWT } from "jose";
-import { MongoClient } from "mongodb";
+import { GridFSBucket, MongoClient } from "mongodb";
 import { launch, loadEnv } from "./lib.mjs";
 
 const base = process.argv[2] ?? "http://localhost:3000/woc";
@@ -348,29 +348,111 @@ try {
     assert.equal(r.status, 409, "a fourth project is refused");
     assert.match((await r.json()).error, /3 projects at most/);
 
+    // Files: the proposal and the résumé are uploaded documents
     const [first] = await applications.find({ uid }).sort({ createdAt: 1 }).toArray();
-    const edit = (id, body, as = cookie) =>
-      call(`/api/applications/${id}`, { cookie: as, method: "PATCH", body });
+    const stored = db.collection("uploads.files");
+    const pdf = (text = "hello") => new TextEncoder().encode(`%PDF-1.4\n${text}\n%%EOF`);
+    const upload = (id, kind, name, bytes, as = cookie) => {
+      const body = new FormData();
+      body.set("kind", kind);
+      body.set("file", new File([bytes], name));
+      return fetch(`${base}/api/applications/${id}/files`, {
+        method: "POST",
+        body,
+        headers: { Origin: origin, ...(as && { Cookie: as }) },
+      });
+    };
+    const download = (id, as) => call(`/api/files/${id}`, { cookie: as, from: null });
+
+    assert.equal(
+      (await upload(first._id, "proposal", "proposal.pdf", pdf(), null)).status,
+      401,
+      "uploading needs a session",
+    );
+    r = await upload(first._id, "proposal", 'my <img src=x> "proposal".pdf', pdf("first version"));
+    assert.equal(r.status, 200, "a PDF proposal uploads");
+    const firstFile = (await r.json()).file;
+    for (const [why, name, bytes, status] of [
+      [
+        "a web page renamed to .pdf",
+        "proposal.pdf",
+        new TextEncoder().encode("<html><script>alert(1)</script></html>"),
+        415,
+      ],
+      ["a program", "proposal.exe", pdf(), 415],
+      ["an image", "scan.png", new Uint8Array([0x89, 0x50, 0x4e, 0x47]), 415],
+      ["an empty file", "proposal.pdf", new Uint8Array(0), 400],
+      [
+        "a file over 2 MB",
+        "proposal.pdf",
+        new Uint8Array(2 * 1024 * 1024 + 1)
+          .fill(0x20)
+          .map((b, i) => "%PDF-"[i]?.charCodeAt(0) ?? b),
+        413,
+      ],
+    ]) {
+      assert.equal(
+        (await upload(first._id, "proposal", name, bytes)).status,
+        status,
+        `${why} is refused`,
+      );
+    }
+    assert.equal(
+      (await upload(first._id, "cover-letter", "x.pdf", pdf())).status,
+      400,
+      "only a proposal or a résumé can be attached",
+    );
+    assert.equal(
+      (await applications.findOne({ _id: first._id })).proposalFile.id,
+      firstFile.id,
+      "a refused upload leaves the earlier file in place",
+    );
+
+    r = await download(firstFile.id, cookie);
+    assert.equal(r.status, 200, "the contributor can open their own file");
+    assert.equal(await r.text(), "%PDF-1.4\nfirst version\n%%EOF", "and gets back what they sent");
+    assert.equal(r.headers.get("content-type"), "application/pdf");
+    assert.match(r.headers.get("content-disposition"), /^inline/, "a PDF opens in the browser");
+    assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+    assert.match(
+      r.headers.get("content-security-policy"),
+      /sandbox/,
+      "and nothing inside it may run",
+    );
+
+    r = await upload(
+      first._id,
+      "resume",
+      "cv.docx",
+      new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3]),
+    );
+    assert.equal(r.status, 200, "a Word résumé uploads");
+    const resume = (await r.json()).file;
+    assert.match(
+      (await download(resume.id, cookie)).headers.get("content-disposition"),
+      /^attachment/,
+      "anything but a PDF is a download",
+    );
     assert.equal(
       (
-        await edit(first._id, {
-          proposal: "I want to work on the parser.\n<script>alert(1)</script>",
-          resume: "https://example.com/cv",
-        })
+        await upload(
+          first._id,
+          "proposal",
+          "notes.md",
+          new TextEncoder().encode("# Proposal\nPlain text."),
+        )
       ).status,
       200,
-      "a proposal saves",
+      "Markdown is accepted, and replaces the proposal",
     );
+    assert.equal((await download(firstFile.id, cookie)).status, 404, "the replaced file is gone");
     assert.equal(
-      (await edit(first._id, { proposal: "x".repeat(6001) })).status,
-      400,
-      "an overlong proposal is refused",
+      await stored.countDocuments({ "metadata.applicationId": String(first._id) }),
+      2,
+      "one proposal and one résumé are kept",
     );
-    assert.equal(
-      (await edit(first._id, { proposal: "ok", resume: "javascript:alert(1)" })).status,
-      400,
-      "a link that is not https is refused",
-    );
+    const current = (await applications.findOne({ _id: first._id })).proposalFile;
+
     const otherUid = `${tag}-c`;
     await users.insertOne(
       newUser(otherUid, {
@@ -383,26 +465,51 @@ try {
     );
     const other = await cookieFor(otherUid);
     assert.equal(
-      (await edit(first._id, { proposal: "hijacked" }, other)).status,
+      (await upload(first._id, "proposal", "hijack.pdf", pdf("hijacked"), other)).status,
       404,
-      "nobody can edit someone else's proposal",
+      "nobody can upload to someone else's application",
+    );
+    assert.equal(
+      (
+        await call(`/api/applications/${first._id}/files?kind=proposal`, {
+          cookie: other,
+          method: "DELETE",
+        })
+      ).status,
+      404,
+      "or remove their file",
     );
     assert.equal(
       (await call(`/api/applications/${first._id}`, { cookie: other, method: "DELETE" })).status,
       404,
       "or withdraw it",
     );
-    assert.match(
-      (await applications.findOne({ _id: first._id })).proposal,
-      /^I want to work on the parser/,
+    assert.equal(
+      (await download(current.id, other)).status,
+      404,
+      "another contributor cannot open it",
+    );
+    assert.equal(
+      (await download(current.id, null)).status,
+      404,
+      "nor can someone who is not signed in",
+    );
+    assert.equal(
+      (await applications.findOne({ _id: first._id })).proposalFile.id,
+      current.id,
       "it is untouched",
     );
+
+    await upload(first._id, "proposal", 'my <img src=x> "proposal".pdf', pdf("final"));
     const mine = await (await call("/dashboard/mine", { cookie })).text();
     assert.ok(
-      mine.includes(`${tag} project 1`) && mine.includes("I want to work on the parser"),
-      "My projects shows the application and its proposal",
+      mine.includes(`${tag} project 1`) &&
+        mine.includes("proposal.pdf") &&
+        mine.includes("cv.docx"),
+      "My projects shows the application and its files",
     );
-    assert.ok(!mine.includes("<script>alert(1)</script>"), "with the proposal shown as text");
+    assert.ok(!mine.includes("<img src=x>"), "with a file name shown as text");
+    const proposal = (await applications.findOne({ _id: first._id })).proposalFile;
 
     // The maintainer: a confirmed email that matches the accepted registrations
     const pick = (id, selected, as) =>
@@ -434,14 +541,30 @@ try {
       404,
       "an unconfirmed email does not make a maintainer",
     );
+    assert.equal((await download(proposal.id, maintainer)).status, 404, "or open a proposal");
     await users.updateOne({ _id: maintainerUid }, { $set: { emailVerified: true } });
     const applicantsPage = await (
       await call(`/dashboard/maintain/${projectIds[0]}`, { cookie: maintainer })
     ).text();
     assert.ok(
-      applicantsPage.includes("asha-test") &&
-        applicantsPage.includes("I want to work on the parser"),
-      "the maintainer sees the applicant and the proposal",
+      applicantsPage.includes("asha-test") && applicantsPage.includes(`/api/files/${proposal.id}`),
+      "the maintainer sees the applicant and a link to the proposal",
+    );
+    assert.equal(
+      await (await download(proposal.id, maintainer)).text(),
+      "%PDF-1.4\nfinal\n%%EOF",
+      "and can open it",
+    );
+    const [secondApp] = await applications.find({ uid, projectId: projectIds[1] }).toArray();
+    await registrations.updateOne(
+      { _id: (await registrations.findOne({ projectName: `${tag} project 2` }))._id },
+      { $set: { email: "someone-else@example.com" } },
+    );
+    r = await upload(secondApp._id, "proposal", "second.pdf", pdf("for project two"));
+    assert.equal(
+      (await download((await r.json()).file.id, maintainer)).status,
+      404,
+      "but not a proposal sent to a project they do not maintain",
     );
     assert.equal(
       (await pick(first._id, "yes", maintainer)).status,
@@ -454,26 +577,32 @@ try {
       "the maintainer can select an applicant",
     );
     assert.equal((await applications.findOne({ _id: first._id })).selected, true);
-    assert.equal((await edit(first._id, { proposal: "still mine", selected: false })).status, 200);
-    assert.equal(
-      (await applications.findOne({ _id: first._id })).selected,
-      true,
-      "a contributor cannot change their own selection",
-    );
 
+    assert.equal(
+      (await call(`/api/applications/${first._id}/files?kind=resume`, { cookie, method: "DELETE" }))
+        .status,
+      200,
+      "a contributor can remove a file",
+    );
+    assert.equal((await applications.findOne({ _id: first._id })).resumeFile, null);
     assert.equal(
       (await call(`/api/applications/${first._id}`, { cookie, method: "DELETE" })).status,
       200,
       "a contributor can withdraw",
     );
+    assert.equal(
+      await stored.countDocuments({ "metadata.applicationId": String(first._id) }),
+      0,
+      "which deletes the files that went with it",
+    );
     assert.equal(await applications.countDocuments({ uid }), 2);
     assert.equal(
       (await applyTo(projectIds[3])).status,
       200,
-      "which frees a place for another project",
+      "and frees a place for another project",
     );
 
-    // In a real browser: the confirmation box, then writing a proposal
+    // In a real browser: the confirmation box, then uploading a proposal
     const context2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     await context2.addCookies([
       {
@@ -486,7 +615,7 @@ try {
     ]);
     const page = await context2.newPage();
     await page.goto(`${base}/dashboard`, { waitUntil: "networkidle" });
-    const card = page.locator(".project", { hasText: `${tag} project 2` });
+    const card = page.locator(".project", { hasText: `${tag} project 3` });
     await card.getByRole("button", { name: "Apply" }).click();
     await page.locator("dialog[open]").getByRole("button", { name: "Cancel" }).click();
     assert.equal(
@@ -497,20 +626,37 @@ try {
     await card.getByRole("button", { name: "Apply" }).click();
     await page.locator("dialog[open]").getByRole("button", { name: "Apply" }).click();
     await page.waitForURL("**/dashboard/mine");
-    await page.locator("textarea").fill("Written in the browser.");
-    await page.getByRole("button", { name: "Save proposal" }).click();
-    await page.getByText("Saved. You can keep editing").waitFor();
+    const field = page.locator(".file-field", { hasText: "Proposal" });
+    await field.locator("input[type=file]").setInputFiles({
+      name: "photo.png",
+      mimeType: "image/png",
+      buffer: Buffer.from([0x89, 0x50]),
+    });
+    await field.getByRole("alert").waitFor();
     assert.equal(
-      (await applications.findOne({ uid: otherUid })).proposal,
-      "Written in the browser.",
-      "applying and saving a proposal work from the page",
+      await stored.countDocuments({ "metadata.uid": otherUid }),
+      0,
+      "a file of the wrong kind is stopped in the browser",
+    );
+    await field.locator("input[type=file]").setInputFiles({
+      name: "from-the-browser.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(pdf("browser")),
+    });
+    await field.getByText("from-the-browser.pdf").waitFor();
+    assert.equal(
+      (await applications.findOne({ uid: otherUid })).proposalFile.name,
+      "from-the-browser.pdf",
+      "applying and uploading a proposal work from the page",
     );
     await context2.close();
 
+    for await (const file of stored.find({ "metadata.uid": { $regex: `^${tag}` } }))
+      await new GridFSBucket(db, { bucketName: "uploads" }).delete(file._id);
     await applications.deleteMany({ uid: { $regex: `^${tag}` } });
     await registrations.deleteMany({ e2e: tag });
     console.log(
-      "ok: public list, applying, the limit of three, proposals, ownership, maintainer view, selecting, withdrawing",
+      "ok: public list, applying, the limit of three, uploads, file checks, who can open a file, maintainer view, selecting, withdrawing",
     );
   } else {
     console.log("skipped: projects and applications (this is the live database)");
@@ -637,6 +783,11 @@ try {
 } finally {
   await browser.close();
   await users.deleteMany({ _id: { $regex: `^${tag}` } });
+  for await (const file of db
+    .collection("uploads.files")
+    .find({ "metadata.uid": { $regex: `^${tag}` } })) {
+    await new GridFSBucket(db, { bucketName: "uploads" }).delete(file._id).catch(() => {});
+  }
   await db.collection("applications").deleteMany({ uid: { $regex: `^${tag}` } });
   await db.collection("mentor_applications").deleteMany({ e2e: tag });
   // The local test network's counters, so neither real use nor the next run is locked out.

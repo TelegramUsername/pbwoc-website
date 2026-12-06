@@ -1,7 +1,9 @@
 import { ObjectId } from "mongodb";
 import type { User } from "@/lib/account/users";
+import { FILE_KINDS, type FileKind, type StoredFile } from "@/lib/file-rules";
+import { deleteFile, saveFile } from "@/lib/files";
 import { db } from "@/lib/mongo";
-import { applicationsOpen, MAX_APPLICATIONS, PROPOSAL_MAX } from "@/lib/program";
+import { applicationsOpen, MAX_APPLICATIONS } from "@/lib/program";
 import { findProject, projectsOf } from "@/lib/projects";
 
 /** One contributor's application to one project. */
@@ -9,9 +11,10 @@ export type Application = {
   _id: ObjectId;
   uid: string;
   projectId: string;
-  proposal: string;
-  /** Optional link to a résumé or portfolio. */
-  resume: string;
+  /** The proposal, as an uploaded document. An application is not complete without one. */
+  proposalFile: StoredFile | null;
+  /** Optional. */
+  resumeFile: StoredFile | null;
   /** Set by the project's maintainer. */
   selected: boolean;
   createdAt: Date;
@@ -59,8 +62,8 @@ export async function apply(user: User, projectId: unknown): Promise<Result> {
       _id: new ObjectId(),
       uid: user._id,
       projectId: project.id,
-      proposal: "",
-      resume: "",
+      proposalFile: null,
+      resumeFile: null,
       selected: false,
       createdAt: now,
       updatedAt: now,
@@ -78,25 +81,61 @@ async function own(user: User, id: string) {
   return (await applications()).findOne({ _id: new ObjectId(id), uid: user._id });
 }
 
-export async function saveProposal(user: User, id: string, body: unknown): Promise<Result> {
+const fieldOf = (kind: FileKind) => (kind === "proposal" ? "proposalFile" : "resumeFile");
+const isKind = (kind: unknown): kind is FileKind => FILE_KINDS.includes(kind as FileKind);
+
+/** Attaches a proposal or a résumé to one of the contributor's own applications, replacing any earlier one. */
+export async function attachFile(
+  user: User,
+  id: string,
+  kind: unknown,
+  upload: unknown,
+): Promise<Result<{ file: StoredFile }>> {
   if (!applicationsOpen()) return refuse(409, CLOSED);
+  if (!isKind(kind) || !(upload instanceof File)) return refuse(400, "Choose a file to upload.");
   const application = await own(user, id);
   if (!application) return refuse(404, "That application was not found.");
 
-  const raw = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
-  const proposal = typeof raw.proposal === "string" ? raw.proposal.trim() : "";
-  const resume = typeof raw.resume === "string" ? raw.resume.trim().slice(0, 300) : "";
-  if (proposal.length > PROPOSAL_MAX) {
-    return refuse(400, `Keep the proposal under ${PROPOSAL_MAX} characters.`);
-  }
-  if (resume && !/^https:\/\/[^\s]+\.[^\s]+$/.test(resume)) {
-    return refuse(400, "The link has to start with https://");
-  }
-
+  const saved = await saveFile(upload, { uid: user._id, applicationId: id, kind });
+  if (!saved.ok) return saved;
   await (
     await applications()
-  ).updateOne({ _id: application._id }, { $set: { proposal, resume, updatedAt: new Date() } });
+  ).updateOne(
+    { _id: application._id },
+    { $set: { [fieldOf(kind)]: saved.file, updatedAt: new Date() } },
+  );
+  // Only once the new one is in place, so a failed upload never loses the old file.
+  await deleteFile(application[fieldOf(kind)]?.id);
+  return { ok: true, file: saved.file };
+}
+
+export async function removeFile(user: User, id: string, kind: unknown): Promise<Result> {
+  if (!applicationsOpen()) return refuse(409, CLOSED);
+  if (!isKind(kind)) return refuse(400, "Bad request.");
+  const application = await own(user, id);
+  if (!application) return refuse(404, "That application was not found.");
+  await (
+    await applications()
+  ).updateOne({ _id: application._id }, { $set: { [fieldOf(kind)]: null, updatedAt: new Date() } });
+  await deleteFile(application[fieldOf(kind)]?.id);
   return { ok: true };
+}
+
+/**
+ * Whether this person may open a stored file: the contributor it belongs to, or a
+ * maintainer of the project it was sent to.
+ */
+export async function mayRead(
+  user: User,
+  file: { uid: string; applicationId: string },
+): Promise<boolean> {
+  if (file.uid === user._id) return true;
+  if (!user.emailVerified || !ObjectId.isValid(file.applicationId)) return false;
+  const application = await (
+    await applications()
+  ).findOne({ _id: new ObjectId(file.applicationId) });
+  const mine = await projectsOf(user.email);
+  return Boolean(application && mine.some((project) => project.id === application.projectId));
 }
 
 export async function withdraw(user: User, id: string): Promise<Result> {
@@ -104,6 +143,10 @@ export async function withdraw(user: User, id: string): Promise<Result> {
   const application = await own(user, id);
   if (!application) return refuse(404, "That application was not found.");
   await (await applications()).deleteOne({ _id: application._id });
+  await Promise.all([
+    deleteFile(application.proposalFile?.id),
+    deleteFile(application.resumeFile?.id),
+  ]);
   return { ok: true };
 }
 
@@ -112,8 +155,8 @@ export type Applicant = {
   name: string;
   github: string | null;
   country: string;
-  proposal: string;
-  resume: string;
+  proposalFile: StoredFile | null;
+  resumeFile: StoredFile | null;
   selected: boolean;
   appliedAt: Date;
 };
@@ -137,8 +180,8 @@ export async function applicantsOf(projectId: string): Promise<Applicant[]> {
       name: person.name,
       github: person.github?.login ?? null,
       country: person.country,
-      proposal: row.proposal,
-      resume: row.resume,
+      proposalFile: row.proposalFile ?? null,
+      resumeFile: row.resumeFile ?? null,
       selected: row.selected,
       appliedAt: row.createdAt,
     };

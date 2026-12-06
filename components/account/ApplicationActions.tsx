@@ -28,7 +28,7 @@ export function ApplyButton({
       }}
     >
       <p>
-        It will be added to My projects, where you write your proposal. You can apply to {limit}{" "}
+        It will be added to My projects, where you upload your proposal. You can apply to {limit}{" "}
         projects at most, and withdraw any time before the deadline.
       </p>
     </Confirm>
@@ -50,7 +50,8 @@ export function WithdrawButton({ id, name }: { id: string; name: string }) {
       }}
     >
       <p>
-        Your proposal for this project will be deleted. You can apply again before the deadline.
+        The files you uploaded for this project will be deleted. You can apply again before the
+        deadline.
       </p>
     </Confirm>
   );
