@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { decisionEmail, isDecision } from "@/content/emails";
+import { inviteLink } from "@/lib/account/invite";
 import { isAdmin } from "@/lib/auth";
 import { mailConfigured, sendDecisionMail } from "@/lib/mail";
 import { db } from "@/lib/mongo";
@@ -43,6 +44,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
   if (!mailConfigured()) return refuse("Mail is not set up on the server.", 503);
 
+  // An acceptance carries the maintainer's personal sign-in link.
+  const signInLink =
+    status === "accepted" ? await inviteLink(to, request.headers.get("origin")) : undefined;
+  if (signInLink === null)
+    return refuse("SESSION_SECRET is not set, so no sign-in link can be made.", 503);
+
   try {
     await sendDecisionMail(
       to,
@@ -50,6 +57,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         name: String(entry.name ?? ""),
         project: String(entry.projectName ?? ""),
         feedback,
+        signInLink,
       }),
     );
   } catch (err) {
@@ -58,7 +66,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const decisionSent = { status, at: new Date(), to };
-  await projects.updateOne({ _id: entry._id }, { $set: { decisionSent } });
+  await projects.updateOne(
+    { _id: entry._id },
+    { $set: { decisionSent, ...(signInLink && { invited: { at: decisionSent.at, to } }) } },
+  );
   return NextResponse.json({
     decisionSent: { ...decisionSent, at: decisionSent.at.toISOString() },
   });

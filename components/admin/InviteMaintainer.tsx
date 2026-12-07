@@ -6,11 +6,16 @@ import { GOAL, type Entry } from "@/lib/statuses";
 import { ago } from "./format";
 
 /**
- * For an accepted project: emails its maintainer a link to set a password and sign in, so
- * they can see who applies. Sending again is fine; the newest link is the one that works.
+ * For an accepted project: sends its maintainer their personal sign-in link again. The link
+ * first goes out inside the acceptance email, so this is only needed if that one was lost
+ * or is more than 14 days old.
  */
 export default function InviteMaintainer({ entry }: { entry: Entry }) {
-  const [sentAt, setSentAt] = useState(entry.invitedAt);
+  const [sentHere, setSentHere] = useState<string | null>(null);
+  // The latest of: this button, an earlier use of it, and an acceptance email, which
+  // carries the link too.
+  const accepted = entry.decisionSent?.status === GOAL.mentor ? entry.decisionSent.at : null;
+  const sentAt = [entry.invitedAt, accepted, sentHere].filter(Boolean).sort().pop() ?? null;
   const [state, setState] = useState<"idle" | "sending">("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -25,7 +30,7 @@ export default function InviteMaintainer({ entry }: { entry: Entry }) {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error ?? "That did not go through.");
-      setSentAt(payload.invited.at);
+      setSentHere(payload.invited.at);
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "That did not go through.");
     }
@@ -42,8 +47,8 @@ export default function InviteMaintainer({ entry }: { entry: Entry }) {
       </div>
       <p className="adm-dim mt-2">
         {sentAt
-          ? `A link to set a password was emailed to ${entry.fields.email} ${ago(sentAt)}.`
-          : `Emails ${entry.fields.email} a link to set a password. They can also just sign in with Google using that address.`}
+          ? `Their sign-in link was last emailed to ${entry.fields.email} ${ago(sentAt)}.`
+          : `The link goes out inside the acceptance email. Use this to send it to ${entry.fields.email} on its own.`}
       </p>
       {error && <p className="mt-2 text-[0.875rem] text-danger">{error}</p>}
     </div>

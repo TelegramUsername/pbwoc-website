@@ -13,14 +13,31 @@ type Details = {
   project: string;
   /** Written by the reviewer. Required for a rejection, optional for an acceptance. */
   feedback: string;
+  /**
+   * The maintainer's personal sign-in link, for an acceptance. It is made when the email is
+   * sent, so the preview shows where it will go.
+   */
+  signInLink?: string;
 };
+
+export const SIGN_IN_LINK_PLACEHOLDER =
+  "[their personal sign-in link is added here when the email is sent]";
+
+const signInBlock = (
+  project: string,
+  link: string,
+) => `To see who applies to ${project} and to choose your contributors, sign in to the PBWoC site with this link:
+
+${link}
+
+It lets you set a password for this email address, or sign in with Google using it. The link is only for you and works for 14 days, so please do not forward it.`;
 
 const SIGN_OFF = `The PBWoC team
 Point Blank
 ${SITE_URL}`;
 
 const templates: Record<Decision, (d: Details) => { subject: string; body: string }> = {
-  accepted: ({ name, project, feedback }) => ({
+  accepted: ({ name, project, feedback, signInLink }) => ({
     subject: `${project} is in PBWoC`,
     body: `Hi ${name},
 
@@ -28,7 +45,9 @@ ${project} has been accepted into Point Blank Winter of Code.
 
 A person on the organising team read your registration and checked the project against the bar we publish. It cleared.
 ${feedback ? `\nA note from the reviewer:\n\n${feedback}\n` : ""}
-What happens next: the project list is published once, on a single day, and ${project} will be on it. Before then we will send you your credentials and the dates for the program. You do not need to do anything until you hear from us.
+What happens next: the project list is published once, on a single day, and ${project} will be on it.
+
+${signInBlock(project, signInLink ?? SIGN_IN_LINK_PLACEHOLDER)}
 
 If something about the project changes in the meantime, reply to this email.`,
   }),
@@ -54,9 +73,21 @@ export function decisionEmail(decision: Decision, details: Details) {
     name: details.name.trim() || "there",
     project: details.project.trim() || "your project",
     feedback: details.feedback.trim(),
+    signInLink: details.signInLink,
   };
   const { subject, body } = templates[decision](clean);
   return { subject, text: `${body}\n\n${SIGN_OFF}\n`, replyTo: CONTACT_EMAIL };
+}
+
+/** The sign-in link on its own, for sending again after the acceptance email. */
+export function signInLinkEmail(details: { name: string; project: string; link: string }) {
+  const name = details.name.trim() || "there";
+  const project = details.project.trim() || "your project";
+  return {
+    subject: `Your sign-in link for PBWoC`,
+    text: `Hi ${name},\n\n${signInBlock(project, details.link)}\n\n${SIGN_OFF}\n`,
+    replyTo: CONTACT_EMAIL,
+  };
 }
 
 export function isDecision(status: string): status is Decision {

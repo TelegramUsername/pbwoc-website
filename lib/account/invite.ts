@@ -1,44 +1,56 @@
-import { randomBytes } from "node:crypto";
+import { SignJWT, jwtVerify } from "jose";
+import { BASE_PATH, SITE_URL } from "@/content/site";
 
-const KEY = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-const API = "https://identitytoolkit.googleapis.com/v1/accounts";
+const PURPOSE = "maintainer-invite";
+const DAYS = 14;
 
-async function firebase(action: string, body: unknown): Promise<{ ok: boolean; code: string }> {
-  const response = await fetch(`${API}:${action}?key=${KEY}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    cache: "no-store",
-  });
-  const payload = await response.json().catch(() => ({}));
-  return { ok: response.ok, code: String(payload?.error?.message ?? "") };
+function secret(): Uint8Array | null {
+  const value = process.env.SESSION_SECRET;
+  return value && value.length >= 32 ? new TextEncoder().encode(value) : null;
 }
 
 /**
- * Gives a maintainer a way in: makes sure an account exists for their email, then has
- * Firebase email them a link to choose a password. Following that link also proves the
- * address is theirs, which is what makes them a maintainer when they sign in.
+ * A maintainer's personal sign-in link, which goes in their acceptance email. Whoever
+ * opens it has shown they can read that mailbox, so signing in through it, with any
+ * method, confirms the address is theirs. That is what makes them a maintainer.
  *
- * The account is created with a random password nobody ever sees. A maintainer who would
- * rather use Google or GitHub with the same email can ignore the link and do that.
+ * `origin` is the site the organiser sent it from, so a link sent from a test deployment
+ * leads back to that deployment.
  */
-export async function inviteMaintainer(email: string): Promise<{ ok: boolean; error?: string }> {
-  if (!KEY) return { ok: false, error: "Sign-in is not set up on the server." };
+export async function inviteLink(email: string, origin: string | null): Promise<string | null> {
+  const key = secret();
+  if (!key) return null;
+  const token = await new SignJWT({ purpose: PURPOSE, email: email.toLowerCase() })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(`${DAYS}d`)
+    .sign(key);
+  const site = origin && isOurs(origin) ? origin + BASE_PATH : SITE_URL;
+  return `${site}/signin?mode=signup&invite=${token}`;
+}
 
-  const created = await firebase("signUp", {
-    email,
-    password: randomBytes(32).toString("base64url"),
-    returnSecureToken: false,
-  });
-  if (!created.ok && !created.code.startsWith("EMAIL_EXISTS")) {
-    return {
-      ok: false,
-      error: created.code.startsWith("OPERATION_NOT_ALLOWED")
-        ? "Signing in with email is switched off in Firebase."
-        : "Firebase would not create that account.",
-    };
+/** Our own hosts, plus whatever a deployment preview or a local run is served from. */
+function isOurs(origin: string): boolean {
+  try {
+    const { hostname, protocol } = new URL(origin);
+    return (
+      (protocol === "https:" &&
+        /(^|\.)pointblank\.club$|\.netlify\.app$|\.vercel\.app$/.test(hostname)) ||
+      hostname === "localhost"
+    );
+  } catch {
+    return false;
   }
+}
 
-  const sent = await firebase("sendOobCode", { requestType: "PASSWORD_RESET", email });
-  return sent.ok ? { ok: true } : { ok: false, error: "Firebase did not send the email." };
+/** The email address a sign-in link was made for, or null if it is forged or has expired. */
+export async function emailFromInvite(token: unknown): Promise<string | null> {
+  const key = secret();
+  if (!key || typeof token !== "string" || token.length > 1024) return null;
+  try {
+    const { payload } = await jwtVerify(token, key, { algorithms: ["HS256"] });
+    return payload.purpose === PURPOSE && typeof payload.email === "string" ? payload.email : null;
+  } catch {
+    return null;
+  }
 }

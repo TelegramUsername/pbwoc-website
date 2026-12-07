@@ -64,7 +64,10 @@ export function signInProblem(error: unknown): string | null {
  * Opens the provider's sign-in window, then swaps what Firebase hands back for our own
  * session cookie. Says whether the one-time profile has been filled in.
  */
-export async function signIn(provider: Provider): Promise<{ profileDone: boolean }> {
+export async function signIn(
+  provider: Provider,
+  invite?: string,
+): Promise<{ profileDone: boolean }> {
   const { auth, instance } = await firebase();
   const source =
     provider === "google" ? new auth.GoogleAuthProvider() : new auth.GithubAuthProvider();
@@ -73,7 +76,11 @@ export async function signIn(provider: Provider): Promise<{ profileDone: boolean
     provider === "github"
       ? auth.GithubAuthProvider.credentialFromResult(result)?.accessToken
       : undefined;
-  return send("/api/session", "POST", { idToken: await result.user.getIdToken(), githubToken });
+  return send("/api/session", "POST", {
+    idToken: await result.user.getIdToken(),
+    githubToken,
+    invite,
+  });
 }
 
 /**
@@ -84,6 +91,7 @@ export async function signInWithEmail(
   email: string,
   password: string,
   create: boolean,
+  invite?: string,
 ): Promise<{ profileDone: boolean }> {
   const { auth, instance } = await firebase();
   const result = create
@@ -91,7 +99,7 @@ export async function signInWithEmail(
     : await auth.signInWithEmailAndPassword(instance, email, password);
   // Not waited for: a slow or failed email must not hold up signing in.
   if (create) auth.sendEmailVerification(result.user).catch(() => {});
-  return send("/api/session", "POST", { idToken: await result.user.getIdToken() });
+  return send("/api/session", "POST", { idToken: await result.user.getIdToken(), invite });
 }
 
 /** Emails a link to choose a new password. Says nothing about whether the address exists. */

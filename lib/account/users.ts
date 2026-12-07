@@ -10,8 +10,12 @@ export type Role = "contributor" | "maintainer";
 export type User = {
   _id: string;
   email: string | null;
-  /** Whether the address is confirmed. Google and GitHub confirm it; a password does not. */
+  /**
+   * Whether the address is known to be theirs. Google and GitHub confirm it; a password
+   * alone does not, unless they signed in through a link we emailed to that address.
+   */
   emailVerified: boolean;
+  confirmedByLink?: boolean;
   name: string;
   photo: string | null;
   providers: string[];
@@ -43,19 +47,30 @@ async function rolesFor(email: string | null): Promise<Role[]> {
   return (await projectsOf(email)).length ? ["contributor", "maintainer"] : ["contributor"];
 }
 
-/** Creates the account at first sign-in, and refreshes what the provider tells us after that. */
-export async function rememberSignIn(identity: Identity): Promise<User> {
+/**
+ * Creates the account at first sign-in, and refreshes what the provider tells us after that.
+ * `cameByLink` is set when they arrived through their personal sign-in link.
+ */
+export async function rememberSignIn(identity: Identity, cameByLink = false): Promise<User> {
   const collection = await users();
   const now = new Date();
+  // Once a personal sign-in link has confirmed an address, it stays confirmed for that account.
+  const before = await collection.findOne(
+    { _id: identity.uid },
+    { projection: { confirmedByLink: 1 } },
+  );
+  const confirmedByLink = cameByLink || Boolean(before?.confirmedByLink);
+  const emailVerified = identity.emailVerified || confirmedByLink;
   const user = await collection.findOneAndUpdate(
     { _id: identity.uid },
     {
       $set: {
         email: identity.email,
-        emailVerified: identity.emailVerified,
+        emailVerified,
+        confirmedByLink,
         photo: identity.photo,
         providers: identity.providers,
-        roles: await rolesFor(identity.emailVerified ? identity.email : null),
+        roles: await rolesFor(emailVerified ? identity.email : null),
         lastSeenAt: now,
       },
       $setOnInsert: {

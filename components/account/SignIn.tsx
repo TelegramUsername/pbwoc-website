@@ -82,7 +82,17 @@ function Mark({ provider }: { provider: Provider }) {
  * the sides differ in what they say, and a dark panel slides across to cover whichever is
  * not in use.
  */
-export default function SignIn({ next }: { next: string }) {
+export default function SignIn({
+  next,
+  invite,
+  expired,
+}: {
+  next: string;
+  /** Set when the page was opened from a maintainer's personal sign-in link. */
+  invite: { token: string; email: string } | null;
+  /** The address carried a sign-in link that is forged or too old. */
+  expired: boolean;
+}) {
   // The mode lives in the address, so the back button and shared links carry it.
   const mode: Mode = useSearchParams().get("mode") === "signup" ? "signup" : "signin";
   const [busy, setBusy] = useState<Provider | "email" | null>(null);
@@ -106,7 +116,7 @@ export default function SignIn({ next }: { next: string }) {
     setError(null);
     setBusy(provider);
     try {
-      finish(await signIn(provider));
+      finish(await signIn(provider, invite?.token));
     } catch (problem) {
       setError(signInProblem(problem));
       setBusy(null);
@@ -125,6 +135,18 @@ export default function SignIn({ next }: { next: string }) {
         <section key={side} className="auth-side" data-side={side} inert={mode !== side}>
           <h1 className="auth-title">{SIDES[side].title}</h1>
           <p className="auth-lead">{SIDES[side].lead}</p>
+          {invite && (
+            <p className="auth-invited">
+              You were invited as a maintainer.{" "}
+              {side === "signup" ? "Set a password for" : "Sign in as"} <b>{invite.email}</b>, or
+              continue with Google using that address.
+            </p>
+          )}
+          {expired && (
+            <p className="auth-invited">
+              That sign-in link has expired. Write to us and we will send you a new one.
+            </p>
+          )}
 
           <div className="auth-buttons">
             {(["google", "github"] as const).map((provider) => (
@@ -155,6 +177,7 @@ export default function SignIn({ next }: { next: string }) {
           </p>
           <EmailForm
             mode={side}
+            invite={invite}
             locked={busy !== null || !signInConfigured}
             onStart={() => {
               setError(null);

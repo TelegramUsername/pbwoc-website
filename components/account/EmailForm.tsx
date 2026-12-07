@@ -9,6 +9,8 @@ const MIN_PASSWORD = 8;
 type Props = {
   /** Which side of the page this form is on. Sign-up creates the account. */
   mode: "signin" | "signup";
+  /** A maintainer's sign-in link: the email is the one it was sent to and cannot be changed. */
+  invite: { token: string; email: string } | null;
   /** True while any sign-in on the page is under way. */
   locked: boolean;
   onStart: () => void;
@@ -16,8 +18,8 @@ type Props = {
 };
 
 /** Signing in or signing up with an email address and a password. */
-export default function EmailForm({ mode, locked, onStart, onDone }: Props) {
-  const [email, setEmail] = useState("");
+export default function EmailForm({ mode, invite, locked, onStart, onDone }: Props) {
+  const [email, setEmail] = useState(invite?.email ?? "");
   const [password, setPassword] = useState("");
   const [problems, setProblems] = useState<{ email?: string; password?: string }>({});
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export default function EmailForm({ mode, locked, onStart, onDone }: Props) {
     setWorking(true);
     onStart();
     try {
-      onDone(await signInWithEmail(email.trim(), password, creating));
+      onDone(await signInWithEmail(email.trim(), password, creating, invite?.token));
     } catch (problem) {
       setError(signInProblem(problem));
       setWorking(false);
@@ -84,6 +86,7 @@ export default function EmailForm({ mode, locked, onStart, onDone }: Props) {
           type="email"
           className="input"
           autoComplete="email"
+          readOnly={Boolean(invite)}
           value={email}
           aria-invalid={problems.email ? true : undefined}
           aria-describedby={problems.email ? `${mode}-email-problem` : undefined}

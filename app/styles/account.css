@@ -49,6 +49,21 @@
   color: var(--color-ink-soft);
 }
 
+.auth-invited {
+  margin-top: 1rem;
+  max-width: 36ch;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--color-green);
+  background: var(--color-paper-sunk);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.auth-email .input[readonly] {
+  background: var(--color-paper-sunk);
+  color: var(--color-ink-soft);
+}
+
 .auth-buttons {
   display: grid;
   gap: 0.75rem;
