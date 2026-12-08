@@ -15,6 +15,12 @@ function edge(id: string, which: "start" | "end"): number {
   return new Date(stage[which]).getTime();
 }
 
+/**
+ * Maintainers can register a project until the registration stage ends. A test deployment
+ * shows the site as it will be once the projects are out, so there it counts as closed.
+ */
+export const registrationOpen = () => !PREVIEW && Date.now() <= edge("closes", "end");
+
 /** The selected projects are public from the day they are announced. */
 export const projectsVisible = () => PREVIEW || Date.now() >= edge("announced", "start");
 

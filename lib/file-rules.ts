@@ -11,8 +11,11 @@ export const MAX_DOCUMENTS = 3;
 export const LABEL_MAX = 40;
 export const DESCRIPTION_MAX = 400;
 
-/** What a project asks for until its maintainer says otherwise. */
-export const DEFAULT_DOCUMENTS: ProjectDocument[] = [
+/**
+ * Ready-made documents a maintainer can add with one press, then reword. The first two are
+ * what every project asks for until its maintainer says otherwise.
+ */
+export const DOCUMENT_PRESETS: ProjectDocument[] = [
   {
     id: "proposal",
     label: "Proposal",
@@ -20,10 +23,37 @@ export const DEFAULT_DOCUMENTS: ProjectDocument[] = [
       "Why this project, what you have done on it so far, what you want to work on during the coding period, and how much time you can give. A page or two.",
     required: true,
   },
-  { id: "resume", label: "Résumé", description: "If you have one.", required: false },
+  { id: "resume", label: "Résumé", description: "Your current résumé.", required: true },
+  {
+    id: "coverletter",
+    label: "Cover letter",
+    description: "A few paragraphs on who you are and why you want to work on this project.",
+    required: false,
+  },
+  {
+    id: "design",
+    label: "Design or mockup",
+    description: "A sketch, wireframe or diagram of what you want to build. Rough is fine.",
+    required: false,
+  },
+  {
+    id: "timeline",
+    label: "Timeline",
+    description: "A week by week plan for the coding period, with what you expect to finish when.",
+    required: false,
+  },
+  {
+    id: "writing",
+    label: "Writing sample",
+    description:
+      "Something you have written before: documentation, a blog post or a technical write-up.",
+    required: false,
+  },
 ];
 
-/** What an application remembers about an attached file. */
+export const DEFAULT_DOCUMENTS = DOCUMENT_PRESETS.slice(0, 2);
+
+/** What an application remembers about an uploaded file. */
 export type StoredFile = { id: string; name: string; size: number; type: string; at: Date };
 
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;

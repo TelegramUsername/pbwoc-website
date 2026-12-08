@@ -732,6 +732,25 @@
   gap: 0.5rem 1rem;
 }
 
+.documents-presets {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px dashed var(--color-muted);
+  border-radius: 4px;
+}
+
+.documents-presets > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+
+.documents-presets .btn {
+  padding: 0.6rem 0.9rem;
+}
+
 .documents-warning {
   margin-bottom: 1rem;
   padding: 0.75rem 0.9rem;

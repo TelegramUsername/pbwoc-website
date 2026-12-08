@@ -327,6 +327,32 @@ try {
     const applyTo = (projectId, as = cookie) =>
       call("/api/applications", { cookie: as, method: "POST", body: { projectId } });
 
+    // A test deployment shows the site as it is once the projects are out: registration closed.
+    if (process.env.PBWOC_PREVIEW === "1") {
+      r = await call("/api/apply", {
+        method: "POST",
+        body: {
+          name: "Late",
+          email: "late@example.com",
+          projectName: "late",
+          repoUrl: "https://github.com/a/b",
+          description: "dd",
+          expectations: "ee",
+          agreedToRules: "on",
+        },
+      });
+      assert.equal(r.status, 403, "a registration sent after the deadline is refused");
+      assert.equal(await registrations.countDocuments({ projectName: "late" }), 0, "and not saved");
+      assert.ok(
+        (await (await call("/apply")).text()).includes("If you registered a project"),
+        "the registration page says it has closed",
+      );
+      assert.ok(
+        (await (await call("/register")).text()).includes("Closed"),
+        "and so does the register page",
+      );
+    }
+
     const listed = await (await call("/projects")).text();
     assert.ok(
       listed.includes(`${tag} project 1`) && !listed.includes(`${tag} not accepted`),

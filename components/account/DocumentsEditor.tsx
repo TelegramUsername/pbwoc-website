@@ -3,7 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BASE_PATH } from "@/content/site";
-import { DESCRIPTION_MAX, LABEL_MAX, MAX_DOCUMENTS, type ProjectDocument } from "@/lib/file-rules";
+import {
+  DESCRIPTION_MAX,
+  DOCUMENT_PRESETS,
+  LABEL_MAX,
+  MAX_DOCUMENTS,
+  type ProjectDocument,
+} from "@/lib/file-rules";
 
 // Letters and digits only, which is all a document's id may contain.
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -25,7 +31,18 @@ export default function DocumentsEditor({
   const [error, setError] = useState<string | null>(null);
   /** Set when saving would delete files applicants have uploaded, until that is confirmed. */
   const [warning, setWarning] = useState<string | null>(null);
+  /** Whether the list of ready-made documents is open. */
+  const [choosing, setChoosing] = useState(false);
   const dirty = JSON.stringify(documents) !== JSON.stringify(saved);
+  const unused = DOCUMENT_PRESETS.filter(
+    (preset) => !documents.some((item) => item.id === preset.id),
+  );
+
+  function add(document: ProjectDocument) {
+    setDocuments((prev) => [...prev, document]);
+    setChoosing(false);
+    setState("idle");
+  }
 
   function change(id: string, patch: Partial<ProjectDocument>) {
     setDocuments((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)));
@@ -136,32 +153,54 @@ export default function DocumentsEditor({
         </p>
       )}
 
+      {choosing && (
+        <div className="documents-presets">
+          <p className="field-label">Add which document?</p>
+          <div>
+            {unused.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                className="btn btn-line"
+                onClick={() => add(preset)}
+              >
+                {preset.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="btn btn-line"
+              onClick={() => add({ id: newId(), label: "", description: "", required: false })}
+            >
+              Something else
+            </button>
+            <button type="button" className="dash-quiet" onClick={() => setChoosing(false)}>
+              Cancel
+            </button>
+          </div>
+          <p className="field-hint">You can reword the name and the description after adding it.</p>
+        </div>
+      )}
+
       <div className="proposal-actions">
-        {documents.length < MAX_DOCUMENTS && (
-          <button
-            type="button"
-            className="btn btn-line"
-            onClick={() => {
-              setDocuments((prev) => [
-                ...prev,
-                { id: newId(), label: "", description: "", required: false },
-              ]);
-              setState("idle");
-            }}
-          >
+        {documents.length < MAX_DOCUMENTS && !choosing && (
+          <button type="button" className="btn btn-line" onClick={() => setChoosing(true)}>
             + Add a document
           </button>
         )}
-        <button
-          type="button"
-          className="btn btn-solid"
-          disabled={state === "saving" || !dirty}
-          onClick={() => save(Boolean(warning))}
-        >
-          {state === "saving" ? "Saving" : warning ? "Delete them and save" : "Save"}
-        </button>
+        {/* Only offered when there is something to save. */}
+        {dirty && (
+          <button
+            type="button"
+            className="btn btn-solid"
+            disabled={state === "saving"}
+            onClick={() => save(Boolean(warning))}
+          >
+            {state === "saving" ? "Saving" : warning ? "Delete them and save" : "Save changes"}
+          </button>
+        )}
         <p role="status" className="proposal-state">
-          {dirty ? "You have changes that are not saved." : state === "saved" ? "Saved." : ""}
+          {dirty ? "Not saved yet." : state === "saved" ? "Saved." : ""}
         </p>
       </div>
     </section>

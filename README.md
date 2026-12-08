@@ -140,7 +140,12 @@ Uploads are kept in the same MongoDB cluster, in GridFS (`uploads`). `lib/files.
 one: 2 MB at most, a document format, and contents that match the extension. It also stops
 accepting files past 300 MB in total, because the cluster is shared with other sites.
 
-A test deployment sets `PBWOC_PREVIEW=1`, which opens every step whatever the date, and
+Maintainer registration closes by date as well: after the deadline the form, the register
+page and the calls to action switch over by themselves.
+
+A test deployment sets `PBWOC_PREVIEW=1`, which shows the site as it is once the projects are
+out (registration closed, every later step open) whatever the date. Set it for the build
+too, or the pages built ahead of time start out as they would be today. It also sets
 `MONGODB_DB` to a staging database. `scripts/seed-preview.mjs` fills that database with sample
 projects. Run the scripts against it the same way:
 
