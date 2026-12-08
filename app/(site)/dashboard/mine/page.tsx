@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { WithdrawButton } from "@/components/account/ApplicationActions";
 import DocumentRow from "@/components/account/DocumentRow";
 import FileField from "@/components/account/FileField";
+import ProjectLogo from "@/components/account/ProjectLogo";
 import Link from "@/components/Link";
 import { BASE_PATH } from "@/content/site";
 import { dayOf } from "@/content/timeline";
@@ -62,7 +63,8 @@ export default async function MyProjects() {
           return (
             <section key={id} className="mine-item">
               <div className="project-head">
-                <div>
+                <ProjectLogo name={project.name} src={project.logo} />
+                <div className="project-title">
                   <h2>{project.name}</h2>
                   <p className="project-links">
                     <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">

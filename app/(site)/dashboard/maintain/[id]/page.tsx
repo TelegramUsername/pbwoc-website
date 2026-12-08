@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { SelectButton } from "@/components/account/ApplicationActions";
 import ProjectMenu from "@/components/account/ProjectMenu";
+import ProjectLogo from "@/components/account/ProjectLogo";
 import Link from "@/components/Link";
 import { BASE_PATH } from "@/content/site";
 import { requireMember } from "@/lib/account/users";
@@ -30,7 +31,10 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
         <Link href="/dashboard/maintain">All my projects</Link>
       </p>
       <div className="project-head">
-        <h2 className="dash-title">{project.name}</h2>
+        <h2 className="dash-title dash-title-logo">
+          <ProjectLogo name={project.name} src={project.logo} />
+          {project.name}
+        </h2>
         <p className="dash-muted">
           {applicants.length} {applicants.length === 1 ? "applicant" : "applicants"}, {selected}{" "}
           selected

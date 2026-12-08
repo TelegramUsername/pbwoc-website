@@ -13,6 +13,8 @@ import { COLLECTIONS, GOAL } from "@/lib/statuses";
 export type Project = {
   id: string;
   name: string;
+  /** The picture of the GitHub account the repository lives under, if it is on GitHub. */
+  logo: string | null;
   repoUrl: string;
   projectUrl: string | null;
   description: string;
@@ -28,10 +30,20 @@ export type Project = {
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 const link = (value: unknown) => (/^https?:\/\//.test(text(value)) ? text(value) : null);
 
+/** GitHub serves an account's picture at its profile address with .png on the end. */
+function logoOf(repoUrl: string): string | null {
+  const owner =
+    /^https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))(?:\/|$)/.exec(
+      repoUrl,
+    )?.[1];
+  return owner ? `https://github.com/${owner}.png?size=96` : null;
+}
+
 function toProject(row: WithId<Document>): Project {
   return {
     id: String(row._id),
     name: text(row.projectName),
+    logo: logoOf(text(row.repoUrl)),
     repoUrl: link(row.repoUrl) ?? `https://${text(row.repoUrl).replace(/^\/+/, "")}`,
     projectUrl: link(row.projectUrl),
     description: text(row.description),

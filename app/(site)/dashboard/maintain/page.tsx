@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import ProjectLogo from "@/components/account/ProjectLogo";
 import Link from "@/components/Link";
 import { requireMember } from "@/lib/account/users";
 import { countApplicants } from "@/lib/applications";
@@ -23,6 +24,7 @@ export default async function Maintain() {
           return (
             <li key={project.id}>
               <Link href={`/dashboard/maintain/${project.id}`}>
+                <ProjectLogo name={project.name} src={project.logo} />
                 <b>{project.name}</b>
                 <span>
                   {n} {n === 1 ? "applicant" : "applicants"}

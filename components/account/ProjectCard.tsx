@@ -1,4 +1,5 @@
 import type { Project } from "@/lib/projects";
+import ProjectLogo from "./ProjectLogo";
 
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
@@ -17,7 +18,8 @@ export default function ProjectCard({
   return (
     <article className="project">
       <div className="project-head">
-        <div>
+        <ProjectLogo name={project.name} src={project.logo} />
+        <div className="project-title">
           <h2>{project.name}</h2>
           <p className="project-links">
             <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">

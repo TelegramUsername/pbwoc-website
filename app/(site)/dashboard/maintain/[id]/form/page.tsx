@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import DocumentsEditor from "@/components/account/DocumentsEditor";
 import ProjectMenu from "@/components/account/ProjectMenu";
+import ProjectLogo from "@/components/account/ProjectLogo";
 import Link from "@/components/Link";
 import { requireMember } from "@/lib/account/users";
 import { projectsOf } from "@/lib/projects";
@@ -17,7 +18,10 @@ export default async function ApplicationForm({ params }: { params: Promise<{ id
       <p className="dash-back">
         <Link href="/dashboard/maintain">All my projects</Link>
       </p>
-      <h2 className="dash-title">{project.name}</h2>
+      <h2 className="dash-title dash-title-logo">
+        <ProjectLogo name={project.name} src={project.logo} />
+        {project.name}
+      </h2>
       <ProjectMenu projectId={project.id} current="form" />
       <DocumentsEditor projectId={project.id} documents={project.documents} />
     </>
