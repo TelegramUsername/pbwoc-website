@@ -11,7 +11,8 @@ import { applicationsOpen, selectionsVisible } from "@/lib/program";
 import { listProjects } from "@/lib/projects";
 
 /** Only what the upload control needs crosses to the browser. */
-const slim = (file: StoredFile | null) => file && { id: file.id, name: file.name, size: file.size };
+const slim = (file: StoredFile | undefined) =>
+  file ? { id: file.id, name: file.name, size: file.size } : null;
 
 /** The My projects tab: the projects this contributor applied to, each with its proposal. */
 export default async function MyProjects() {
@@ -63,43 +64,36 @@ export default async function MyProjects() {
               )}
               {open ? (
                 <div className="mine-files">
-                  <FileField
-                    applicationId={id}
-                    kind="proposal"
-                    label="Proposal"
-                    file={slim(application.proposalFile)}
-                  />
-                  <FileField
-                    applicationId={id}
-                    kind="resume"
-                    label="Résumé"
-                    optional
-                    file={slim(application.resumeFile)}
-                  />
+                  {project.documents.map((document) => (
+                    <FileField
+                      key={document.id}
+                      applicationId={id}
+                      documentId={document.id}
+                      label={document.label}
+                      description={document.description}
+                      optional={!document.required}
+                      file={slim(application.files?.[document.id])}
+                    />
+                  ))}
                   <p className="file-hint">{ACCEPTED_WORDS}. Up to 2 MB each.</p>
                 </div>
               ) : (
                 <p className="project-links">
-                  {application.proposalFile ? (
-                    <a
-                      href={`${BASE_PATH}/api/files/${application.proposalFile.id}`}
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      Your proposal
-                    </a>
-                  ) : (
-                    <span>No proposal was submitted.</span>
-                  )}
-                  {application.resumeFile && (
-                    <a
-                      href={`${BASE_PATH}/api/files/${application.resumeFile.id}`}
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      Your résumé
-                    </a>
-                  )}
+                  {project.documents.map((document) => {
+                    const file = application.files?.[document.id];
+                    return file ? (
+                      <a
+                        key={document.id}
+                        href={`${BASE_PATH}/api/files/${file.id}`}
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        {document.label}
+                      </a>
+                    ) : (
+                      <span key={document.id}>{document.label}: not uploaded</span>
+                    );
+                  })}
                 </p>
               )}
             </section>

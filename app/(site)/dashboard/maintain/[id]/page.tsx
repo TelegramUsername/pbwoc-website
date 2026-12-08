@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { SelectButton } from "@/components/account/ApplicationActions";
+import DocumentsEditor from "@/components/account/DocumentsEditor";
 import Link from "@/components/Link";
 import { BASE_PATH } from "@/content/site";
 import { requireMember } from "@/lib/account/users";
@@ -36,6 +37,9 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
         </p>
       </div>
 
+      <DocumentsEditor projectId={project.id} documents={project.documents} />
+
+      <h3 className="dash-subtitle">Applicants</h3>
       {applicants.length === 0 && <p className="dash-empty">Nobody has applied yet.</p>}
 
       <div className="applicants">
@@ -65,27 +69,24 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
               <SelectButton id={applicant.id} selected={applicant.selected} />
             </div>
             <p className="applicant-files">
-              {applicant.proposalFile ? (
-                <a
-                  href={`${BASE_PATH}/api/files/${applicant.proposalFile.id}`}
-                  target="_blank"
-                  rel="noopener"
-                  className="btn btn-line"
-                >
-                  Read the proposal
-                </a>
-              ) : (
-                <span className="dash-muted">No proposal uploaded yet.</span>
-              )}
-              {applicant.resumeFile && (
-                <a
-                  href={`${BASE_PATH}/api/files/${applicant.resumeFile.id}`}
-                  target="_blank"
-                  rel="noopener"
-                >
-                  Résumé
-                </a>
-              )}
+              {project.documents.map((document) => {
+                const file = applicant.files[document.id];
+                return file ? (
+                  <a
+                    key={document.id}
+                    href={`${BASE_PATH}/api/files/${file.id}`}
+                    target="_blank"
+                    rel="noopener"
+                    className="btn btn-line"
+                  >
+                    {document.label}
+                  </a>
+                ) : (
+                  <span key={document.id} className="dash-muted">
+                    {document.label}: not uploaded
+                  </span>
+                );
+              })}
             </p>
           </article>
         ))}

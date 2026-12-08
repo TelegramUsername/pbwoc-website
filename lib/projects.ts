@@ -1,4 +1,11 @@
 import { ObjectId, type Document, type WithId } from "mongodb";
+import {
+  DEFAULT_DOCUMENTS,
+  DESCRIPTION_MAX,
+  LABEL_MAX,
+  MAX_DOCUMENTS,
+  type ProjectDocument,
+} from "@/lib/file-rules";
 import { db } from "@/lib/mongo";
 import { COLLECTIONS, GOAL } from "@/lib/statuses";
 
@@ -14,6 +21,8 @@ export type Project = {
   maintainerName: string;
   /** GitHub profiles of the people who will review pull requests. */
   maintainers: string[];
+  /** What applicants are asked to upload. Set by the maintainer, one to three of them. */
+  documents: ProjectDocument[];
 };
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
@@ -31,7 +40,33 @@ function toProject(row: WithId<Document>): Project {
     maintainers: text(row.maintainers)
       .split("\n")
       .filter((line) => link(line)),
+    documents: readDocuments(row.documents) ?? DEFAULT_DOCUMENTS,
   };
+}
+
+const tidy = (value: unknown, max: number) =>
+  typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "";
+
+/**
+ * A list of documents as a maintainer may set it: one to three, each with a name. Returns
+ * null for anything else. Used both for what is stored and for what a maintainer sends.
+ */
+export function readDocuments(value: unknown): ProjectDocument[] | null {
+  if (!Array.isArray(value) || value.length < 1 || value.length > MAX_DOCUMENTS) return null;
+  const documents: ProjectDocument[] = [];
+  for (const item of value) {
+    const raw = typeof item === "object" && item !== null ? (item as Record<string, unknown>) : {};
+    const label = tidy(raw.label, LABEL_MAX);
+    const id = typeof raw.id === "string" && /^[a-z0-9]{1,24}$/.test(raw.id) ? raw.id : "";
+    if (!label || !id || documents.some((other) => other.id === id)) return null;
+    documents.push({
+      id,
+      label,
+      description: tidy(raw.description, DESCRIPTION_MAX),
+      required: raw.required === true,
+    });
+  }
+  return documents;
 }
 
 const accepted = async () => (await db()).collection(COLLECTIONS.mentor);
@@ -68,4 +103,9 @@ export async function projectsOf(email: string | null): Promise<Project[]> {
     .sort({ projectName: 1 })
     .toArray();
   return rows.map(toProject);
+}
+
+/** Stores what a project asks its applicants for. The caller has checked who is asking. */
+export async function storeDocuments(projectId: string, documents: ProjectDocument[]) {
+  await (await accepted()).updateOne({ _id: new ObjectId(projectId) }, { $set: { documents } });
 }

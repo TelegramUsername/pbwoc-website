@@ -1,11 +1,5 @@
 import { GridFSBucket, ObjectId } from "mongodb";
-import {
-  ACCEPTED_WORDS,
-  MAX_FILE_BYTES,
-  TOO_BIG,
-  type FileKind,
-  type StoredFile,
-} from "@/lib/file-rules";
+import { ACCEPTED_WORDS, MAX_FILE_BYTES, TOO_BIG, type StoredFile } from "@/lib/file-rules";
 import { db } from "@/lib/mongo";
 
 /**
@@ -51,7 +45,7 @@ export type Saved = { ok: true; file: StoredFile } | { ok: false; status: number
 /** Checks an uploaded file and stores it. Says in plain words why it was refused, if it was. */
 export async function saveFile(
   upload: File,
-  owner: { uid: string; applicationId: string; kind: FileKind },
+  owner: { uid: string; applicationId: string; document: string },
 ): Promise<Saved> {
   const refuse = (status: number, error: string) => ({ ok: false as const, status, error });
   if (upload.size === 0) return refuse(400, "That file is empty.");
@@ -114,7 +108,7 @@ export async function readFile(id: string) {
   const metadata = entry.metadata as {
     uid: string;
     applicationId: string;
-    kind: FileKind;
+    document: string;
     type: string;
   };
   return { name: entry.filename, bytes: Buffer.concat(chunks), ...metadata };

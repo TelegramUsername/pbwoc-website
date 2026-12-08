@@ -354,7 +354,7 @@ try {
     const pdf = (text = "hello") => new TextEncoder().encode(`%PDF-1.4\n${text}\n%%EOF`);
     const upload = (id, kind, name, bytes, as = cookie) => {
       const body = new FormData();
-      body.set("kind", kind);
+      body.set("document", kind);
       body.set("file", new File([bytes], name));
       return fetch(`${base}/api/applications/${id}/files`, {
         method: "POST",
@@ -398,12 +398,12 @@ try {
       );
     }
     assert.equal(
-      (await upload(first._id, "cover-letter", "x.pdf", pdf())).status,
-      400,
-      "only a proposal or a résumé can be attached",
+      (await upload(first._id, "coverletter", "x.pdf", pdf())).status,
+      404,
+      "a document the project does not ask for cannot be attached",
     );
     assert.equal(
-      (await applications.findOne({ _id: first._id })).proposalFile.id,
+      (await applications.findOne({ _id: first._id })).files.proposal.id,
       firstFile.id,
       "a refused upload leaves the earlier file in place",
     );
@@ -451,7 +451,7 @@ try {
       2,
       "one proposal and one résumé are kept",
     );
-    const current = (await applications.findOne({ _id: first._id })).proposalFile;
+    const current = (await applications.findOne({ _id: first._id })).files.proposal;
 
     const otherUid = `${tag}-c`;
     await users.insertOne(
@@ -471,7 +471,7 @@ try {
     );
     assert.equal(
       (
-        await call(`/api/applications/${first._id}/files?kind=proposal`, {
+        await call(`/api/applications/${first._id}/files?document=proposal`, {
           cookie: other,
           method: "DELETE",
         })
@@ -495,7 +495,7 @@ try {
       "nor can someone who is not signed in",
     );
     assert.equal(
-      (await applications.findOne({ _id: first._id })).proposalFile.id,
+      (await applications.findOne({ _id: first._id })).files.proposal.id,
       current.id,
       "it is untouched",
     );
@@ -509,7 +509,7 @@ try {
       "My projects shows the application and its files",
     );
     assert.ok(!mine.includes("<img src=x>"), "with a file name shown as text");
-    const proposal = (await applications.findOne({ _id: first._id })).proposalFile;
+    const proposal = (await applications.findOne({ _id: first._id })).files.proposal;
 
     // The maintainer: a confirmed email that matches the accepted registrations
     const pick = (id, selected, as) =>
@@ -566,6 +566,119 @@ try {
       404,
       "but not a proposal sent to a project they do not maintain",
     );
+    // What a project asks for is the maintainer's to set: one to three documents
+    const setDocs = (projectId, documents, as, confirmed) =>
+      call(`/api/projects/${projectId}/documents`, {
+        cookie: as,
+        method: "PUT",
+        body: { documents, confirmed },
+      });
+    const asked = [
+      {
+        id: "proposal",
+        label: "Plan <b>of work</b>",
+        description: "Two pages at most, in your own words.",
+        required: true,
+      },
+      {
+        id: "design1",
+        label: "Design sketch",
+        description: "A rough drawing is fine.",
+        required: false,
+      },
+      { id: "resume", label: "Résumé", description: "", required: false },
+    ];
+    assert.equal(
+      (await setDocs(projectIds[0], asked, other)).status,
+      404,
+      "a contributor cannot change what a project asks for",
+    );
+    assert.equal(
+      (await setDocs(projectIds[1], asked, maintainer)).status,
+      404,
+      "nor can the maintainer of a different project",
+    );
+    assert.equal(
+      (await setDocs(projectIds[0], [], maintainer)).status,
+      400,
+      "a project has to ask for at least one document",
+    );
+    assert.equal(
+      (
+        await setDocs(
+          projectIds[0],
+          [...asked, { id: "extra", label: "Fourth", description: "", required: false }],
+          maintainer,
+        )
+      ).status,
+      400,
+      "and for three at most",
+    );
+    assert.equal(
+      (await setDocs(projectIds[0], [{ ...asked[0], label: "  " }], maintainer)).status,
+      400,
+      "each document needs a name",
+    );
+    assert.equal(
+      (await setDocs(projectIds[0], [asked[0], { ...asked[1], id: "proposal" }], maintainer))
+        .status,
+      400,
+      "and its own id",
+    );
+    assert.equal(
+      (await setDocs(projectIds[0], asked, maintainer)).status,
+      200,
+      "the maintainer can ask for three documents in their own words",
+    );
+    assert.equal(
+      (await upload(first._id, "design1", "sketch.pdf", pdf("sketch"))).status,
+      200,
+      "a contributor can upload the new document",
+    );
+    const asking = await (await call("/dashboard/mine", { cookie })).text();
+    assert.ok(
+      asking.includes("Two pages at most, in your own words.") && asking.includes("Design sketch"),
+      "contributors see the maintainer's own names and descriptions",
+    );
+    assert.ok(!asking.includes("<b>of work</b>"), "shown as text");
+    r = await setDocs(projectIds[0], [asked[0], asked[2]], maintainer);
+    assert.equal(
+      r.status,
+      409,
+      "taking a document away is held back when files were uploaded for it",
+    );
+    assert.equal((await r.json()).wouldDelete, 1, "and says how many would go");
+    assert.ok(
+      (await applications.findOne({ _id: first._id })).files.design1,
+      "nothing is deleted until that is confirmed",
+    );
+    assert.equal(
+      (await setDocs(projectIds[0], [asked[0], asked[2]], maintainer, true)).status,
+      200,
+      "confirming removes the document",
+    );
+    assert.equal(
+      (await applications.findOne({ _id: first._id })).files.design1,
+      undefined,
+      "and the files uploaded for it",
+    );
+    assert.equal(
+      await stored.countDocuments({
+        "metadata.applicationId": String(first._id),
+        "metadata.document": "design1",
+      }),
+      0,
+    );
+    assert.equal(
+      (await upload(first._id, "design1", "sketch.pdf", pdf())).status,
+      404,
+      "which can no longer be uploaded",
+    );
+    assert.ok(
+      (await applications.findOne({ _id: first._id })).files.proposal,
+      "the other documents are untouched",
+    );
+
     assert.equal(
       (await pick(first._id, "yes", maintainer)).status,
       400,
@@ -579,12 +692,16 @@ try {
     assert.equal((await applications.findOne({ _id: first._id })).selected, true);
 
     assert.equal(
-      (await call(`/api/applications/${first._id}/files?kind=resume`, { cookie, method: "DELETE" }))
-        .status,
+      (
+        await call(`/api/applications/${first._id}/files?document=resume`, {
+          cookie,
+          method: "DELETE",
+        })
+      ).status,
       200,
       "a contributor can remove a file",
     );
-    assert.equal((await applications.findOne({ _id: first._id })).resumeFile, null);
+    assert.equal((await applications.findOne({ _id: first._id })).files.resume, undefined);
     assert.equal(
       (await call(`/api/applications/${first._id}`, { cookie, method: "DELETE" })).status,
       200,
@@ -645,7 +762,7 @@ try {
     });
     await field.getByText("from-the-browser.pdf").waitFor();
     assert.equal(
-      (await applications.findOne({ uid: otherUid })).proposalFile.name,
+      (await applications.findOne({ uid: otherUid })).files.proposal.name,
       "from-the-browser.pdf",
       "applying and uploading a proposal work from the page",
     );

@@ -17,7 +17,7 @@ async function signedIn(request: Request) {
   return user;
 }
 
-/** Uploads the proposal or the résumé for one of the contributor's own applications. */
+/** Uploads one of the documents the project asks for, on the contributor's own application. */
 export async function POST(request: Request, { params }: Context) {
   const user = await signedIn(request);
   if (user instanceof Response) return user;
@@ -26,17 +26,22 @@ export async function POST(request: Request, { params }: Context) {
     return refuse(413, TOO_BIG);
   }
   const form = await request.formData().catch(() => null);
-  const result = await attachFile(user, (await params).id, form?.get("kind"), form?.get("file"));
+  const result = await attachFile(
+    user,
+    (await params).id,
+    form?.get("document"),
+    form?.get("file"),
+  );
   return result.ok
     ? Response.json({ ok: true, file: result.file })
     : refuse(result.status, result.error);
 }
 
-/** Removes an uploaded file. `?kind=proposal` or `?kind=resume`. */
+/** Removes an uploaded file. `?document=` names which of the project's documents it is. */
 export async function DELETE(request: Request, { params }: Context) {
   const user = await signedIn(request);
   if (user instanceof Response) return user;
-  const kind = new URL(request.url).searchParams.get("kind");
-  const result = await removeFile(user, (await params).id, kind);
+  const document = new URL(request.url).searchParams.get("document");
+  const result = await removeFile(user, (await params).id, document);
   return result.ok ? Response.json({ ok: true }) : refuse(result.status, result.error);
 }

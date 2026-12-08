@@ -5,11 +5,12 @@ export default function ProposalGuide() {
   return (
     <>
       <p>
-        For each project you apply to, you upload one proposal, as a PDF or a document. It has to be
-        in by <b>{dayOf("contributions", "end")}</b>, and you can replace it as often as you like
-        until then. You can add your résumé too, but you do not have to.
+        Each project says what it wants from applicants: usually a proposal, sometimes one or two
+        more documents, described in the maintainer&apos;s own words. You upload them as PDFs or
+        documents by <b>{dayOf("contributions", "end")}</b>, and you can replace them as often as
+        you like until then.
       </p>
-      <p>A page or two is plenty. Cover these:</p>
+      <p>Unless the maintainer asks for something else, a proposal of a page or two covers:</p>
       <ul>
         <li>
           <b>Why this project:</b> What drew you to it, and what you have learnt about it so far.

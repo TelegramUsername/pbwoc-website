@@ -130,7 +130,9 @@ session cookie itself; check a real sign-in by hand after changing anything in `
 ## Projects and applications
 
 A project is an accepted registration. Contributors apply to up to three from their dashboard
-and upload a proposal for each, with a résumé if they like; maintainers see the applicants of the projects registered from
+and upload what each one asks for. A project asks for one to three documents, a proposal
+and a résumé unless its maintainer changes the list and describes them in their own words;
+maintainers see the applicants of the projects registered from
 their own confirmed email, and select from them. `lib/program.ts` holds the dates that open
 and close each step.
 

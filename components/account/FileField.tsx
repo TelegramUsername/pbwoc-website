@@ -10,20 +10,29 @@ import {
   MAX_FILE_BYTES,
   sizeInWords,
   TOO_BIG,
-  type FileKind,
 } from "@/lib/file-rules";
 
 type Props = {
   applicationId: string;
-  kind: FileKind;
+  /** Which of the project's documents this is. */
+  documentId: string;
   label: string;
+  /** The maintainer's own words on what they want in it. */
+  description?: string;
   optional?: boolean;
   /** The file already uploaded, if there is one. */
   file: { id: string; name: string; size: number } | null;
 };
 
 /** One uploaded document on an application: shows it, replaces it, removes it. */
-export default function FileField({ applicationId, kind, label, optional, file }: Props) {
+export default function FileField({
+  applicationId,
+  documentId,
+  label,
+  description,
+  optional,
+  file,
+}: Props) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<"idle" | "uploading" | "removing">("idle");
@@ -52,7 +61,7 @@ export default function FileField({ applicationId, kind, label, optional, file }
       return setError(`Upload a ${ACCEPTED_WORDS} file.`);
     }
     const body = new FormData();
-    body.set("kind", kind);
+    body.set("document", documentId);
     body.set("file", chosen);
     setState("uploading");
     act(() => fetch(endpoint, { method: "POST", body }));
@@ -60,10 +69,10 @@ export default function FileField({ applicationId, kind, label, optional, file }
 
   function remove() {
     setState("removing");
-    act(() => fetch(`${endpoint}?kind=${kind}`, { method: "DELETE" }));
+    act(() => fetch(`${endpoint}?document=${documentId}`, { method: "DELETE" }));
   }
 
-  const id = `${kind}-${applicationId}`;
+  const id = `${documentId}-${applicationId}`;
   const busy = state !== "idle";
 
   return (
@@ -72,6 +81,7 @@ export default function FileField({ applicationId, kind, label, optional, file }
         {label}
         {optional && <span className="field-opt"> (optional)</span>}
       </p>
+      {description && <p className="field-hint">{description}</p>}
 
       {file ? (
         <p className="file-current">

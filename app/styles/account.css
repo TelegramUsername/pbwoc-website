@@ -616,7 +616,7 @@
 
 @media (min-width: 640px) {
   .mine-files {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   }
 }
 
@@ -668,6 +668,77 @@
 .file-actions input:focus-visible + label {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
+}
+
+/* A maintainer's list of what applicants upload */
+
+.documents {
+  max-width: 56rem;
+  margin-top: 1.75rem;
+  padding: 1.6rem 1.75rem 1.75rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: #fbfcfa;
+}
+
+.dash-subtitle {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.documents + .dash-subtitle {
+  margin-top: 2.5rem;
+}
+
+.documents > .dash-muted {
+  margin-top: 0.4rem;
+  max-width: 60ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.documents-list {
+  display: grid;
+  gap: 1.25rem;
+  margin-block: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .documents-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.documents-item {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  padding: 1.1rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: var(--color-paper);
+}
+
+.documents-item .input {
+  margin-top: 0.4rem;
+}
+
+.documents-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.documents-warning {
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--color-danger-ink);
+  background: var(--color-paper-sunk);
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
 .applicant-files {
