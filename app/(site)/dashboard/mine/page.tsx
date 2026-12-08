@@ -1,10 +1,11 @@
+import { redirect } from "next/navigation";
 import { WithdrawButton } from "@/components/account/ApplicationActions";
 import FileField from "@/components/account/FileField";
 import Link from "@/components/Link";
 import ProposalGuide from "@/components/ProposalGuide";
 import { BASE_PATH } from "@/content/site";
 import { dayOf } from "@/content/timeline";
-import { requireMember } from "@/lib/account/users";
+import { isMaintainer, requireMember } from "@/lib/account/users";
 import { applicationsOf } from "@/lib/applications";
 import { ACCEPTED_WORDS, type StoredFile } from "@/lib/file-rules";
 import { applicationsOpen, selectionsVisible } from "@/lib/program";
@@ -17,6 +18,7 @@ const slim = (file: StoredFile | undefined) =>
 /** The My projects tab: the projects this contributor applied to, each with its proposal. */
 export default async function MyProjects() {
   const user = await requireMember("/dashboard/mine");
+  if (isMaintainer(user)) redirect("/dashboard/maintain");
   const [mine, projects] = await Promise.all([applicationsOf(user._id), listProjects()]);
   const byId = new Map(projects.map((project) => [project.id, project]));
   const open = applicationsOpen();

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import DashboardTabs from "@/components/account/DashboardTabs";
-import { requireMember } from "@/lib/account/users";
+import { isMaintainer, requireMember } from "@/lib/account/users";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireMember("/dashboard");
-  const maintainer = user.roles.includes("maintainer");
+  const maintainer = isMaintainer(user);
 
   return (
     <>

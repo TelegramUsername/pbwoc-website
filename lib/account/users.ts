@@ -42,10 +42,15 @@ async function users() {
   return collection;
 }
 
-/** Someone whose confirmed email is on an accepted project registration is a maintainer. */
+/**
+ * Someone whose confirmed email is on an accepted project registration is a maintainer.
+ * Everyone else is a contributor. Nobody is both: a maintainer does not apply to projects.
+ */
 async function rolesFor(email: string | null): Promise<Role[]> {
-  return (await projectsOf(email)).length ? ["contributor", "maintainer"] : ["contributor"];
+  return (await projectsOf(email)).length ? ["maintainer"] : ["contributor"];
 }
+
+export const isMaintainer = (user: User) => user.roles.includes("maintainer");
 
 /**
  * Creates the account at first sign-in, and refreshes what the provider tells us after that.

@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import type { User } from "@/lib/account/users";
+import { isMaintainer, type User } from "@/lib/account/users";
 import type { ProjectDocument, StoredFile } from "@/lib/file-rules";
 import { deleteFile, saveFile } from "@/lib/files";
 import { db } from "@/lib/mongo";
@@ -40,6 +40,7 @@ export async function applicationsOf(uid: string): Promise<Application[]> {
 
 export async function apply(user: User, projectId: unknown): Promise<Result> {
   if (!user.profileDoneAt) return refuse(409, "Finish your profile first.");
+  if (isMaintainer(user)) return refuse(403, "Maintainers do not apply to projects.");
   if (!applicationsOpen()) return refuse(409, CLOSED);
   const project = typeof projectId === "string" ? await findProject(projectId) : null;
   if (!project) return refuse(404, "That project is not taking part.");

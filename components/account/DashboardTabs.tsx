@@ -3,13 +3,19 @@
 import { usePathname } from "next/navigation";
 import Link from "@/components/Link";
 
-/** The sections of the signed-in area. Maintainers get one more than contributors. */
+/**
+ * The sections of the signed-in area. A contributor has the projects to apply to and the
+ * ones they applied to; a maintainer has the projects they maintain.
+ */
 export default function DashboardTabs({ maintainer }: { maintainer: boolean }) {
   const pathname = usePathname();
   const tabs = [
-    { href: "/dashboard", label: "Projects" },
-    { href: "/dashboard/mine", label: "My projects" },
-    ...(maintainer ? [{ href: "/dashboard/maintain", label: "Projects I maintain" }] : []),
+    ...(maintainer
+      ? [{ href: "/dashboard/maintain", label: "My projects" }]
+      : [
+          { href: "/dashboard", label: "Projects" },
+          { href: "/dashboard/mine", label: "My projects" },
+        ]),
     { href: "/dashboard/account", label: "Account" },
   ];
   return (

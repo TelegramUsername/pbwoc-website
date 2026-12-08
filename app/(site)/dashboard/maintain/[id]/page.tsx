@@ -27,7 +27,7 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
   return (
     <>
       <p className="dash-back">
-        <Link href="/dashboard/maintain">All the projects I maintain</Link>
+        <Link href="/dashboard/maintain">All my projects</Link>
       </p>
       <div className="project-head">
         <h2 className="dash-title">{project.name}</h2>

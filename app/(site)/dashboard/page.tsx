@@ -1,8 +1,9 @@
+import { redirect } from "next/navigation";
 import { ApplyButton } from "@/components/account/ApplicationActions";
 import ProjectCard from "@/components/account/ProjectCard";
 import Link from "@/components/Link";
 import { dayOf } from "@/content/timeline";
-import { requireMember } from "@/lib/account/users";
+import { isMaintainer, requireMember } from "@/lib/account/users";
 import { applicationsOf } from "@/lib/applications";
 import { applicationsOpen, MAX_APPLICATIONS, projectsVisible } from "@/lib/program";
 import { listProjects } from "@/lib/projects";
@@ -10,6 +11,8 @@ import { listProjects } from "@/lib/projects";
 /** The Projects tab: every project taking part, and a way to apply to each. */
 export default async function DashboardProjects() {
   const user = await requireMember("/dashboard");
+  // A maintainer's home is the projects they maintain.
+  if (isMaintainer(user)) redirect("/dashboard/maintain");
 
   if (!projectsVisible()) {
     return (

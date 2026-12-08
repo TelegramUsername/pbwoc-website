@@ -704,6 +704,29 @@ try {
       (await applications.findOne({ _id: first._id })).files.proposal,
       "the other documents are untouched",
     );
+    // A maintainer is not also a contributor
+    await users.updateOne({ _id: maintainerUid }, { $set: { roles: ["maintainer"] } });
+    assert.equal(
+      (await applyTo(projectIds[3], maintainer)).status,
+      403,
+      "a maintainer cannot apply to a project",
+    );
+    assert.equal(
+      goesTo(await call("/dashboard", { cookie: maintainer })),
+      "/woc/dashboard/maintain",
+      "their dashboard opens on the projects they maintain",
+    );
+    assert.equal(
+      goesTo(await call("/dashboard/mine", { cookie: maintainer })),
+      "/woc/dashboard/maintain",
+      "and they have no applications page",
+    );
+    const tabs = await (await call("/dashboard/maintain", { cookie: maintainer })).text();
+    assert.ok(
+      !tabs.includes('href="/woc/dashboard/mine"') &&
+        tabs.includes('href="/woc/dashboard/maintain"'),
+      "nor the contributor's tabs",
+    );
 
     assert.equal(
       (await pick(first._id, "yes", maintainer)).status,
