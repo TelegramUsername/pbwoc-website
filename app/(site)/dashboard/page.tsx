@@ -36,7 +36,7 @@ export default async function DashboardProjects() {
     <>
       <p className="dash-lead">
         {open
-          ? `Apply to up to ${MAX_APPLICATIONS} projects. You have applied to ${mine.length}. Proposals are due by ${dayOf("contributions", "end")}.`
+          ? `You have applied to ${mine.length} of the ${MAX_APPLICATIONS} projects you can. Everything a project asks for is due by ${dayOf("contributions", "end")}.`
           : "Applications are closed. The contribution window has ended."}
       </p>
       {projects.length === 0 && <p className="dash-empty">No projects have been listed yet.</p>}

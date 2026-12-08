@@ -16,7 +16,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <div className="on-ink dash-hero">
         <div className="wrap">
           <p className="page-label">{maintainer ? "Maintainer" : "Contributor"}</p>
-          <h1 className="display-lg">Hello, {user.name.split(" ")[0]}.</h1>
+          <h1>Hello, {user.name.split(" ")[0]}.</h1>
           <DashboardTabs maintainer={maintainer} />
         </div>
       </div>

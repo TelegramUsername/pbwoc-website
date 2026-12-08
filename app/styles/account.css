@@ -379,18 +379,23 @@
 
 /* Dashboard */
 
+/* A working area, not a landing page: the header is kept short so the work starts high up. */
 .dash-hero {
-  padding-block: 3rem 0;
+  padding-block: 1.75rem 0;
 }
 
 .dash-hero h1 {
-  margin-top: 0.6rem;
+  margin-top: 0.3rem;
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
 }
 
 .dash-tabs {
   display: flex;
   gap: 0.25rem 1.75rem;
-  margin-top: 2.25rem;
+  margin-top: 1.25rem;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -414,7 +419,7 @@
 }
 
 .dash {
-  padding-block: 3rem 5rem;
+  padding-block: 2rem 5rem;
 }
 
 .dash a:not(.btn) {
@@ -423,8 +428,8 @@
 }
 
 .dash-lead {
-  max-width: 62ch;
-  margin-bottom: 2rem;
+  max-width: 78ch;
+  margin-bottom: 1.5rem;
   line-height: 1.6;
   color: var(--color-ink-body);
 }
@@ -491,7 +496,7 @@
 .project,
 .applicant,
 .mine-item {
-  padding: 1.6rem 1.75rem 1.75rem;
+  padding: 1.35rem 1.6rem 1.4rem;
   border: 1px solid var(--color-rule);
   border-radius: 4px;
   background: #fbfcfa;
@@ -518,9 +523,8 @@
   letter-spacing: -0.03em;
 }
 
-.project h3,
-.mine-item h3 {
-  margin-top: 1.25rem;
+.project h3 {
+  margin-top: 1.1rem;
   font-size: 0.9375rem;
   font-weight: 600;
 }
@@ -547,6 +551,36 @@
   margin-top: 0.35rem;
 }
 
+/* A card shows the first few lines of the description. Opening "More" shows all of it. */
+.project-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.project:has(.project-more[open]) .project-summary {
+  display: block;
+}
+
+.project-more {
+  margin-top: 0.6rem;
+}
+
+.project-summary {
+  margin-top: 0.7rem;
+}
+
+.project-more summary,
+.doc-row-guide summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .project-by {
   display: flex;
   flex-wrap: wrap;
@@ -554,222 +588,6 @@
   margin-top: 1.25rem;
   font-size: 0.875rem;
   color: var(--color-muted);
-}
-
-/* My projects: the applications, with the writing guidance beside them */
-
-.mine {
-  display: grid;
-  gap: 2.5rem;
-}
-
-@media (min-width: 1024px) {
-  .mine {
-    grid-template-columns: minmax(0, 1fr) 22rem;
-    gap: 4rem;
-    align-items: start;
-  }
-
-  .mine-guide {
-    position: sticky;
-    top: 1.5rem;
-  }
-}
-
-.mine-guide h2 {
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.mine-guide p,
-.mine-guide ul {
-  margin-top: 0.8rem;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: var(--color-ink-body);
-}
-
-.mine-guide li {
-  margin-top: 0.5rem;
-  padding-left: 1rem;
-  border-left: 2px solid var(--color-rule);
-}
-
-.mine-outcome {
-  margin-top: 1rem;
-  font-weight: 600;
-  color: var(--color-muted);
-}
-
-.mine-outcome[data-selected] {
-  color: var(--color-ink);
-}
-
-.mine-files {
-  display: grid;
-  gap: 1.75rem;
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--color-rule);
-}
-
-@media (min-width: 640px) {
-  .mine-files {
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  }
-}
-
-.file-hint {
-  grid-column: 1 / -1;
-  font-size: 0.8125rem;
-  color: var(--color-muted);
-}
-
-.file-current,
-.file-none {
-  margin-top: 0.5rem;
-  font-size: 0.9375rem;
-  overflow-wrap: anywhere;
-}
-
-.file-current a {
-  font-weight: 600;
-}
-
-.file-current span,
-.file-none {
-  color: var(--color-muted);
-}
-
-.file-current span {
-  margin-left: 0.6rem;
-  font-size: 0.8125rem;
-}
-
-.file-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1.1rem;
-  margin-top: 0.9rem;
-}
-
-.file-actions label {
-  cursor: pointer;
-}
-
-.file-actions label[data-busy] {
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-/* The file input itself is hidden; its label is the button, and takes its focus ring. */
-.file-actions input:focus-visible + label {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
-}
-
-/* A maintainer's list of what applicants upload */
-
-.documents {
-  max-width: 56rem;
-  margin-top: 1.75rem;
-  padding: 1.6rem 1.75rem 1.75rem;
-  border: 1px solid var(--color-rule);
-  border-radius: 4px;
-  background: #fbfcfa;
-}
-
-.dash-subtitle {
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.documents + .dash-subtitle {
-  margin-top: 2.5rem;
-}
-
-.documents > .dash-muted {
-  margin-top: 0.4rem;
-  max-width: 60ch;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-.documents-list {
-  display: grid;
-  gap: 1.25rem;
-  margin-block: 1.5rem;
-}
-
-@media (min-width: 900px) {
-  .documents-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.documents-item {
-  display: grid;
-  gap: 1rem;
-  align-content: start;
-  padding: 1.1rem;
-  border: 1px solid var(--color-rule);
-  border-radius: 4px;
-  background: var(--color-paper);
-}
-
-.documents-item .input {
-  margin-top: 0.4rem;
-}
-
-.documents-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-}
-
-.documents-presets {
-  margin-bottom: 1.25rem;
-  padding: 1rem 1.1rem 1.1rem;
-  border: 1px dashed var(--color-muted);
-  border-radius: 4px;
-}
-
-.documents-presets > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.7rem;
-}
-
-.documents-presets .btn {
-  padding: 0.6rem 0.9rem;
-}
-
-.documents-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-}
-
-.documents-state {
-  font-size: 0.875rem;
-  color: var(--color-muted);
-}
-
-.documents-warning {
-  margin-bottom: 1rem;
-  padding: 0.75rem 0.9rem;
-  border-left: 3px solid var(--color-danger-ink);
-  background: var(--color-paper-sunk);
-  font-size: 0.9375rem;
-  line-height: 1.5;
 }
 
 .applicant-files {
@@ -860,4 +678,359 @@
   width: fit-content;
   margin-block: 0.9rem 0.4rem;
   text-decoration: none;
+}
+
+/* My projects: one row per document the project asks for */
+
+.mine-list {
+  max-width: 60rem;
+}
+
+.mine-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem 1.25rem;
+  font-size: 0.875rem;
+}
+
+.mine-status p {
+  color: var(--color-danger-ink);
+}
+
+.mine-status p[data-complete] {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.mine-outcome {
+  margin-top: 1rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.mine-outcome[data-selected] {
+  color: var(--color-ink);
+}
+
+.doc-rows {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.doc-row {
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.doc-row:last-child {
+  padding-bottom: 0.25rem;
+  border-bottom: 0;
+}
+
+/* The name on the left, the upload on the right: the button is on the first line of the
+   row, never under the instructions. */
+.doc-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+}
+
+.doc-row-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.doc-row-badge {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+
+.doc-row-badge[data-required] {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.doc-row-guide {
+  margin-top: 0.6rem;
+}
+
+/* Instructions of a line or so are simply shown; there is nothing worth folding away. */
+.doc-row-note {
+  max-width: 70ch;
+  margin-top: 0.35rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-ink-body);
+}
+
+.doc-row-mock {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* A maintainer's instructions, as applicants read them */
+
+.guidance {
+  max-width: 70ch;
+  margin-top: 0.7rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  color: var(--color-ink-body);
+}
+
+.guidance > * + * {
+  margin-top: 0.7rem;
+}
+
+.guidance li {
+  position: relative;
+  margin-top: 0.35rem;
+  padding-left: 1.1rem;
+}
+
+.guidance li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  background: var(--color-ink);
+}
+
+.guidance strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* The upload control inside a row */
+
+.file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
+}
+
+.file-current,
+.file-none {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.file-current a {
+  font-weight: 600;
+}
+
+.file-current span,
+.file-none {
+  color: var(--color-muted);
+}
+
+.file-current span {
+  margin-left: 0.6rem;
+  font-size: 0.8125rem;
+}
+
+.file-actions label {
+  cursor: pointer;
+}
+
+.file-actions label[data-busy] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* The file input itself is hidden; its label is the button, and takes its focus ring. */
+.file-actions input:focus-visible + label {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.file-field .field-problem {
+  text-align: right;
+}
+
+@media (max-width: 639px) {
+  .file-actions {
+    justify-content: flex-start;
+  }
+
+  .file-field .field-problem {
+    text-align: left;
+  }
+}
+
+/* A maintainer's project: its two pages, and the editor for what applicants upload */
+
+.project-menu {
+  display: flex;
+  gap: 0.25rem 1.5rem;
+  margin-block: 1.1rem 2rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.project-menu a:not(.btn) {
+  padding-block: 0.7rem;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--color-muted);
+}
+
+.project-menu a[aria-current="page"] {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.form-editor {
+  display: grid;
+  gap: 2.5rem;
+}
+
+@media (min-width: 1100px) {
+  .form-editor {
+    grid-template-columns: minmax(0, 1fr) 26rem;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .form-editor-preview {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.doc-edit {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+  padding: 1.4rem 1.5rem 1.25rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: #fbfcfa;
+}
+
+.doc-edit-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.doc-edit-name {
+  flex: 1 1 14rem;
+  max-width: 22rem;
+}
+
+.doc-edit .input {
+  margin-top: 0.4rem;
+}
+
+.doc-edit-top .agree,
+.doc-edit-top .dash-quiet {
+  padding-bottom: 0.8rem;
+}
+
+/* As tall as its text, so long instructions are written in full view. */
+.doc-edit-text {
+  min-height: 7rem;
+  line-height: 1.55;
+  resize: none;
+  overflow: hidden;
+}
+
+.doc-edit-help {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.documents-presets {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px dashed var(--color-muted);
+  border-radius: 4px;
+}
+
+.documents-presets > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+
+.documents-presets .btn {
+  padding: 0.6rem 0.9rem;
+}
+
+.documents-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding-block: 0.9rem;
+}
+
+/* With changes waiting, the bar holds to the bottom of the window. */
+.documents-actions[data-dirty] {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-inline: -0.75rem;
+  padding-inline: 0.75rem;
+  border-top: 1px solid var(--color-rule);
+  background: var(--color-paper);
+}
+
+.documents-state {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.documents-warning {
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--color-danger-ink);
+  background: var(--color-paper-sunk);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.form-editor-preview-title {
+  margin-bottom: 0.7rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.form-editor-preview .doc-rows {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.form-editor-preview .doc-row:first-child {
+  padding-top: 0;
 }

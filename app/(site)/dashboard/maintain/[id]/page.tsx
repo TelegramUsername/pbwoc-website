@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { SelectButton } from "@/components/account/ApplicationActions";
-import DocumentsEditor from "@/components/account/DocumentsEditor";
+import ProjectMenu from "@/components/account/ProjectMenu";
 import Link from "@/components/Link";
 import { BASE_PATH } from "@/content/site";
 import { requireMember } from "@/lib/account/users";
@@ -37,9 +37,8 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
         </p>
       </div>
 
-      <DocumentsEditor projectId={project.id} documents={project.documents} />
+      <ProjectMenu projectId={project.id} current="applicants" />
 
-      <h3 className="dash-subtitle">Applicants</h3>
       {applicants.length === 0 && <p className="dash-empty">Nobody has applied yet.</p>}
 
       <div className="applicants">

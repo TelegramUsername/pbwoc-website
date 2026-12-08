@@ -603,7 +603,8 @@ try {
       {
         id: "proposal",
         label: "Plan <b>of work</b>",
-        description: "Two pages at most, in your own words.",
+        description:
+          "Two pages at most, in your own words.\n\n- **Which importer** you would build first\n- Why   that one\n\n\n\nSee https://example.com/guide for more. <i>No HTML</i>",
         required: true,
       },
       {
@@ -667,6 +668,31 @@ try {
       "contributors see the maintainer's own names and descriptions",
     );
     assert.ok(!asking.includes("<b>of work</b>"), "shown as text");
+    assert.ok(
+      asking.includes("<strong>Which importer</strong>") && asking.includes("<li>"),
+      "with the maintainer's list and bold kept",
+    );
+    assert.ok(
+      asking.includes('href="https://example.com/guide"') && !asking.includes("<i>No HTML</i>"),
+      "links made clickable, and no HTML taken from it",
+    );
+    assert.equal(
+      (
+        await registrations.findOne({ projectName: `${tag} project 1` })
+      ).documents[0].description.includes("\n\n\n"),
+      false,
+      "stray blank lines are tidied",
+    );
+    assert.equal(
+      (await call(`/dashboard/maintain/${projectIds[0]}/form`, { cookie: maintainer })).status,
+      200,
+      "the maintainer has a page for editing this",
+    );
+    assert.equal(
+      (await call(`/dashboard/maintain/${projectIds[0]}/form`, { cookie: other })).status,
+      404,
+      "which nobody else can open",
+    );
     r = await setDocs(projectIds[0], [asked[0], asked[2]], maintainer);
     assert.equal(
       r.status,
@@ -792,7 +818,7 @@ try {
     await card.getByRole("button", { name: "Apply" }).click();
     await page.locator("dialog[open]").getByRole("button", { name: "Apply" }).click();
     await page.waitForURL("**/dashboard/mine");
-    const field = page.locator(".file-field", { hasText: "Proposal" });
+    const field = page.locator(".doc-row", { hasText: "Proposal" });
     await field.locator("input[type=file]").setInputFiles({
       name: "photo.png",
       mimeType: "image/png",

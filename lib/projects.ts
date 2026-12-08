@@ -47,6 +47,19 @@ function toProject(row: WithId<Document>): Project {
 const tidy = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "";
 
+/** Like `tidy`, for text of several paragraphs: line breaks stay, at most one blank line in a row. */
+const tidyLines = (value: unknown, max: number) =>
+  typeof value === "string"
+    ? value
+        .replace(/\r\n?/g, "\n")
+        .split("\n")
+        .map((line) => line.replace(/[ \t]+/g, " ").trimEnd())
+        .join("\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim()
+        .slice(0, max)
+    : "";
+
 /**
  * A list of documents as a maintainer may set it: one to three, each with a name. Returns
  * null for anything else. Used both for what is stored and for what a maintainer sends.
@@ -62,7 +75,7 @@ export function readDocuments(value: unknown): ProjectDocument[] | null {
     documents.push({
       id,
       label,
-      description: tidy(raw.description, DESCRIPTION_MAX),
+      description: tidyLines(raw.description, DESCRIPTION_MAX),
       required: raw.required === true,
     });
   }

@@ -9,7 +9,8 @@ export type ProjectDocument = { id: string; label: string; description: string; 
 /** A project asks for at least one document and at most this many. */
 export const MAX_DOCUMENTS = 3;
 export const LABEL_MAX = 40;
-export const DESCRIPTION_MAX = 400;
+/** Room for real instructions: a few paragraphs and a list. */
+export const DESCRIPTION_MAX = 1500;
 
 /**
  * Ready-made documents a maintainer can add with one press, then reword. The first two are
@@ -19,8 +20,14 @@ export const DOCUMENT_PRESETS: ProjectDocument[] = [
   {
     id: "proposal",
     label: "Proposal",
-    description:
-      "Why this project, what you have done on it so far, what you want to work on during the coding period, and how much time you can give. A page or two.",
+    description: `A page or two is plenty. Cover:
+
+- **Why this project:** what drew you to it, and what you have learnt about it so far.
+- **What you have done:** the issues, pull requests, reviews or discussions you took part in, with links.
+- **What you want to work on:** one to three specific things for the coding period, and roughly how you would go about them.
+- **Your time:** how many hours a week you can give, and anything that will take you away, such as exams.
+
+Write it yourself. A proposal in your own words, rough edges and all, counts for more than a polished one. One that reads as written by AI may be turned down.`,
     required: true,
   },
   { id: "resume", label: "Résumé", description: "Your current résumé.", required: true },

@@ -16,23 +16,14 @@ type Props = {
   applicationId: string;
   /** Which of the project's documents this is. */
   documentId: string;
+  /** For screen readers: what this upload is. */
   label: string;
-  /** The maintainer's own words on what they want in it. */
-  description?: string;
-  optional?: boolean;
   /** The file already uploaded, if there is one. */
   file: { id: string; name: string; size: number } | null;
 };
 
-/** One uploaded document on an application: shows it, replaces it, removes it. */
-export default function FileField({
-  applicationId,
-  documentId,
-  label,
-  description,
-  optional,
-  file,
-}: Props) {
+/** The upload control for one document: shows the file, replaces it, removes it. */
+export default function FileField({ applicationId, documentId, label, file }: Props) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<"idle" | "uploading" | "removing">("idle");
@@ -77,31 +68,24 @@ export default function FileField({
 
   return (
     <div className="file-field">
-      <p className="field-label" id={`${id}-label`}>
-        {label}
-        {optional && <span className="field-opt"> (optional)</span>}
-      </p>
-      {description && <p className="field-hint">{description}</p>}
-
-      {file ? (
-        <p className="file-current">
-          <a href={`${BASE_PATH}/api/files/${file.id}`} target="_blank" rel="noopener">
-            {file.name}
-          </a>
-          <span>{sizeInWords(file.size)}</span>
-        </p>
-      ) : (
-        <p className="file-none">{optional ? "Nothing uploaded." : "Not uploaded yet."}</p>
-      )}
-
       <div className="file-actions">
+        {file ? (
+          <p className="file-current">
+            <a href={`${BASE_PATH}/api/files/${file.id}`} target="_blank" rel="noopener">
+              {file.name}
+            </a>
+            <span>{sizeInWords(file.size)}</span>
+          </p>
+        ) : (
+          <p className="file-none">Not uploaded</p>
+        )}
         <input
           ref={input}
           id={id}
           type="file"
           accept={ACCEPTED}
           className="sr-only"
-          aria-labelledby={`${id}-label`}
+          aria-label={`${file ? "Replace" : "Upload"} ${label}`}
           disabled={busy}
           onChange={(event) => upload(event.target.files?.[0])}
         />

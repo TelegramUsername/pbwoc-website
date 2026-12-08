@@ -1,21 +1,17 @@
 import { redirect } from "next/navigation";
 import { WithdrawButton } from "@/components/account/ApplicationActions";
+import DocumentRow from "@/components/account/DocumentRow";
 import FileField from "@/components/account/FileField";
 import Link from "@/components/Link";
-import ProposalGuide from "@/components/ProposalGuide";
 import { BASE_PATH } from "@/content/site";
 import { dayOf } from "@/content/timeline";
 import { isMaintainer, requireMember } from "@/lib/account/users";
 import { applicationsOf } from "@/lib/applications";
-import { ACCEPTED_WORDS, type StoredFile } from "@/lib/file-rules";
+import { ACCEPTED_WORDS } from "@/lib/file-rules";
 import { applicationsOpen, selectionsVisible } from "@/lib/program";
 import { listProjects } from "@/lib/projects";
 
-/** Only what the upload control needs crosses to the browser. */
-const slim = (file: StoredFile | undefined) =>
-  file ? { id: file.id, name: file.name, size: file.size } : null;
-
-/** The My projects tab: the projects this contributor applied to, each with its proposal. */
+/** The My projects tab: the projects this contributor applied to, and what each asks for. */
 export default async function MyProjects() {
   const user = await requireMember("/dashboard/mine");
   if (isMaintainer(user)) redirect("/dashboard/maintain");
@@ -30,31 +26,60 @@ export default async function MyProjects() {
         <h2>You have not applied to a project yet</h2>
         <p>
           Look through the <Link href="/dashboard">projects</Link> and apply to the ones you want to
-          work on. Each one you apply to shows up here, with a place to upload your proposal.
+          work on. Each one you apply to shows up here, with what its maintainer asks you to upload.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="mine">
+    <>
+      <p className="dash-lead">
+        {open ? (
+          <>
+            Upload what each maintainer asks for by <b>{dayOf("contributions", "end")}</b>. You can
+            replace a file as often as you like until then. {ACCEPTED_WORDS}, up to 2 MB each.{" "}
+            <Link href="/contributors#proposal">How to write a proposal</Link>
+          </>
+        ) : (
+          <>
+            Uploads closed on {dayOf("contributions", "end")}. Maintainers choose their contributors
+            by {dayOf("selection", "end")}, and the selected contributors are announced on{" "}
+            {dayOf("selected")}.
+          </>
+        )}
+      </p>
+
       <div className="mine-list">
-        {mine.map((application) => {
+        {mine.map((application, position) => {
           const project = byId.get(application.projectId);
           // A project that was taken off the list after someone applied.
           if (!project) return null;
           const id = String(application._id);
+          const files = application.files ?? {};
+          const required = project.documents.filter((document) => document.required);
+          const missing = required.filter((document) => !files[document.id]);
           return (
             <section key={id} className="mine-item">
               <div className="project-head">
-                <h2>{project.name}</h2>
-                {open && <WithdrawButton id={id} name={project.name} />}
+                <div>
+                  <h2>{project.name}</h2>
+                  <p className="project-links">
+                    <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                      {project.repoUrl.replace(/^https?:\/\//, "")}
+                    </a>
+                  </p>
+                </div>
+                <div className="mine-status">
+                  <p data-complete={missing.length === 0 || undefined}>
+                    {missing.length === 0
+                      ? "Everything required is uploaded"
+                      : `Still needed: ${missing.map((document) => document.label).join(", ")}`}
+                  </p>
+                  {open && <WithdrawButton id={id} name={project.name} />}
+                </div>
               </div>
-              <p className="project-links">
-                <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
-                  {project.repoUrl.replace(/^https?:\/\//, "")}
-                </a>
-              </p>
+
               {/* On a test deployment both stages are open at once; "not selected" would be
                   wrong to show while people can still apply. */}
               {decided && (application.selected || !open) && (
@@ -64,57 +89,48 @@ export default async function MyProjects() {
                     : "You were not selected for this project."}
                 </p>
               )}
-              {open ? (
-                <div className="mine-files">
-                  {project.documents.map((document) => (
-                    <FileField
+
+              <div className="doc-rows">
+                {project.documents.map((document) => {
+                  const file = files[document.id];
+                  return (
+                    <DocumentRow
                       key={document.id}
-                      applicationId={id}
-                      documentId={document.id}
                       label={document.label}
                       description={document.description}
-                      optional={!document.required}
-                      file={slim(application.files?.[document.id])}
-                    />
-                  ))}
-                  <p className="file-hint">{ACCEPTED_WORDS}. Up to 2 MB each.</p>
-                </div>
-              ) : (
-                <p className="project-links">
-                  {project.documents.map((document) => {
-                    const file = application.files?.[document.id];
-                    return file ? (
-                      <a
-                        key={document.id}
-                        href={`${BASE_PATH}/api/files/${file.id}`}
-                        target="_blank"
-                        rel="noopener"
-                      >
-                        {document.label}
-                      </a>
-                    ) : (
-                      <span key={document.id}>{document.label}: not uploaded</span>
-                    );
-                  })}
-                </p>
-              )}
+                      required={document.required}
+                      done={Boolean(file)}
+                      // With several applications on the page, only the first starts with
+                      // its instructions unfolded. The rest are one press away.
+                      startOpen={position === 0}
+                    >
+                      {open ? (
+                        <FileField
+                          applicationId={id}
+                          documentId={document.id}
+                          label={document.label}
+                          // Only what the control needs crosses to the browser.
+                          file={file ? { id: file.id, name: file.name, size: file.size } : null}
+                        />
+                      ) : file ? (
+                        <a
+                          href={`${BASE_PATH}/api/files/${file.id}`}
+                          target="_blank"
+                          rel="noopener"
+                        >
+                          {file.name}
+                        </a>
+                      ) : (
+                        <span className="dash-muted">Not uploaded</span>
+                      )}
+                    </DocumentRow>
+                  );
+                })}
+              </div>
             </section>
           );
         })}
       </div>
-
-      <aside className="mine-guide">
-        <h2>Writing your proposal</h2>
-        {open ? (
-          <ProposalGuide />
-        ) : (
-          <p>
-            Proposals closed on {dayOf("contributions", "end")}. Maintainers choose their
-            contributors by {dayOf("selection", "end")}, and the selected contributors are announced
-            on {dayOf("selected")}.
-          </p>
-        )}
-      </aside>
-    </div>
+    </>
   );
 }
