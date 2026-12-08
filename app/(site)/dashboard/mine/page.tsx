@@ -108,8 +108,8 @@ export default async function MyProjects() {
                     >
                       {open ? (
                         <FileField
-                          applicationId={id}
-                          documentId={document.id}
+                          endpoint={`/api/applications/${id}/files`}
+                          fields={{ document: document.id }}
                           label={document.label}
                           // Only what the control needs crosses to the browser.
                           file={file ? { id: file.id, name: file.name, size: file.size } : null}

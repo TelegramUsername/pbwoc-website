@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { isMaintainer, type User } from "@/lib/account/users";
+import { isMaintainer, profileDone, type User } from "@/lib/account/users";
 import type { ProjectDocument, StoredFile } from "@/lib/file-rules";
 import { deleteFile, saveFile } from "@/lib/files";
 import { db } from "@/lib/mongo";
@@ -39,7 +39,7 @@ export async function applicationsOf(uid: string): Promise<Application[]> {
 }
 
 export async function apply(user: User, projectId: unknown): Promise<Result> {
-  if (!user.profileDoneAt) return refuse(409, "Finish your profile first.");
+  if (!profileDone(user)) return refuse(409, "Finish your profile first.");
   if (isMaintainer(user)) return refuse(403, "Maintainers do not apply to projects.");
   if (!applicationsOpen()) return refuse(409, CLOSED);
   const project = typeof projectId === "string" ? await findProject(projectId) : null;
@@ -191,12 +191,18 @@ export async function mayRead(
   file: { uid: string; applicationId: string },
 ): Promise<boolean> {
   if (file.uid === user._id) return true;
-  if (!user.emailVerified || !ObjectId.isValid(file.applicationId)) return false;
-  const application = await (
-    await applications()
-  ).findOne({ _id: new ObjectId(file.applicationId) });
-  const mine = await projectsOf(user.email);
-  return Boolean(application && mine.some((project) => project.id === application.projectId));
+  if (!user.emailVerified) return false;
+  const mine = (await projectsOf(user.email)).map((project) => project.id);
+  if (!mine.length) return false;
+  const collection = await applications();
+  // A résumé belongs to the person, not to one application: it opens for the maintainer
+  // of any project that person has applied to.
+  if (file.applicationId === "profile") {
+    return Boolean(await collection.findOne({ uid: file.uid, projectId: { $in: mine } }));
+  }
+  if (!ObjectId.isValid(file.applicationId)) return false;
+  const application = await collection.findOne({ _id: new ObjectId(file.applicationId) });
+  return Boolean(application && mine.includes(application.projectId));
 }
 
 export async function withdraw(user: User, id: string): Promise<Result> {
@@ -212,6 +218,11 @@ export type Applicant = {
   id: string;
   name: string;
   github: string | null;
+  country: string;
+  about: string;
+  whyOpenSource: string;
+  domains: string[];
+  resume: StoredFile | null;
   files: Record<string, StoredFile>;
   selected: boolean;
   appliedAt: Date;
@@ -235,6 +246,11 @@ export async function applicantsOf(projectId: string): Promise<Applicant[]> {
       id: String(row._id),
       name: person.name,
       github: person.github?.login ?? null,
+      country: person.country ?? "",
+      about: person.about ?? "",
+      whyOpenSource: person.whyOpenSource ?? "",
+      domains: person.domains ?? [],
+      resume: person.resume ?? null,
       files: row.files ?? {},
       selected: row.selected,
       appliedAt: row.createdAt,

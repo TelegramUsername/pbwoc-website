@@ -1,17 +1,27 @@
+import ProfileSetup from "@/components/account/ProfileSetup";
 import SignOutButton from "@/components/account/SignOutButton";
-import { requireMember } from "@/lib/account/users";
+import { answersOf, kindOf, requireMember } from "@/lib/account/users";
 
+/** The Account tab: the profile, editable, and how this person signs in. */
 export default async function Account() {
   const user = await requireMember("/dashboard/account");
   return (
-    <div className="account">
-      <section>
-        <h2>Your account</h2>
+    <div className="account-page">
+      <ProfileSetup
+        mode="edit"
+        kind={kindOf(user)}
+        answers={answersOf(user)}
+        github={user.github?.login ?? null}
+        resume={
+          user.resume
+            ? { id: user.resume.id, name: user.resume.name, size: user.resume.size }
+            : null
+        }
+      />
+
+      <section className="profile-card account-signin">
+        <h2>Signing in</h2>
         <dl>
-          <div>
-            <dt>Name</dt>
-            <dd>{user.name}</dd>
-          </div>
           <div>
             <dt>Email</dt>
             <dd>
@@ -19,18 +29,6 @@ export default async function Account() {
               {user.email && !user.emailVerified && (
                 <small>Not confirmed yet. Use the link we emailed you, then sign in again.</small>
               )}
-            </dd>
-          </div>
-          <div>
-            <dt>GitHub</dt>
-            <dd>
-              <a
-                href={`https://github.com/${user.github?.login}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {user.github?.login}
-              </a>
             </dd>
           </div>
         </dl>

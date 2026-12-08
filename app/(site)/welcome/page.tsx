@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import ProfileForm from "@/components/account/ProfileForm";
+import ProfileSetup from "@/components/account/ProfileSetup";
 import { safeNext } from "@/lib/account/session";
-import { profileDone, requireUser } from "@/lib/account/users";
+import { answersOf, kindOf, profileDone, requireUser } from "@/lib/account/users";
 
 export const metadata: Metadata = {
-  title: "Your profile",
+  title: "Set up your profile",
   robots: { index: false, follow: false },
 };
 
@@ -17,22 +17,35 @@ export default async function WelcomePage({
   const next = safeNext((await searchParams).next);
   const user = await requireUser("/welcome");
   if (profileDone(user)) redirect(next);
+  const kind = kindOf(user);
 
   return (
     <>
-      <div className="on-ink page-hero">
+      <div className="on-ink dash-hero profile-hero">
         <div className="wrap">
-          <p className="page-label">One step left</p>
-          <h1 className="display-xl page-title">Your profile</h1>
-          <p className="lede mt-6 max-w-[52ch] text-mist-2">
-            You only fill this in once. It is what maintainers see when you apply to their project.
+          <p className="page-label">{kind === "maintainer" ? "Maintainer" : "Contributor"}</p>
+          <h1>Set up your profile</h1>
+          <p className="profile-hero-lead">
+            {kind === "maintainer"
+              ? "A minute, once. Then you can see who applies to your project."
+              : "A few minutes, once. It is what maintainers read when you apply to their project, and you can change it later."}
           </p>
         </div>
       </div>
-      <div className="wrap py-14 sm:py-20">
-        <div className="col-narrow">
-          <ProfileForm name={user.name} github={user.github?.login ?? null} next={next} />
-        </div>
+      <div className="wrap dash">
+        <ProfileSetup
+          mode="setup"
+          kind={kind}
+          answers={answersOf(user)}
+          github={user.github?.login ?? null}
+          // Only what the upload control needs crosses to the browser.
+          resume={
+            user.resume
+              ? { id: user.resume.id, name: user.resume.name, size: user.resume.size }
+              : null
+          }
+          next={next}
+        />
       </div>
     </>
   );

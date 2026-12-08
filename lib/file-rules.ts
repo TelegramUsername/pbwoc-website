@@ -30,7 +30,6 @@ export const DOCUMENT_PRESETS: ProjectDocument[] = [
 Write it yourself. A proposal in your own words, rough edges and all, counts for more than a polished one. One that reads as written by AI may be turned down.`,
     required: true,
   },
-  { id: "resume", label: "Résumé", description: "Your current résumé.", required: true },
   {
     id: "coverletter",
     label: "Cover letter",
@@ -58,7 +57,8 @@ Write it yourself. A proposal in your own words, rough edges and all, counts for
   },
 ];
 
-export const DEFAULT_DOCUMENTS = DOCUMENT_PRESETS.slice(0, 2);
+/** Every applicant's résumé comes with their profile, so a project starts by asking only for a proposal. */
+export const DEFAULT_DOCUMENTS = DOCUMENT_PRESETS.slice(0, 1);
 
 /** What an application remembers about an uploaded file. */
 export type StoredFile = { id: string; name: string; size: number; type: string; at: Date };

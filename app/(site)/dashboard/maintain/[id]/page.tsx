@@ -6,6 +6,7 @@ import Link from "@/components/Link";
 import { BASE_PATH } from "@/content/site";
 import { requireMember } from "@/lib/account/users";
 import { applicantsOf } from "@/lib/applications";
+import { domainLabel } from "@/lib/profile-rules";
 import { projectsOf } from "@/lib/projects";
 
 const DAY = new Intl.DateTimeFormat("en-GB", {
@@ -65,12 +66,46 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
                       github.com/{applicant.github}
                     </a>
                   )}
+                  {applicant.country && <span>{applicant.country}</span>}
                   <span>Applied {DAY.format(applicant.appliedAt)}</span>
                 </p>
               </div>
               <SelectButton id={applicant.id} selected={applicant.selected} />
             </div>
+            {(applicant.about || applicant.whyOpenSource || applicant.domains.length > 0) && (
+              <div className="applicant-profile">
+                {applicant.domains.length > 0 && (
+                  <p className="applicant-domains">
+                    {applicant.domains.map((domain) => (
+                      <span key={domain}>{domainLabel(domain)}</span>
+                    ))}
+                  </p>
+                )}
+                {applicant.about && (
+                  <>
+                    <h4>About</h4>
+                    <p className="project-text">{applicant.about}</p>
+                  </>
+                )}
+                {applicant.whyOpenSource && (
+                  <>
+                    <h4>Why open source</h4>
+                    <p className="project-text">{applicant.whyOpenSource}</p>
+                  </>
+                )}
+              </div>
+            )}
             <p className="applicant-files">
+              {applicant.resume && (
+                <a
+                  href={`${BASE_PATH}/api/files/${applicant.resume.id}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="btn btn-line"
+                >
+                  Résumé
+                </a>
+              )}
               {project.documents.map((document) => {
                 const file = applicant.files[document.id];
                 return file ? (

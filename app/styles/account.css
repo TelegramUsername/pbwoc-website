@@ -1146,3 +1146,280 @@
 .project-logo + .project-title {
   margin-left: -0.6rem;
 }
+
+/* Profile setup: the steps down the side, one step's questions beside them */
+
+.profile-hero {
+  padding-bottom: 1.75rem;
+}
+
+.profile-hero-lead {
+  position: relative;
+  max-width: 56ch;
+  margin-top: 0.7rem;
+  line-height: 1.55;
+  color: var(--color-mist-2);
+}
+
+.profile-setup {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 58rem;
+}
+
+@media (min-width: 900px) {
+  .profile-setup {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+  }
+}
+
+.profile-steps {
+  display: flex;
+  gap: 0.35rem 1.25rem;
+  overflow-x: auto;
+  counter-reset: step;
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 900px) {
+  .profile-steps {
+    display: grid;
+    gap: 0;
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.profile-steps li {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.5rem;
+  counter-increment: step;
+  color: var(--color-muted);
+}
+
+.profile-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.profile-steps li[data-state="current"] {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.profile-steps li[data-state="current"]::before {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.profile-steps li[data-state="done"]::before {
+  content: "\2713";
+  border-color: var(--color-ink);
+  background: var(--color-green);
+  color: var(--color-ink);
+}
+
+.profile-steps button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--color-ink);
+}
+
+.profile-card {
+  padding: 1.75rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: #fbfcfa;
+}
+
+.profile-card h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.profile-progress {
+  margin-bottom: 0.35rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.profile-lead {
+  margin-top: 0.35rem;
+  color: var(--color-ink-soft);
+}
+
+.profile-fields {
+  display: grid;
+  gap: 1.6rem;
+  margin-top: 1.5rem;
+}
+
+.profile-fields .input {
+  margin-top: 0.5rem;
+}
+
+.profile-fields textarea {
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.profile-count {
+  margin-top: 0.3rem;
+  text-align: right;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.profile-resume {
+  margin-top: 0.7rem;
+}
+
+.profile-resume .file-actions {
+  justify-content: flex-start;
+}
+
+.profile-resume .field-problem {
+  text-align: left;
+}
+
+/* What someone likes working on: a button each, with examples under the name */
+
+.domains {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.domain {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: var(--color-paper);
+  text-align: left;
+  transition: border-color 120ms ease;
+}
+
+.domain:hover {
+  border-color: var(--color-ink);
+}
+
+.domain b {
+  font-weight: 600;
+}
+
+.domain span {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.domain[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow: 4px 4px 0 var(--color-green);
+}
+
+.domain[aria-pressed="true"] span {
+  color: var(--color-mist-2);
+}
+
+.domain-custom {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.domain-custom .input {
+  margin-top: 0;
+}
+
+/* The same questions on the Account tab, all on one page */
+
+.account-page,
+.profile-edit {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 44rem;
+}
+
+.account-signin dl {
+  margin-block: 1rem 1.5rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.account-signin dl > div {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 1rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.account-signin dt {
+  color: var(--color-muted);
+}
+
+.account-signin dd small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+/* An applicant's profile, as a maintainer reads it */
+
+.applicant-profile {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.applicant-profile h4 {
+  margin-top: 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.applicant-profile h4 + .project-text {
+  margin-top: 0.2rem;
+}
+
+.applicant-domains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.applicant-domains span {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}

@@ -127,6 +127,15 @@ collection. The server holds no Firebase credential, only `SESSION_SECRET`.
 sign-in page. It cannot press the real Google and GitHub buttons, so it writes a test user's
 session cookie itself; check a real sign-in by hand after changing anything in `lib/account`.
 
+## Profiles
+
+After signing up, a contributor sets up a profile in four steps: who they are, why open
+source and what they like working on, their GitHub account and résumé, and two
+confirmations. Each step is saved as it is finished. A maintainer is asked only for a name,
+a country, GitHub and the confirmations. `lib/profile-rules.ts` says what is required, and
+an account missing any of it is sent through setup again. The same form, on one page, is
+the Account tab.
+
 ## Projects and applications
 
 A project is an accepted registration. Contributors apply to up to three from their dashboard

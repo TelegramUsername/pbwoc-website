@@ -45,6 +45,11 @@ const newUser = (uid, extra = {}) => ({
   providers: ["google.com"],
   github: null,
   roles: ["contributor"],
+  country: "",
+  about: "",
+  whyOpenSource: "",
+  domains: [],
+  resume: null,
   adult: false,
   agreedToRulesAt: null,
   profileDoneAt: null,
@@ -52,6 +57,18 @@ const newUser = (uid, extra = {}) => ({
   lastSeenAt: new Date(),
   ...extra,
 });
+
+/** The rest of a profile that has been through setup, for test users made directly. */
+const finished = {
+  country: "India",
+  about: "A test person who exists only for the length of this run.",
+  whyOpenSource: "Because the tests need somebody who has answered this.",
+  domains: ["web"],
+  resume: { id: "0".repeat(24), name: "cv.pdf", size: 10, type: "application/pdf", at: new Date() },
+  adult: true,
+  agreedToRulesAt: new Date(),
+  profileDoneAt: new Date(),
+};
 
 const browser = await launch();
 try {
@@ -136,44 +153,56 @@ try {
     "a user session does not open the admin panel",
   );
 
-  // Profile
+  // Profile: saved a step at a time, and only finished once nothing is missing
   assert.equal(
     goesTo(await call("/dashboard", { cookie })),
     "/woc/welcome?next=%2Fdashboard",
-    "an unfinished profile goes to the profile step",
+    "an unfinished profile goes to the profile setup",
   );
-  assert.equal((await call("/welcome", { cookie })).status, 200, "the profile step opens");
-  const answers = { name: "Asha  Rao", adult: true, agreed: true };
+  assert.equal((await call("/welcome", { cookie })).status, 200, "the profile setup opens");
+  const save = (body, as = cookie, from) =>
+    call("/api/me", { cookie: as, method: "PATCH", body, ...(from && { from }) });
+  const answers = {
+    name: "<b>Asha</b>  Rao " + "x".repeat(300),
+    country: "India",
+    about:
+      "I am a third year student who builds small web tools.\n\n\n\nI like reading other people's code.",
+    whyOpenSource:
+      "Because the software I use every day was written in the open, and I want to give back.",
+    domains: ["web", "Game engines", "web", "systems", "ml", "security", "devops"],
+  };
+  const finish = { ...answers, adult: true, agreed: true, finish: true };
+  assert.equal((await save(answers, null)).status, 401, "saving needs a session");
   assert.equal(
-    (await call("/api/me", { method: "PATCH", body: answers })).status,
-    401,
-    "saving needs a session",
-  );
-  assert.equal(
-    (
-      await call("/api/me", {
-        cookie,
-        method: "PATCH",
-        body: answers,
-        from: "https://evil.example",
-      })
-    ).status,
+    (await save(answers, cookie, "https://evil.example")).status,
     403,
     "saving from another site is refused",
   );
+  assert.equal(
+    (await save({ name: "Asha Rao", country: "India" })).status,
+    200,
+    "one step can be saved by itself",
+  );
+  assert.equal(
+    (await users.findOne({ _id: uid })).profileDoneAt,
+    null,
+    "which does not finish the profile",
+  );
   for (const [missing, body] of [
-    ["name", { ...answers, name: "" }],
-    ["age", { ...answers, adult: false }],
-    ["rules", { ...answers, agreed: false }],
+    ["a name", { ...finish, name: "" }],
+    ["a country", { ...finish, country: "" }],
+    ["something about them", { ...finish, about: "too short" }],
+    ["why open source", { ...finish, whyOpenSource: "" }],
+    ["a preferred domain", { ...finish, domains: [] }],
   ]) {
     assert.equal(
-      (await call("/api/me", { cookie, method: "PATCH", body })).status,
+      (await save(body)).status,
       400,
-      `the profile is refused without ${missing}`,
+      `the profile cannot be finished without ${missing}`,
     );
   }
-  r = await call("/api/me", { cookie, method: "PATCH", body: answers });
-  assert.equal(r.status, 400, "the profile is refused until GitHub is connected");
+  r = await save(finish);
+  assert.equal(r.status, 400, "nor until GitHub is connected");
   assert.match((await r.json()).error, /GitHub/);
   assert.equal(
     (
@@ -190,18 +219,45 @@ try {
 
   // The GitHub account is written here as the server would after asking GitHub.
   await users.updateOne({ _id: uid }, { $set: { github: { id: 990000001, login: "asha-test" } } });
-  r = await call("/api/me", {
-    cookie,
-    method: "PATCH",
-    body: {
-      ...answers,
-      name: "<b>Asha</b>  Rao " + "x".repeat(300),
-      roles: ["maintainer"],
-      github: { id: 1, login: "torvalds" },
-      _id: "other",
-    },
+  r = await save(finish);
+  assert.equal(r.status, 400, "nor without a résumé");
+  assert.match((await r.json()).error, /résumé/);
+  const resumeUpload = (name, bytes, as = cookie) => {
+    const body = new FormData();
+    body.set("file", new File([bytes], name));
+    return fetch(`${base}/api/me/resume`, {
+      method: "POST",
+      body,
+      headers: { Origin: origin, ...(as && { Cookie: as }) },
+    });
+  };
+  const cv = new TextEncoder().encode("%PDF-1.4\nmy cv\n%%EOF");
+  assert.equal(
+    (await resumeUpload("cv.pdf", cv, null)).status,
+    401,
+    "uploading a résumé needs a session",
+  );
+  assert.equal((await resumeUpload("cv.exe", cv)).status, 415, "a résumé has to be a document");
+  assert.equal((await resumeUpload("cv.pdf", cv)).status, 200, "a résumé uploads");
+  for (const [missing, body] of [
+    ["the age confirmation", { ...finish, adult: false }],
+    ["agreeing to the rules", { ...finish, agreed: false }],
+  ]) {
+    assert.equal(
+      (await save(body)).status,
+      400,
+      `the profile cannot be finished without ${missing}`,
+    );
+  }
+  r = await save({
+    ...finish,
+    roles: ["maintainer"],
+    github: { id: 1, login: "torvalds" },
+    _id: "other",
+    resume: null,
+    emailVerified: true,
   });
-  assert.equal(r.status, 200, "a complete profile saves");
+  assert.equal(r.status, 200, "a complete profile finishes");
   const saved = await users.findOne({ _id: uid });
   assert.ok(
     saved.profileDoneAt && saved.agreedToRulesAt && saved.adult,
@@ -209,14 +265,62 @@ try {
   );
   assert.equal(saved.name.length, 120, "a long name is cut to size");
   assert.deepEqual(
-    [saved.roles, saved.github.login],
-    [["contributor"], "asha-test"],
-    "roles and the GitHub account cannot be set from the browser",
+    saved.domains,
+    ["web", "Game engines", "systems", "ml"],
+    "domains are de-duplicated and capped at four, and one of their own is kept",
+  );
+  assert.equal(saved.about.includes("\n\n\n"), false, "stray blank lines are tidied");
+  assert.deepEqual(
+    [saved.roles, saved.github.login, Boolean(saved.resume), saved.emailVerified ?? false],
+    [["contributor"], "asha-test", true, false],
+    "roles, the GitHub account, the résumé and the email's standing cannot be set from the browser",
   );
   await assert.rejects(
     users.insertOne(newUser(`${tag}-b`, { github: { id: 990000001, login: "asha-test" } })),
     /duplicate/,
     "one GitHub account belongs to one PBWoC account",
+  );
+
+  // Editing afterwards
+  assert.equal(
+    (await save({ about: "Now I mostly work on compilers, and maintain a small parser library." }))
+      .status,
+    200,
+    "the profile can be edited later",
+  );
+  assert.equal((await save({ about: "" })).status, 400, "but not emptied of what setup required");
+  assert.equal(
+    (await call("/api/me/resume", { cookie, method: "DELETE" })).status,
+    409,
+    "a finished profile keeps a résumé",
+  );
+  const firstResume = saved.resume.id;
+  assert.equal((await resumeUpload("new-cv.pdf", cv)).status, 200, "though it can be replaced");
+  assert.equal(
+    (await call(`/api/files/${firstResume}`, { cookie, from: null })).status,
+    404,
+    "and the old file is deleted",
+  );
+  assert.equal(
+    (await call("/dashboard/account", { cookie })).status,
+    200,
+    "the account page opens with the profile in it",
+  );
+
+  // A maintainer is asked for less
+  const leanUid = `${tag}-lean`;
+  await users.insertOne(
+    newUser(leanUid, { roles: ["maintainer"], github: { id: 990000009, login: "lean-test" } }),
+  );
+  assert.equal(
+    (
+      await save(
+        { name: "Mira Das", country: "India", adult: true, agreed: true, finish: true },
+        await cookieFor(leanUid),
+      )
+    ).status,
+    200,
+    "a maintainer finishes with a name, a country and GitHub",
   );
 
   // After the profile
@@ -262,7 +366,20 @@ try {
   );
   assert.deepEqual(
     Object.keys(me).sort(),
-    ["email", "github", "name", "photo", "profileDone", "roles"],
+    [
+      "about",
+      "country",
+      "domains",
+      "email",
+      "emailVerified",
+      "github",
+      "name",
+      "photo",
+      "profileDone",
+      "resume",
+      "roles",
+      "whyOpenSource",
+    ],
     "and gives out nothing else",
   );
 
@@ -298,6 +415,13 @@ try {
         repoUrl: "https://github.com/example/project",
         description: "A test project.",
         expectations: "Tests.",
+        // The fourth keeps what a project asks for by default.
+        ...(n < 4 && {
+          documents: [
+            { id: "proposal", label: "Proposal", description: "A page or two.", required: true },
+            { id: "resume", label: "Résumé", description: "Your current résumé.", required: false },
+          ],
+        }),
         notes: "",
         submittedAt: new Date(),
         e2e: tag,
@@ -481,9 +605,7 @@ try {
     await users.insertOne(
       newUser(otherUid, {
         github: { id: 990000003, login: "other-test" },
-        adult: true,
-        agreedToRulesAt: new Date(),
-        profileDoneAt: new Date(),
+        ...finished,
       }),
     );
     const other = await cookieFor(otherUid);
@@ -552,9 +674,7 @@ try {
         emailVerified: false,
         roles: ["contributor", "maintainer"],
         github: { id: 990000004, login: "maint-test" },
-        adult: true,
-        agreedToRulesAt: new Date(),
-        profileDoneAt: new Date(),
+        ...finished,
       }),
     );
     const maintainer = await cookieFor(maintainerUid);
@@ -748,6 +868,39 @@ try {
       !tabs.includes('href="/woc/dashboard/mine"') &&
         tabs.includes('href="/woc/dashboard/maintain"'),
       "nor the contributor's tabs",
+    );
+    // The résumé from the profile goes to the maintainers of the projects applied to, and nobody else
+    const profileResume = (await users.findOne({ _id: uid })).resume.id;
+    assert.equal(
+      (await download(profileResume, cookie)).status,
+      200,
+      "a contributor can open their own résumé",
+    );
+    assert.equal((await download(profileResume, other)).status, 404, "another contributor cannot");
+    assert.equal((await download(profileResume, null)).status, 404, "nor someone signed out");
+    assert.equal(
+      (await download(profileResume, maintainer)).status,
+      200,
+      "the maintainer of a project they applied to can",
+    );
+    assert.ok(
+      applicantsPage.includes(`/api/files/${profileResume}`) &&
+        applicantsPage.includes("Game engines") &&
+        applicantsPage.includes("compilers"),
+      "and sees it beside the applicant's profile",
+    );
+    const strangerUid = `${tag}-s`;
+    await users.insertOne(newUser(strangerUid, { resume: { id: "000000000000000000000000" } }));
+    const stranger = await resumeUpload("stranger.pdf", cv, await cookieFor(strangerUid));
+    assert.equal(
+      (await download((await stranger.json()).file.id, maintainer)).status,
+      404,
+      "but not the résumé of someone who has not applied to them",
+    );
+    assert.match(
+      (await (await call("/projects")).text()).replace(/<!-- -->/g, ""),
+      /Asks for proposal</,
+      "a project asks only for a proposal unless its maintainer says otherwise",
     );
 
     assert.equal(

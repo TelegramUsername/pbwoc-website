@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { BASE_PATH } from "@/content/site";
 import {
   ACCEPTED,
@@ -13,22 +13,25 @@ import {
 } from "@/lib/file-rules";
 
 type Props = {
-  applicationId: string;
-  /** Which of the project's documents this is. */
-  documentId: string;
+  /** Where the file is sent and removed, as a path on this site. */
+  endpoint: string;
+  /** Sent along with the file, and on removal, to say which file this is. */
+  fields?: Record<string, string>;
   /** For screen readers: what this upload is. */
   label: string;
   /** The file already uploaded, if there is one. */
   file: { id: string; name: string; size: number } | null;
+  /** False where the file may be replaced but never left empty. */
+  removable?: boolean;
 };
 
 /** The upload control for one document: shows the file, replaces it, removes it. */
-export default function FileField({ applicationId, documentId, label, file }: Props) {
+export default function FileField({ endpoint, fields = {}, label, file, removable = true }: Props) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<"idle" | "uploading" | "removing">("idle");
   const [error, setError] = useState<string | null>(null);
-  const endpoint = `${BASE_PATH}/api/applications/${applicationId}/files`;
+  const url = BASE_PATH + endpoint;
 
   async function act(request: () => Promise<Response>) {
     setError(null);
@@ -52,18 +55,18 @@ export default function FileField({ applicationId, documentId, label, file }: Pr
       return setError(`Upload a ${ACCEPTED_WORDS} file.`);
     }
     const body = new FormData();
-    body.set("document", documentId);
+    for (const [name, value] of Object.entries(fields)) body.set(name, value);
     body.set("file", chosen);
     setState("uploading");
-    act(() => fetch(endpoint, { method: "POST", body }));
+    act(() => fetch(url, { method: "POST", body }));
   }
 
   function remove() {
     setState("removing");
-    act(() => fetch(`${endpoint}?document=${documentId}`, { method: "DELETE" }));
+    act(() => fetch(`${url}?${new URLSearchParams(fields)}`, { method: "DELETE" }));
   }
 
-  const id = `${documentId}-${applicationId}`;
+  const id = useId();
   const busy = state !== "idle";
 
   return (
@@ -96,7 +99,7 @@ export default function FileField({ applicationId, documentId, label, file }: Pr
         >
           {state === "uploading" ? "Uploading" : file ? "Replace" : "Choose a file"}
         </label>
-        {file && (
+        {file && removable && (
           <button type="button" className="dash-quiet" onClick={remove} disabled={busy}>
             {state === "removing" ? "Removing" : "Remove"}
           </button>
