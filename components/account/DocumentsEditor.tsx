@@ -182,7 +182,7 @@ export default function DocumentsEditor({
         </div>
       )}
 
-      <div className="proposal-actions">
+      <div className="documents-actions">
         {documents.length < MAX_DOCUMENTS && !choosing && (
           <button type="button" className="btn btn-line" onClick={() => setChoosing(true)}>
             + Add a document
@@ -199,7 +199,7 @@ export default function DocumentsEditor({
             {state === "saving" ? "Saving" : warning ? "Delete them and save" : "Save changes"}
           </button>
         )}
-        <p role="status" className="proposal-state">
+        <p role="status" className="documents-state">
           {dirty ? "Not saved yet." : state === "saved" ? "Saved." : ""}
         </p>
       </div>
