@@ -7,7 +7,6 @@ import { connectGithub, saveProfile, signInProblem } from "@/lib/account/firebas
 
 type Props = {
   name: string;
-  country: string;
   github: string | null;
   next: string;
 };
@@ -15,7 +14,6 @@ type Props = {
 /** The one-time profile: who you are, your GitHub account, and the two confirmations. */
 export default function ProfileForm({ next, ...initial }: Props) {
   const [name, setName] = useState(initial.name);
-  const [country, setCountry] = useState(initial.country);
   const [github, setGithub] = useState(initial.github);
   const [adult, setAdult] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -44,7 +42,6 @@ export default function ProfileForm({ next, ...initial }: Props) {
     // Checked here first, so nothing is sent until it can be accepted.
     const found: Record<string, string> = {};
     if (name.trim().length < 2) found.name = "Add your name.";
-    if (country.trim().length < 2) found.country = "Add your country.";
     if (!github) found.github = "Connect your GitHub account.";
     if (!adult) found.adult = "You need to be 18 or older by 9 January to take part.";
     if (!agreed) found.agreed = "Read the rules and code of conduct, then tick the box.";
@@ -57,7 +54,7 @@ export default function ProfileForm({ next, ...initial }: Props) {
 
     setState("saving");
     try {
-      await saveProfile({ name, country, adult, agreed });
+      await saveProfile({ name, adult, agreed });
       window.location.assign(BASE_PATH + next);
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "Could not save that. Try again.");
@@ -89,22 +86,6 @@ export default function ProfileForm({ next, ...initial }: Props) {
           onChange={(e) => setName(e.target.value)}
         />
         {problem("name")}
-      </div>
-
-      <div>
-        <label htmlFor="profile-country" className="field-label">
-          Country
-        </label>
-        <input
-          id="profile-country"
-          className="input"
-          value={country}
-          maxLength={80}
-          autoComplete="country-name"
-          aria-invalid={problems.country ? true : undefined}
-          onChange={(e) => setCountry(e.target.value)}
-        />
-        {problem("country")}
       </div>
 
       <div>

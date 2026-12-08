@@ -45,7 +45,6 @@ const newUser = (uid, extra = {}) => ({
   providers: ["google.com"],
   github: null,
   roles: ["contributor"],
-  country: "",
   adult: false,
   agreedToRulesAt: null,
   profileDoneAt: null,
@@ -144,7 +143,7 @@ try {
     "an unfinished profile goes to the profile step",
   );
   assert.equal((await call("/welcome", { cookie })).status, 200, "the profile step opens");
-  const answers = { name: "Asha  Rao", country: "India", adult: true, agreed: true };
+  const answers = { name: "Asha  Rao", adult: true, agreed: true };
   assert.equal(
     (await call("/api/me", { method: "PATCH", body: answers })).status,
     401,
@@ -164,7 +163,6 @@ try {
   );
   for (const [missing, body] of [
     ["name", { ...answers, name: "" }],
-    ["country", { ...answers, country: "" }],
     ["age", { ...answers, adult: false }],
     ["rules", { ...answers, agreed: false }],
   ]) {
@@ -264,7 +262,7 @@ try {
   );
   assert.deepEqual(
     Object.keys(me).sort(),
-    ["country", "email", "github", "name", "photo", "profileDone", "roles"],
+    ["email", "github", "name", "photo", "profileDone", "roles"],
     "and gives out nothing else",
   );
 
@@ -483,7 +481,6 @@ try {
     await users.insertOne(
       newUser(otherUid, {
         github: { id: 990000003, login: "other-test" },
-        country: "India",
         adult: true,
         agreedToRulesAt: new Date(),
         profileDoneAt: new Date(),
@@ -555,7 +552,6 @@ try {
         emailVerified: false,
         roles: ["contributor", "maintainer"],
         github: { id: 990000004, login: "maint-test" },
-        country: "India",
         adult: true,
         agreedToRulesAt: new Date(),
         profileDoneAt: new Date(),

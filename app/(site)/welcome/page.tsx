@@ -31,12 +31,7 @@ export default async function WelcomePage({
       </div>
       <div className="wrap py-14 sm:py-20">
         <div className="col-narrow">
-          <ProfileForm
-            name={user.name}
-            country={user.country}
-            github={user.github?.login ?? null}
-            next={next}
-          />
+          <ProfileForm name={user.name} github={user.github?.login ?? null} next={next} />
         </div>
       </div>
     </>

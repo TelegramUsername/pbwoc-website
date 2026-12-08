@@ -65,7 +65,6 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
                       github.com/{applicant.github}
                     </a>
                   )}
-                  <span>{applicant.country}</span>
                   <span>Applied {DAY.format(applicant.appliedAt)}</span>
                 </p>
               </div>

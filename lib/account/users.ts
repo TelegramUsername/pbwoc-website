@@ -21,7 +21,6 @@ export type User = {
   providers: string[];
   github: { id: number; login: string } | null;
   roles: Role[];
-  country: string;
   /** Confirmed being 18 or older by the day selected contributors are announced. */
   adult: boolean;
   agreedToRulesAt: Date | null;
@@ -81,7 +80,6 @@ export async function rememberSignIn(identity: Identity, cameByLink = false): Pr
       $setOnInsert: {
         name: (identity.name ?? "").trim().slice(0, 120),
         github: null,
-        country: "",
         adult: false,
         agreedToRulesAt: null,
         profileDoneAt: null,
@@ -130,10 +128,8 @@ const text = (value: unknown, max: number) =>
 export async function saveProfile(user: User, body: unknown): Promise<ProfileResult> {
   const raw = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
   const name = text(raw.name, 120);
-  const country = text(raw.country, 80);
 
   if (name.length < 2) return { ok: false, status: 400, error: "Add your name." };
-  if (country.length < 2) return { ok: false, status: 400, error: "Add your country." };
   if (raw.adult !== true) {
     return {
       ok: false,
@@ -160,7 +156,6 @@ export async function saveProfile(user: User, body: unknown): Promise<ProfileRes
     {
       $set: {
         name,
-        country,
         adult: true,
         agreedToRulesAt: user.agreedToRulesAt ?? now,
         profileDoneAt: user.profileDoneAt ?? now,
@@ -220,6 +215,5 @@ export const publicProfile = (user: User) => ({
   photo: user.photo,
   github: user.github?.login ?? null,
   roles: user.roles,
-  country: user.country,
   profileDone: profileDone(user),
 });

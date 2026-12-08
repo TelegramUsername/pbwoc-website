@@ -212,7 +212,6 @@ export type Applicant = {
   id: string;
   name: string;
   github: string | null;
-  country: string;
   files: Record<string, StoredFile>;
   selected: boolean;
   appliedAt: Date;
@@ -236,7 +235,6 @@ export async function applicantsOf(projectId: string): Promise<Applicant[]> {
       id: String(row._id),
       name: person.name,
       github: person.github?.login ?? null,
-      country: person.country,
       files: row.files ?? {},
       selected: row.selected,
       appliedAt: row.createdAt,

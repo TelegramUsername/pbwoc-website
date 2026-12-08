@@ -33,10 +33,6 @@ export default async function Account() {
               </a>
             </dd>
           </div>
-          <div>
-            <dt>Country</dt>
-            <dd>{user.country}</dd>
-          </div>
         </dl>
         <SignOutButton />
       </section>

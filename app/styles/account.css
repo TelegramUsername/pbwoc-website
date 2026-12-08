@@ -125,10 +125,41 @@
   color: var(--color-ink-body);
 }
 
+/* The two provider buttons follow each provider's own rules for a sign-in button: Google's
+   mark in colour on white with a grey outline, GitHub's in white on its dark grey. */
 .auth-button {
-  justify-content: flex-start;
+  display: flex;
+  align-items: center;
   gap: 0.8rem;
-  padding: 0.95rem 1.1rem;
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid #747775;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #1f1f1f;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.auth-button:hover:not(:disabled) {
+  background: #f2f2f2;
+}
+
+.auth-button[data-provider="github"] {
+  border-color: #24292f;
+  background: #24292f;
+  color: #fff;
+}
+
+.auth-button[data-provider="github"]:hover:not(:disabled) {
+  background: #32383f;
+}
+
+.auth-button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .auth-mark {
@@ -390,6 +421,37 @@
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1.05;
+}
+
+.dash-hero .wrap {
+  position: relative;
+}
+
+/* The snowman's strip: the empty right of the header, with its ground on the header's
+   bottom edge, so it walks along the top of the pale page below. It fades in at the left
+   rather than appearing from behind the greeting. */
+.snow-walk {
+  position: absolute;
+  inset: auto 2.5rem 0 24rem;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, transparent, #000 3rem);
+}
+
+.snow-walk .pixel-frame {
+  place-items: end;
+}
+
+/* On a phone the tabs fill the bottom edge, so the strip sits just above them. */
+@media (max-width: 767px) {
+  .snow-walk {
+    inset: auto 1.25rem 3.05rem 52%;
+  }
+}
+
+.dash-hero .page-label,
+.dash-hero h1,
+.dash-tabs {
+  position: relative;
 }
 
 .dash-tabs {
