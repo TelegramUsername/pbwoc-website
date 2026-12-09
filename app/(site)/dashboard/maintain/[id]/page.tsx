@@ -53,6 +53,7 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
             key={applicant.id}
             className="applicant"
             data-selected={applicant.selected || undefined}
+            data-flagged={applicant.flagged ? true : undefined}
           >
             <div className="project-head">
               <div>
@@ -73,6 +74,12 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
               </div>
               <SelectButton id={applicant.id} selected={applicant.selected} />
             </div>
+            {applicant.flagged && (
+              <div className="applicant-flag" role="note">
+                <b>Flagged by the organisers</b>
+                <p>{applicant.flagged}</p>
+              </div>
+            )}
             {(applicant.about || applicant.whyOpenSource || applicant.domains.length > 0) && (
               <div className="applicant-profile">
                 {applicant.domains.length > 0 && (

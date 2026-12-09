@@ -5,6 +5,7 @@
 // creates is removed at the end.
 
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import { generateKeyPair, SignJWT } from "jose";
 import { GridFSBucket, MongoClient } from "mongodb";
 import { launch, loadEnv } from "./lib.mjs";
@@ -915,6 +916,68 @@ try {
       "the maintainer can select an applicant",
     );
     assert.equal((await applications.findOne({ _id: first._id })).selected, true);
+
+    // An organiser can flag a person for the maintainers, and block an account
+    const admin = `pbwoc_admin=${createHmac("sha256", env.ADMIN_PASSWORD).update("pbwoc-admin-session-v1").digest("hex")}`;
+    const person = (id, body, as = admin) =>
+      call(`/api/admin/people/${id}`, { cookie: as, method: "PATCH", body });
+    const reason = `Opened the same pull request on four projects ${tag}`;
+    const flagView = async () =>
+      (
+        await (await call(`/dashboard/maintain/${projectIds[0]}`, { cookie: maintainer })).text()
+      ).replace(/<!-- -->/g, "");
+    assert.equal(
+      (await person(uid, { flag: { reason } }, null)).status,
+      401,
+      "flagging needs an organiser",
+    );
+    assert.equal(
+      (await person(uid, { flag: { reason } }, maintainer)).status,
+      401,
+      "a maintainer's session is not an organiser's",
+    );
+    assert.equal(
+      (await person(uid, { flag: { reason: "bad" } })).status,
+      400,
+      "a flag needs a reason of a sentence",
+    );
+    assert.equal((await person(uid, {})).status, 400, "and a change has to change something");
+    assert.equal(
+      (await person(`${tag}-nobody`, { flag: { reason } })).status,
+      404,
+      "an account that does not exist cannot be flagged",
+    );
+    assert.equal((await person(uid, { flag: { reason } })).status, 200, "an organiser can flag");
+    let seen = await flagView();
+    assert.ok(
+      seen.includes("Flagged by the organisers") && seen.includes(reason),
+      "the maintainer sees the flag and the reason on the applicant",
+    );
+    assert.ok(
+      !(await (await call("/dashboard/mine", { cookie })).text()).includes(reason) &&
+        !JSON.stringify(await (await call("/api/me", { cookie })).json()).includes(reason),
+      "the contributor is not shown it",
+    );
+    const panel = await call("/admin", { cookie: admin });
+    assert.equal(panel.status, 200, "the admin panel opens for an organiser");
+    assert.ok((await panel.text()).includes("People"), "with a tab for people");
+    assert.equal((await person(uid, { flag: null })).status, 200, "a flag can be cleared");
+    assert.ok(!(await flagView()).includes(reason), "and is gone for the maintainer");
+    assert.equal((await users.findOne({ _id: uid })).flag, undefined);
+
+    assert.equal((await person(uid, { blocked: true })).status, 200, "an organiser can block");
+    assert.equal(
+      (await call("/api/me", { cookie })).status,
+      401,
+      "a blocked account is signed out",
+    );
+    assert.equal(
+      (await download(proposal.id, admin)).status,
+      200,
+      "an organiser can still open their documents",
+    );
+    assert.equal((await person(uid, { blocked: false })).status, 200, "and unblock");
+    assert.equal((await call("/api/me", { cookie })).status, 200);
 
     assert.equal(
       (

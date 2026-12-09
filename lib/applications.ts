@@ -226,6 +226,8 @@ export type Applicant = {
   files: Record<string, StoredFile>;
   selected: boolean;
   appliedAt: Date;
+  /** Why the organisers flagged this person, if they did. */
+  flagged: string | null;
 };
 
 /** Everyone who applied to a project, for its maintainer. Oldest first. */
@@ -254,6 +256,7 @@ export async function applicantsOf(projectId: string): Promise<Applicant[]> {
       files: row.files ?? {},
       selected: row.selected,
       appliedAt: row.createdAt,
+      flagged: person.flag?.reason ?? null,
     };
   });
 }

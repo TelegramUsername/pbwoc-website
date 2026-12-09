@@ -3,10 +3,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { logout } from "@/app/admin/login/actions";
 import { LogoMark } from "@/components/Logo";
+import type { Person } from "@/lib/admin-people";
 import { GOAL, KINDS, STATUSES, statusTone, type Entry, type Kind } from "@/lib/statuses";
 import DayChart from "./DayChart";
 import Drawer, { type EntryPatch } from "./Drawer";
 import StatusBreakdown from "./StatusBreakdown";
+import People from "./People";
 import StatusPill from "./StatusPill";
 import { DAY, ago, cap } from "./format";
 import { KIND_VIEW } from "./kinds";
@@ -14,13 +16,17 @@ import { BASE_PATH } from "@/content/site";
 
 export default function Dashboard({
   initial,
+  people,
   problem,
 }: {
   initial: Record<Kind, Entry[]>;
+  people: Person[];
   problem: string | null;
 }) {
   const [all, setAll] = useState(initial);
   const [tab, setTab] = useState<Kind>("mentor");
+  // The accounts are a different kind of list from the three forms, with their own view.
+  const [onPeople, setOnPeople] = useState(false);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [newestFirst, setNewestFirst] = useState(true);
@@ -100,7 +106,7 @@ export default function Dashboard({
         else setSelected(null);
         return;
       }
-      if (typing || event.metaKey || event.ctrlKey) return;
+      if (typing || event.metaKey || event.ctrlKey || onPeople) return;
       if (event.key === "/") {
         event.preventDefault();
         searchRef.current?.focus();
@@ -116,7 +122,7 @@ export default function Dashboard({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [visible, selected]);
+  }, [visible, selected, onPeople]);
 
   function exportCsv() {
     const keys = Array.from(new Set(entries.flatMap((e) => Object.keys(e.fields))));
@@ -153,7 +159,7 @@ export default function Dashboard({
   const { noun } = view;
 
   return (
-    <div className="adm" data-drawer={current ? "open" : undefined}>
+    <div className="adm" data-drawer={current && !onPeople ? "open" : undefined}>
       <header className="adm-top">
         <p className="brand">
           <LogoMark />
@@ -164,8 +170,9 @@ export default function Dashboard({
             <button
               key={k}
               role="tab"
-              aria-selected={tab === k}
+              aria-selected={!onPeople && tab === k}
               onClick={() => {
+                setOnPeople(false);
                 setTab(k);
                 setStatus(null);
                 setSelected(null);
@@ -175,11 +182,29 @@ export default function Dashboard({
               <span>{all[k].length}</span>
             </button>
           ))}
+          <button
+            role="tab"
+            aria-selected={onPeople}
+            onClick={() => {
+              setOnPeople(true);
+              setSelected(null);
+            }}
+          >
+            People
+            <span>{people.length}</span>
+          </button>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" className="adm-btn" onClick={exportCsv} disabled={!entries.length}>
-            Export CSV
-          </button>
+          {!onPeople && (
+            <button
+              type="button"
+              className="adm-btn"
+              onClick={exportCsv}
+              disabled={!entries.length}
+            >
+              Export CSV
+            </button>
+          )}
           <form action={logout}>
             <button type="submit" className="adm-btn">
               Log out
@@ -188,7 +213,8 @@ export default function Dashboard({
         </div>
       </header>
 
-      <main className="adm-main">
+      {onPeople && <People initial={people} />}
+      <main className="adm-main" hidden={onPeople}>
         {problem && <p className="adm-problem">{problem}</p>}
 
         <section className="adm-stats">
@@ -316,7 +342,7 @@ export default function Dashboard({
       </main>
 
       {/* Keyed by row, so notes and check results never leak from one entry to the next. */}
-      {current && (
+      {current && !onPeople && (
         <Drawer
           key={current.id}
           entry={current}

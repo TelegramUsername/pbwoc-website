@@ -47,6 +47,8 @@ export type User = {
   adult: boolean;
   agreedToRulesAt: Date | null;
   profileDoneAt: Date | null;
+  /** Set by an organiser, with the reason. Shown to the maintainers of projects they apply to. */
+  flag?: { reason: string; at: Date };
   /** Set by an organiser. A blocked account is treated as signed out everywhere. */
   blocked?: boolean;
   createdAt: Date;

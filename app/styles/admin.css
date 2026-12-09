@@ -603,7 +603,8 @@
 }
 
 @media (min-width: 1100px) {
-  .adm[data-drawer="open"] .adm-main {
+  .adm[data-drawer="open"] .adm-main,
+  .adm:has(> .adm-drawer) .adm-main {
     padding-right: calc(30rem + 1.5rem);
     max-width: none;
   }
@@ -732,6 +733,74 @@
   background: rgba(255, 106, 85, 0.08);
   border-radius: 4px;
   font-size: 0.875rem;
+  color: #ffb3a6;
+}
+
+/* People */
+
+.adm-chip-n {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+.adm-tag {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: #b9beb6;
+}
+
+.adm-tag[data-tone="good"] {
+  border-color: rgba(184, 255, 158, 0.35);
+  color: #b8ff9e;
+}
+
+.adm-tag[data-tone="warn"] {
+  border-color: rgba(255, 200, 87, 0.45);
+  background: rgba(255, 200, 87, 0.1);
+  color: #ffd27a;
+}
+
+.adm-tag[data-tone="bad"] {
+  border-color: rgba(255, 106, 85, 0.45);
+  background: rgba(255, 106, 85, 0.1);
+  color: #ffb3a6;
+}
+
+.adm-apps {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.adm-apps li {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+.adm-apps small,
+.adm-apps i {
+  font-size: 0.8125rem;
+  font-style: normal;
+  color: var(--color-mist-4);
+}
+
+.adm-apps span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.adm-btn-danger {
+  border-color: rgba(255, 106, 85, 0.55);
   color: #ffb3a6;
 }
 

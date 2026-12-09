@@ -1393,6 +1393,27 @@
 
 /* An applicant's profile, as a maintainer reads it */
 
+/* A note from the organisers about this applicant, above everything they wrote themselves. */
+.applicant-flag {
+  margin-top: 1rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid #e0b34a;
+  border-left-width: 4px;
+  border-radius: 4px;
+  background: #fff8e4;
+  font-size: 0.9375rem;
+}
+
+.applicant-flag b {
+  font-weight: 600;
+}
+
+.applicant-flag p {
+  margin-top: 0.2rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .applicant-profile {
   margin-top: 1rem;
   padding-top: 1rem;
