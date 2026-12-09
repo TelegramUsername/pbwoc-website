@@ -1263,6 +1263,10 @@
   color: var(--color-ink-soft);
 }
 
+.profile-note {
+  margin-top: 0.35rem;
+}
+
 .profile-fields {
   display: grid;
   gap: 1.6rem;

@@ -481,6 +481,11 @@ export default function ProfileSetup({
         </p>
         <h2>{STEPS[current].title}</h2>
         <p className="profile-lead">{STEPS[current].lead}</p>
+        {contributor && (
+          <p className="field-hint profile-note">
+            Organisers and maintainers read this, and it may be used in evaluating you.
+          </p>
+        )}
         <div className="profile-fields">{sections[current]}</div>
         {issue("form")}
         <div className="profile-actions">
