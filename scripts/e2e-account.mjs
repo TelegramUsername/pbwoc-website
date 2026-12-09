@@ -60,7 +60,7 @@ const newUser = (uid, extra = {}) => ({
 
 /** The rest of a profile that has been through setup, for test users made directly. */
 const finished = {
-  country: "India",
+  country: "IN",
   about: "A test person who exists only for the length of this run.",
   whyOpenSource: "Because the tests need somebody who has answered this.",
   domains: ["web"],
@@ -164,7 +164,7 @@ try {
     call("/api/me", { cookie: as, method: "PATCH", body, ...(from && { from }) });
   const answers = {
     name: "<b>Asha</b>  Rao " + "x".repeat(300),
-    country: "India",
+    country: "IN",
     about:
       "I am a third year student who builds small web tools.\n\n\n\nI like reading other people's code.",
     whyOpenSource:
@@ -179,7 +179,7 @@ try {
     "saving from another site is refused",
   );
   assert.equal(
-    (await save({ name: "Asha Rao", country: "India" })).status,
+    (await save({ name: "Asha Rao", country: "IN" })).status,
     200,
     "one step can be saved by itself",
   );
@@ -191,6 +191,7 @@ try {
   for (const [missing, body] of [
     ["a name", { ...finish, name: "" }],
     ["a country", { ...finish, country: "" }],
+    ["a real country", { ...finish, country: "Narnia" }],
     ["something about them", { ...finish, about: "too short" }],
     ["why open source", { ...finish, whyOpenSource: "" }],
     ["a preferred domain", { ...finish, domains: [] }],
@@ -315,7 +316,7 @@ try {
   assert.equal(
     (
       await save(
-        { name: "Mira Das", country: "India", adult: true, agreed: true, finish: true },
+        { name: "Mira Das", country: "IN", adult: true, agreed: true, finish: true },
         await cookieFor(leanUid),
       )
     ).status,
@@ -1001,6 +1002,123 @@ try {
     );
   } else {
     console.log("skipped: projects and applications (this is the live database)");
+  }
+
+  // Signing up and walking away: the next visit picks the setup up where it stopped
+  const awayUid = `${tag}-away`;
+  await users.insertOne(newUser(awayUid, { github: { id: 990000008, login: "away-test" } }));
+  const away = await cookieFor(awayUid);
+  assert.equal(
+    goesTo(await call("/signin", { cookie: away })),
+    "/woc/welcome?next=%2Fdashboard",
+    "someone half-way through setup who opens sign-in is taken back to it",
+  );
+  assert.equal(
+    goesTo(await call("/dashboard/mine", { cookie: away })),
+    "/woc/welcome?next=%2Fdashboard%2Fmine",
+    "and so is any page of the dashboard, remembering where they were going",
+  );
+  assert.equal(
+    (
+      await call("/api/applications", {
+        cookie: away,
+        method: "POST",
+        body: { projectId: "000000000000000000000000" },
+      })
+    ).status,
+    409,
+    "they cannot apply until the profile is finished",
+  );
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await context.addCookies([
+      {
+        name: "pbwoc_session",
+        value: away.split("=")[1],
+        domain: new URL(base).hostname,
+        path: "/woc",
+        httpOnly: true,
+      },
+      { name: "pbwoc_signed_in", value: "1", domain: new URL(base).hostname, path: "/woc" },
+    ]);
+    const page = await context.newPage();
+    const step = () => page.locator(".profile-card h2").innerText();
+    const onward = () => page.getByRole("button", { name: "Save and continue" }).click();
+    await page.goto(base, { waitUntil: "networkidle" });
+    await page.locator("header a.nav-link", { hasText: "Dashboard" }).click();
+    await page.waitForURL("**/welcome**");
+    assert.equal(
+      await step(),
+      "About you",
+      "coming back through the site's header lands on the first unfinished step",
+    );
+
+    // The country box: every country, narrowed by typing
+    const country = page.locator("#profile-country");
+    await country.click();
+    assert.equal(await page.getByRole("option").count(), 249, "the list holds every country");
+    await country.fill("ind");
+    assert.equal(
+      await page.getByRole("option").first().innerText(),
+      "India",
+      "typing narrows it, names that start with the letters first",
+    );
+    await country.fill("turkey");
+    assert.equal(
+      await page.getByRole("option").count(),
+      1,
+      "a country is found by its other names too",
+    );
+    await country.fill("zzzz");
+    assert.equal(await page.locator(".country-none").count(), 1, "nonsense matches nothing");
+    await onward();
+    assert.equal(
+      await page.locator("#profile-country-problem").innerText(),
+      "Pick your country from the list.",
+      "and typed text that is not a country is not accepted",
+    );
+    await country.fill("ind");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    assert.equal(
+      await country.inputValue(),
+      "Indonesia",
+      "arrow keys and Enter pick from the list",
+    );
+    await country.fill("india");
+    await page
+      .locator("#profile-about")
+      .fill("Somebody who signed up, got this far, and closed the tab to finish later.");
+    assert.equal(await country.inputValue(), "India", "typing a name out in full picks it");
+    await onward();
+    await page.getByRole("heading", { name: "You and open source" }).waitFor();
+    assert.equal(
+      (await users.findOne({ _id: awayUid })).country,
+      "IN",
+      "the country is stored as its code",
+    );
+
+    // Closing the tab here loses nothing
+    await page.close();
+    const later = await context.newPage();
+    await later.goto(`${base}/signin`, { waitUntil: "networkidle" });
+    assert.equal(
+      new URL(later.url()).pathname,
+      "/woc/welcome",
+      "a later visit goes straight back to setup",
+    );
+    assert.equal(
+      await later.locator(".profile-card h2").innerText(),
+      "You and open source",
+      "at the step they had reached",
+    );
+    await later.locator(".profile-steps button", { hasText: "About you" }).click();
+    assert.equal(
+      await later.locator("#profile-country").inputValue(),
+      "India",
+      "with their earlier answers still there",
+    );
+    await context.close();
   }
 
   // The sign-in page and its switch

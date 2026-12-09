@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { db, mongoConfigured } from "@/lib/mongo";
+import { isCountry } from "@/lib/countries";
 import type { StoredFile } from "@/lib/file-rules";
 import { deleteFile, saveFile } from "@/lib/files";
 import {
@@ -33,6 +34,7 @@ export type User = {
   providers: string[];
   github: { id: number; login: string } | null;
   roles: Role[];
+  /** A two-letter country code. */
   country: string;
   /** A few lines about the person, in their own words. Contributors only. */
   about: string;
@@ -200,7 +202,8 @@ export async function saveProfile(user: User, body: unknown): Promise<ProfileRes
   const raw = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
   const changes: Partial<ProfileAnswers> = {};
   if ("name" in raw) changes.name = line(raw.name, 120);
-  if ("country" in raw) changes.country = line(raw.country, 80);
+  // A two-letter code from the list of countries. Anything else counts as no answer.
+  if ("country" in raw) changes.country = isCountry(raw.country) ? raw.country : "";
   if ("about" in raw) changes.about = lines(raw.about, ABOUT_MAX);
   if ("whyOpenSource" in raw) changes.whyOpenSource = lines(raw.whyOpenSource, WHY_MAX);
   if ("domains" in raw) changes.domains = domainsFrom(raw.domains);
@@ -310,7 +313,7 @@ export async function connectGithub(user: User, accessToken: unknown): Promise<P
       return {
         ok: false,
         status: 409,
-        error: `The GitHub account ${account.login} is already connected to another PBWoC account.`,
+        error: `The GitHub account ${account.login} is already connected to another PBWoC account. If that one is yours, sign out and sign in to it with GitHub. If not, write to us.`,
       };
     }
     throw error;

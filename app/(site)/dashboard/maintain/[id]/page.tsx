@@ -6,6 +6,7 @@ import Link from "@/components/Link";
 import { BASE_PATH } from "@/content/site";
 import { requireMember } from "@/lib/account/users";
 import { applicantsOf } from "@/lib/applications";
+import { countryName } from "@/lib/countries";
 import { domainLabel } from "@/lib/profile-rules";
 import { projectsOf } from "@/lib/projects";
 
@@ -66,7 +67,7 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
                       github.com/{applicant.github}
                     </a>
                   )}
-                  {applicant.country && <span>{applicant.country}</span>}
+                  {applicant.country && <span>{countryName(applicant.country)}</span>}
                   <span>Applied {DAY.format(applicant.appliedAt)}</span>
                 </p>
               </div>

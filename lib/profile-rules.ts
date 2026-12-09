@@ -1,5 +1,7 @@
 /** What both the browser and the server need to know about a profile. Nothing here touches the database. */
 
+import { isCountry } from "@/lib/countries";
+
 /** The kinds of work a contributor can say they want to do, with examples to recognise them by. */
 export const DOMAINS = [
   { id: "web", label: "Web development", examples: "React, Next.js, Node.js, Django" },
@@ -48,7 +50,7 @@ export function missingFrom(
   const short = (text: string) => text.trim().length < ANSWER_MIN;
   const checks: [field: string, missing: boolean, message: string][] = [
     ["name", answers.name.trim().length < 2, "Add your name."],
-    ["country", answers.country.trim().length < 2, "Add your country."],
+    ["country", !isCountry(answers.country), "Pick your country from the list."],
     [
       "about",
       contributor && short(answers.about),

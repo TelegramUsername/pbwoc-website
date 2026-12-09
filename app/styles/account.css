@@ -1423,3 +1423,40 @@
   font-size: 0.8125rem;
   font-weight: 500;
 }
+
+/* The country box: type to narrow all the countries down, pick one from the list under it */
+
+.country {
+  position: relative;
+}
+
+.country-list {
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% + 4px) 0 auto 0;
+  max-height: 15.5rem;
+  overflow-y: auto;
+  border: 1px solid var(--color-ink);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 6px 6px 0 var(--color-green);
+}
+
+.country-list li {
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+}
+
+.country-list li[data-active] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.country-list li[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.country-list .country-none {
+  cursor: default;
+  color: var(--color-muted);
+}

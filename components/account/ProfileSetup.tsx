@@ -15,6 +15,7 @@ import {
   type ProfileAnswers,
   type ProfileKind,
 } from "@/lib/profile-rules";
+import CountryPicker from "./CountryPicker";
 import FileField from "./FileField";
 
 type Step = "you" | "work" | "proof" | "confirm";
@@ -224,14 +225,11 @@ export default function ProfileSetup({
           <label htmlFor="profile-country" className="field-label">
             Country
           </label>
-          <input
+          <CountryPicker
             id="profile-country"
-            className="input"
             value={answers.country}
-            maxLength={80}
-            autoComplete="country-name"
-            aria-invalid={problem?.field === "country" || undefined}
-            onChange={(e) => set("country", e.target.value)}
+            invalid={problem?.field === "country"}
+            onChange={(code) => set("country", code)}
           />
           {issue("country")}
         </div>

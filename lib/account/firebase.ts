@@ -118,8 +118,21 @@ export async function connectGithub(): Promise<string> {
   await instance.authStateReady();
   // The session cookie can outlive Firebase's own memory of the sign-in.
   if (!instance.currentUser) throw new Error("Sign in again to connect GitHub.");
-  const result = await auth.linkWithPopup(instance.currentUser, new auth.GithubAuthProvider());
-  const token = auth.GithubAuthProvider.credentialFromResult(result)?.accessToken;
+  let token: string | undefined;
+  try {
+    const result = await auth.linkWithPopup(instance.currentUser, new auth.GithubAuthProvider());
+    token = auth.GithubAuthProvider.credentialFromResult(result)?.accessToken;
+  } catch (error) {
+    // Firebase will not attach a GitHub account whose email, or which itself, belongs to a
+    // different sign-in of its own. That is its bookkeeping, not ours: all we need is for
+    // GitHub to say whose account this is, and the refusal still carries GitHub's token.
+    // Whether the account may be connected is then decided by our own server.
+    const code = (error as { code?: string }).code;
+    if (code === "auth/credential-already-in-use" || code === "auth/email-already-in-use") {
+      token = auth.GithubAuthProvider.credentialFromError(error as never)?.accessToken;
+    }
+    if (!token) throw error;
+  }
   return (await send("/api/me/github", "POST", { token })).github;
 }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import DashboardTabs from "@/components/account/DashboardTabs";
 import SnowWalk from "@/components/pixel/SnowWalk";
-import { isMaintainer, requireMember } from "@/lib/account/users";
+import { currentUser, isMaintainer, profileDone } from "@/lib/account/users";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -9,7 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireMember("/dashboard");
+  const user = await currentUser();
+  // Each page sends a visitor who is signed out, or half-way through setup, on their way,
+  // and knows its own address to bring them back to. The frame just stays out of it.
+  if (!user || !profileDone(user)) return children;
   const maintainer = isMaintainer(user);
 
   return (
