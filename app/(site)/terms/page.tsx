@@ -27,6 +27,11 @@ export default function TermsPage() {
             shares with us, and your GitHub username. We never see or store your password.
           </li>
           <li>
+            Your work on the projects: the pull requests you open on PBWoC project repositories and
+            the issues you ask to be given there. This is public on GitHub already. We read it so
+            the organisers can see how the contribution window is going, and nothing private.
+          </li>
+          <li>
             Contact: your name, email and message. These are emailed to the organising team and not
             stored on the site.
           </li>

@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { logout } from "@/app/admin/login/actions";
 import { LogoMark } from "@/components/Logo";
 import type { Person } from "@/lib/admin-people";
+import type { Collection } from "@/lib/monitor";
 import { GOAL, KINDS, STATUSES, statusTone, type Entry, type Kind } from "@/lib/statuses";
 import DayChart from "./DayChart";
 import Drawer, { type EntryPatch } from "./Drawer";
@@ -17,10 +18,12 @@ import { BASE_PATH } from "@/content/site";
 export default function Dashboard({
   initial,
   people,
+  collection,
   problem,
 }: {
   initial: Record<Kind, Entry[]>;
   people: Person[];
+  collection: Collection;
   problem: string | null;
 }) {
   const [all, setAll] = useState(initial);
@@ -213,7 +216,7 @@ export default function Dashboard({
         </div>
       </header>
 
-      {onPeople && <People initial={people} />}
+      {onPeople && <People initial={people} collection={collection} />}
       <main className="adm-main" hidden={onPeople}>
         {problem && <p className="adm-problem">{problem}</p>}
 

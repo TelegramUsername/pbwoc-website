@@ -3,12 +3,18 @@
 import { useMemo, useState } from "react";
 import { BASE_PATH } from "@/content/site";
 import type { Flag, Person } from "@/lib/admin-people";
+import type { Collection } from "@/lib/monitor";
 import { DAY, ago } from "./format";
 
 const FILTERS = [
   { id: "all", label: "All", test: () => true },
   { id: "contributors", label: "Contributors", test: (p: Person) => p.role === "contributor" },
   { id: "maintainers", label: "Maintainers", test: (p: Person) => p.role === "maintainer" },
+  {
+    id: "look",
+    label: "Worth a look",
+    test: (p: Person) => !p.flag && !p.blocked && Boolean(p.activity?.signals.length),
+  },
   { id: "flagged", label: "Flagged", test: (p: Person) => Boolean(p.flag) },
   { id: "unfinished", label: "Setup unfinished", test: (p: Person) => !p.setupDone },
   { id: "blocked", label: "Blocked", test: (p: Person) => p.blocked },
@@ -17,7 +23,13 @@ const FILTERS = [
 type Change = { flag?: { reason: string } | null; blocked?: boolean };
 
 /** The accounts tab: who has signed up, what they applied to, and flags for maintainers. */
-export default function People({ initial }: { initial: Person[] }) {
+export default function People({
+  initial,
+  collection,
+}: {
+  initial: Person[];
+  collection: Collection;
+}) {
   const [people, setPeople] = useState(initial);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
@@ -89,10 +101,21 @@ export default function People({ initial }: { initial: Person[] }) {
             <b>{people.filter((p) => p.applications.length).length}</b>
           </div>
           <div>
-            <p>Flagged</p>
-            <b>{count("flagged")}</b>
+            <p>Worth a look, flagged</p>
+            <b>
+              {count("look")}, {count("flagged")}
+            </b>
           </div>
         </section>
+
+        <p className={collection && !collection.ok ? "adm-problem" : "adm-dim"}>
+          {collection
+            ? `Work on the project repositories was last read from GitHub ${ago(collection.at)}. It is read every six hours during the contribution window.`
+            : "Work on the project repositories has not been read from GitHub yet. It is read every six hours once the contribution window opens."}
+          {collection &&
+            !collection.ok &&
+            ` That run had problems: ${collection.problems.join(" ")}`}
+        </p>
 
         <section className="adm-card adm-table-card">
           <div className="adm-toolbar">
@@ -149,7 +172,14 @@ export default function People({ initial }: { initial: Person[] }) {
                         </button>
                         <small>{p.email ?? "No email"}</small>
                       </td>
-                      <td className="adm-mono">{p.github ?? "Not connected"}</td>
+                      <td>
+                        <span className="adm-mono">{p.github ?? "Not connected"}</span>
+                        {p.activity && (
+                          <small>
+                            {p.activity.opened} opened, {p.activity.merged} merged
+                          </small>
+                        )}
+                      </td>
                       <td>
                         {p.role === "maintainer" ? "Maintainer" : "Contributor"}
                         <small>
@@ -199,6 +229,12 @@ function State({ person }: { person: Person }) {
     return (
       <span className="adm-tag" data-tone="warn">
         Flagged
+      </span>
+    );
+  if (person.activity?.signals.length)
+    return (
+      <span className="adm-tag" data-tone="look">
+        Worth a look
       </span>
     );
   if (!person.setupDone) return <span className="adm-tag">Setup unfinished</span>;
@@ -374,10 +410,96 @@ function PersonDrawer({
 
         {contributor && (
           <div>
-            <p className="adm-label">GitHub activity</p>
-            <p className="adm-dim mt-1">
-              Not collected yet. Until it is, a flag is your own call from what you have seen.
-            </p>
+            <p className="adm-label">Work on the project repositories</p>
+            {!person.activity ? (
+              <p className="adm-dim mt-1">
+                {person.github
+                  ? "No pull requests or issue requests seen on the projects so far."
+                  : "They have not connected a GitHub account, so there is nothing to match."}
+              </p>
+            ) : (
+              <>
+                <dl className="adm-counts">
+                  {(
+                    [
+                      ["Opened", person.activity.opened],
+                      ["Merged", person.activity.merged],
+                      ["Still open", person.activity.open],
+                      ["Closed unmerged", person.activity.closedUnmerged],
+                      ["Projects", person.activity.projects],
+                      ["Issues asked for", person.activity.claims],
+                    ] as const
+                  ).map(([label, value]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {person.activity.signals.length > 0 && (
+                  <div className="adm-signals">
+                    <b>Worth a look</b>
+                    <ul>
+                      {person.activity.signals.map((signal) => (
+                        <li key={signal.id + signal.text}>
+                          {signal.text}{" "}
+                          {signal.links.slice(0, 8).map((link, i) => (
+                            <a
+                              key={link}
+                              href={link}
+                              target="_blank"
+                              rel="noreferrer noopener"
+                              className="adm-link"
+                            >
+                              {i + 1}
+                            </a>
+                          ))}
+                        </li>
+                      ))}
+                    </ul>
+                    {!person.flag && (
+                      <button
+                        type="button"
+                        className="adm-btn"
+                        onClick={() => {
+                          setReason(person.activity!.signals.map((s) => s.text).join(" "));
+                          setMessage(null);
+                        }}
+                      >
+                        Start the flag reason from these
+                      </button>
+                    )}
+                  </div>
+                )}
+                <ul className="adm-prs">
+                  {person.activity.recent.map((pr) => (
+                    <li key={pr.url}>
+                      <span
+                        className="adm-tag"
+                        data-tone={pr.state === "merged" ? "good" : undefined}
+                      >
+                        {pr.state === "closed"
+                          ? "Closed"
+                          : pr.state === "merged"
+                            ? "Merged"
+                            : "Open"}
+                      </span>
+                      <a
+                        href={pr.url}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="adm-link"
+                      >
+                        {pr.title}
+                      </a>
+                      <small>
+                        {pr.repo}, {ago(pr.at)}
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         )}
 

@@ -961,6 +961,36 @@ try {
     const panel = await call("/admin", { cookie: admin });
     assert.equal(panel.status, 200, "the admin panel opens for an organiser");
     assert.ok((await panel.text()).includes("People"), "with a tab for people");
+    // What the collector stored about them reaches the panel, as numbers and as signals
+    const githubId = (await users.findOne({ _id: uid })).github.id;
+    await db.collection("gh_events").insertMany(
+      [1, 2, 3, 4].map((number) => ({
+        _id: `pr:${tag}/repo#${number}`,
+        e2e: tag,
+        kind: "pr",
+        repo: `${tag}/repo`,
+        userId: githubId,
+        login: "asha-test",
+        number,
+        title: `Change ${number} ${tag}`,
+        state: "closed",
+        labels: [],
+        createdAt: new Date(Date.now() - number * 3 * 86_400_000),
+        url: `https://github.com/${tag}/repo/pull/${number}`,
+      })),
+    );
+    const withWork = await (await call("/admin", { cookie: admin })).text();
+    assert.ok(
+      withWork.includes("4 of 4 pull requests closed without merging.") &&
+        withWork.includes(`Change 1 ${tag}`),
+      "the panel has their pull requests and what stands out about them",
+    );
+    assert.ok(
+      !(await flagView()).includes(`Change 1 ${tag}`) &&
+        !(await flagView()).includes("closed without merging"),
+      "maintainers see none of it unless an organiser writes a flag",
+    );
+
     assert.equal((await person(uid, { flag: null })).status, 200, "a flag can be cleared");
     assert.ok(!(await flagView()).includes(reason), "and is gone for the maintainer");
     assert.equal((await users.findOne({ _id: uid })).flag, undefined);
@@ -1311,6 +1341,7 @@ try {
     await new GridFSBucket(db, { bucketName: "uploads" }).delete(file._id).catch(() => {});
   }
   await db.collection("applications").deleteMany({ uid: { $regex: `^${tag}` } });
+  await db.collection("gh_events").deleteMany({ e2e: tag });
   await db.collection("mentor_applications").deleteMany({ e2e: tag });
   // The local test network's counters, so neither real use nor the next run is locked out.
   await db.collection("rate_limits").deleteMany({

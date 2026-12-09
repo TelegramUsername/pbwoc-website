@@ -2,6 +2,8 @@ import { isMaintainer, profileDone, type User } from "@/lib/account/users";
 import type { Application } from "@/lib/applications";
 import { countryName } from "@/lib/countries";
 import { db } from "@/lib/mongo";
+import { activityOf } from "@/lib/monitor";
+import type { Activity } from "@/lib/monitor-rules";
 import { domainLabel } from "@/lib/profile-rules";
 import { listProjects } from "@/lib/projects";
 import { COLLECTIONS, GOAL } from "@/lib/statuses";
@@ -38,6 +40,8 @@ export type Person = {
     appliedAt: string;
     documents: { label: string; fileId: string | null }[];
   }[];
+  /** What they have done on the project repositories. Null when nothing has been seen. */
+  activity: Activity | null;
   /** For a maintainer: the names of the projects they run. */
   projects: string[];
 };
@@ -57,6 +61,10 @@ export async function loadPeople(): Promise<Person[]> {
       .toArray(),
   ]);
 
+  // Maintainers are not watched: only contributors' work on the projects is looked up.
+  const activity = await activityOf(
+    users.flatMap((user) => (user.github && !isMaintainer(user) ? user.github.id : [])),
+  );
   const projectById = new Map(projects.map((project) => [project.id, project]));
   const applied = new Map<string, Application[]>();
   for (const row of applications) applied.set(row.uid, [...(applied.get(row.uid) ?? []), row]);
@@ -97,6 +105,7 @@ export async function loadPeople(): Promise<Person[]> {
         })),
       };
     }),
+    activity: (user.github && activity.get(user.github.id)) || null,
     projects:
       isMaintainer(user) && user.email ? (maintained.get(user.email.toLowerCase()) ?? []) : [],
   }));

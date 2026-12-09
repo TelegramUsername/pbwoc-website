@@ -3,6 +3,7 @@ import { isAdmin } from "@/lib/auth";
 import { loadEntries } from "@/lib/admin-data";
 import { loadPeople, type Person } from "@/lib/admin-people";
 import { KINDS, type Entry, type Kind } from "@/lib/statuses";
+import { lastCollection, type Collection } from "@/lib/monitor";
 import { mongoConfigured } from "@/lib/mongo";
 import Dashboard from "@/components/admin/Dashboard";
 
@@ -13,17 +14,20 @@ export default async function AdminPage() {
 
   let entries: Record<Kind, Entry[]> = { mentor: [], sponsor: [], notify: [] };
   let people: Person[] = [];
+  let collection: Collection = null;
   let problem: string | null = null;
 
   if (!mongoConfigured()) {
     problem = "MONGODB_URI is not set, so there is nothing to read.";
   } else {
     try {
-      const [loaded, accounts] = await Promise.all([
+      const [loaded, accounts, collected] = await Promise.all([
         Promise.all(KINDS.map(loadEntries)),
         loadPeople(),
+        lastCollection(),
       ]);
       people = accounts;
+      collection = collected;
       entries = Object.fromEntries(KINDS.map((kind, i) => [kind, loaded[i]])) as typeof entries;
     } catch (err) {
       console.error("[pbwoc] admin could not read the database", err);
@@ -31,5 +35,5 @@ export default async function AdminPage() {
     }
   }
 
-  return <Dashboard initial={entries} people={people} problem={problem} />;
+  return <Dashboard initial={entries} people={people} collection={collection} problem={problem} />;
 }
