@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { isDiscordInvite } from "@/content/emails";
 import { isAdmin } from "@/lib/auth";
 import { loadEntries } from "@/lib/admin-data";
 import { loadPeople, type Person } from "@/lib/admin-people";
@@ -35,5 +36,15 @@ export default async function AdminPage() {
     }
   }
 
-  return <Dashboard initial={entries} people={people} collection={collection} problem={problem} />;
+  // Shown to signed-in organisers only, so the email they preview is the email that is sent.
+  const invite = process.env.MAINTAINER_DISCORD_INVITE;
+  return (
+    <Dashboard
+      initial={entries}
+      people={people}
+      collection={collection}
+      problem={problem}
+      discordInvite={isDiscordInvite(invite) ? invite : null}
+    />
+  );
 }

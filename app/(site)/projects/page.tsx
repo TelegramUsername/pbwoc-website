@@ -43,7 +43,7 @@ export default async function ProjectsPage() {
             )}
             <div className="projects">
               {projects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+                <ProjectCard key={project.id} project={project} full />
               ))}
             </div>
           </>
@@ -51,9 +51,8 @@ export default async function ProjectsPage() {
           <div className="dash-note">
             <h2>Nothing to show yet</h2>
             <p>
-              Create an account now and you are ready to apply the day they are announced.{" "}
-              <Link href="/signup">Sign up</Link>, or read{" "}
-              <Link href="/contributors">how contributors get in</Link>.
+              <Link href="/contribute">Leave your email</Link> and we will tell you the day they are
+              out, or read <Link href="/contributors">how contributors get in</Link>.
             </p>
           </div>
         )}

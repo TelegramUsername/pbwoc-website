@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { decisionEmail, isDecision } from "@/content/emails";
+import { decisionEmail, isDecision, isDiscordInvite } from "@/content/emails";
 import { inviteLink } from "@/lib/account/invite";
 import { isAdmin } from "@/lib/auth";
 import { mailConfigured, sendDecisionMail } from "@/lib/mail";
@@ -49,6 +49,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     status === "accepted" ? await inviteLink(to, request.headers.get("origin")) : undefined;
   if (signInLink === null)
     return refuse("SESSION_SECRET is not set, so no sign-in link can be made.", 503);
+  // An acceptance carries the maintainers' Discord invite, and does not go out without it.
+  const discordInvite = process.env.MAINTAINER_DISCORD_INVITE;
+  if (status === "accepted" && !isDiscordInvite(discordInvite)) {
+    return refuse("MAINTAINER_DISCORD_INVITE is not set on the server. Nothing was sent.", 503);
+  }
 
   try {
     await sendDecisionMail(
@@ -58,6 +63,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         project: String(entry.projectName ?? ""),
         feedback,
         signInLink,
+        discordInvite,
       }),
     );
   } catch (err) {

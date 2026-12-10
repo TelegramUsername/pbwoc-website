@@ -1,9 +1,13 @@
 import Link from "@/components/Link";
 import PageShell from "@/components/PageShell";
 import ProposalGuide from "@/components/ProposalGuide";
+import { projectsVisible } from "@/lib/program";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta("/contributors");
+
+// The call to action changes the day the projects are announced, so the page is rebuilt hourly.
+export const revalidate = 3600;
 
 export default function ContributorsPage() {
   return (
@@ -105,9 +109,15 @@ export default function ContributorsPage() {
       </section>
 
       <section className="page-cta">
-        <Link href="/signup" className="btn btn-solid btn-lg">
-          Create your account
-        </Link>
+        {projectsVisible() ? (
+          <Link href="/signup" className="btn btn-solid btn-lg">
+            Create your account
+          </Link>
+        ) : (
+          <Link href="/contribute" className="btn btn-solid btn-lg">
+            Tell me when it opens
+          </Link>
+        )}
       </section>
     </PageShell>
   );

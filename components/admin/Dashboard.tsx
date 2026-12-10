@@ -20,10 +20,12 @@ export default function Dashboard({
   people,
   collection,
   problem,
+  discordInvite,
 }: {
   initial: Record<Kind, Entry[]>;
   people: Person[];
   collection: Collection;
+  discordInvite: string | null;
   problem: string | null;
 }) {
   const [all, setAll] = useState(initial);
@@ -352,6 +354,7 @@ export default function Dashboard({
           onClose={() => setSelected(null)}
           onPatch={patch}
           onSent={markSent}
+          discordInvite={discordInvite}
         />
       )}
       {toast && (

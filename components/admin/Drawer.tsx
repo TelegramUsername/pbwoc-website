@@ -5,8 +5,7 @@ import { parseRepo, type Row } from "@/lib/barcheck";
 import { checkErrorMessage, checkRepo } from "@/lib/barcheck-client";
 import { STATUSES, statusTone, type Entry } from "@/lib/statuses";
 import { ago, cap } from "./format";
-import DecisionEmail from "./DecisionEmail";
-import InviteMaintainer from "./InviteMaintainer";
+import MailBox from "./MailBox";
 import { KIND_VIEW } from "./kinds";
 import NoteField from "./NoteField";
 
@@ -49,13 +48,14 @@ export default function Drawer({
   onClose,
   onPatch,
   onSent,
+  discordInvite,
 }: {
   entry: Entry;
   onClose: () => void;
   onPatch: (id: string, patch: EntryPatch) => Promise<boolean>;
   onSent: (id: string, decisionSent: NonNullable<Entry["decisionSent"]>) => void;
+  discordInvite: string | null;
 }) {
-  const [feedbackDirty, setFeedbackDirty] = useState(false);
   const [check, setCheck] = useState<Row[] | "loading" | string | null>(null);
 
   async function runBarCheck() {
@@ -161,19 +161,12 @@ export default function Drawer({
         )}
 
         {view.decisionEmail && (
-          <>
-            <NoteField
-              id="adm-feedback"
-              label="Feedback for the applicant"
-              hint="Goes into the decision email exactly as written."
-              rows={6}
-              saved={entry.feedback}
-              onSave={(feedback) => onPatch(entry.id, { feedback })}
-              onDirty={setFeedbackDirty}
-            />
-            <DecisionEmail entry={entry} feedbackDirty={feedbackDirty} onSent={onSent} />
-            <InviteMaintainer entry={entry} />
-          </>
+          <MailBox
+            entry={entry}
+            discordInvite={discordInvite}
+            onSaveFeedback={(feedback) => onPatch(entry.id, { feedback })}
+            onSent={onSent}
+          />
         )}
 
         <NoteField

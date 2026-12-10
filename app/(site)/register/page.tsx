@@ -1,7 +1,7 @@
 import Link from "@/components/Link";
 import PageShell from "@/components/PageShell";
 import { ContributorPortrait, MaintainerPortrait } from "@/components/pixel/Portraits";
-import { registrationOpen } from "@/lib/program";
+import { projectsVisible, registrationOpen } from "@/lib/program";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta("/register");
@@ -49,18 +49,36 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <Link href="/signup" className="role">
-          <ContributorPortrait />
-          <div className="role-body">
-            <h2>Contributor</h2>
-            <p>
-              You want to work on a real open source project with the people who maintain it. Create
-              your account now. Selected projects are announced on 14 December, and you apply to
-              them from your dashboard.
-            </p>
-            <span className="btn btn-solid">Create an account</span>
+        {projectsVisible() ? (
+          <Link href="/signup" className="role">
+            <ContributorPortrait />
+            <div className="role-body">
+              <h2>Contributor</h2>
+              <p>
+                You want to work on a real open source project with the people who maintain it.
+                Create your account, then apply to the projects from your dashboard.
+              </p>
+              <span className="btn btn-solid">Create an account</span>
+            </div>
+          </Link>
+        ) : (
+          <div className="role role-later">
+            <ContributorPortrait />
+            <div className="role-body">
+              <h2>
+                Contributor <span className="role-badge">Coming soon</span>
+              </h2>
+              <p>
+                You want to work on a real open source project with the people who maintain it.
+                Selected projects are announced on 14 December and the contribution window opens the
+                same day.
+              </p>
+              <Link href="/contribute" className="role-link">
+                Tell me when it opens
+              </Link>
+            </div>
           </div>
-        </Link>
+        )}
       </div>
     </PageShell>
   );

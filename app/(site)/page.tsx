@@ -4,8 +4,11 @@ import WinterDay from "@/components/pixel/WinterDay";
 import Reveal from "@/components/Reveal";
 import Timeline from "@/components/Timeline";
 import Words from "@/components/Words";
+import ProjectLogo from "@/components/account/ProjectLogo";
 import { SO_FAR } from "@/content/home";
+import { mongoConfigured } from "@/lib/mongo";
 import { projectsVisible, registrationOpen } from "@/lib/program";
+import { listProjects, type Project } from "@/lib/projects";
 import { pageMeta } from "@/lib/seo";
 import { programGraph } from "@/lib/structured-data";
 
@@ -13,12 +16,28 @@ export const metadata = pageMeta("/");
 
 const v = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
-// The hero line and the closing call change with the program's dates, so the page is
-// rebuilt hourly and not once.
+// The hero line, the projects and the closing call change with the program's dates, so the
+// page is rebuilt hourly and not once.
 export const revalidate = 3600;
 
-export default function Home() {
+/** How many projects the home page shows before sending people to the full list. */
+const SHOWN = 12;
+
+/** The projects, once they are announced. The page still renders if the database is away. */
+async function announced(): Promise<Project[]> {
+  if (!projectsVisible() || !mongoConfigured()) return [];
+  try {
+    return await listProjects();
+  } catch (error) {
+    console.error("[pbwoc] the home page could not read the projects", error);
+    return [];
+  }
+}
+
+export default async function Home() {
   const counted = SO_FAR.projects !== null;
+  const open = registrationOpen();
+  const projects = await announced();
 
   return (
     <>
@@ -49,10 +68,10 @@ export default function Home() {
               </a>
             </div>
             <p className="meta hero-in mt-5" style={v(15)}>
-              {registrationOpen()
+              {open
                 ? "Maintainer registration is open until 10 December."
                 : projectsVisible()
-                  ? "The projects are out. Contributors can apply until 31 December."
+                  ? "The projects are out. The contribution window runs until 31 December."
                   : "Maintainer registration has closed. The selected projects are announced on 14 December."}
             </p>
           </div>
@@ -70,6 +89,36 @@ export default function Home() {
           </div>
         </Reveal>
       </section>
+
+      {projects.length > 0 && (
+        <Reveal as="section" id="projects" className="wrap pt-20 sm:pt-24">
+          <h2 className="section-title r-wipe">The projects</h2>
+          <p className="lede r-rise mt-4 max-w-[52ch]" style={v(1)}>
+            {projects.length} open source {projects.length === 1 ? "project is" : "projects are"}{" "}
+            taking part this winter. A person read every registration before any of them was listed.
+          </p>
+          <ul className="home-projects r-rise mt-9" style={v(2)}>
+            {projects.slice(0, SHOWN).map((project) => (
+              <li key={project.id}>
+                <Link href={`/projects#${project.id}`}>
+                  <ProjectLogo name={project.name} src={project.logo} />
+                  <span>
+                    <b>{project.name}</b>
+                    <small>{project.description}</small>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="r-rise mt-8" style={v(3)}>
+            <Link href="/projects" className="btn btn-solid btn-lg">
+              {projects.length > SHOWN
+                ? `See all ${projects.length} projects`
+                : "Read about each one"}
+            </Link>
+          </div>
+        </Reveal>
+      )}
 
       {counted && (
         <Reveal as="section" className="wrap pt-20 sm:pt-24">
@@ -181,18 +230,24 @@ export default function Home() {
       <section className="on-ink">
         <Reveal className="wrap py-24 sm:py-28">
           <h2 className="display-lg r-wipe" style={{ maxWidth: "22ch" }}>
-            {registrationOpen()
+            {open
               ? "Maintaining an open source project? We would love to have you with us."
-              : "Want to spend the winter on a real project? Create your account and apply."}
+              : projects.length
+                ? "The projects are out. Create your account and apply to the ones you want."
+                : "Want to spend the winter on a real project? We will tell you the day it opens."}
           </h2>
           <div className="r-rise mt-9" style={v(2)}>
-            {registrationOpen() ? (
+            {open ? (
               <Link href="/apply" className="btn btn-green btn-lg">
                 Register your project
               </Link>
-            ) : (
+            ) : projects.length ? (
               <Link href="/signup" className="btn btn-green btn-lg">
                 Create your account
+              </Link>
+            ) : (
+              <Link href="/contribute" className="btn btn-green btn-lg">
+                Tell me when it opens
               </Link>
             )}
           </div>
