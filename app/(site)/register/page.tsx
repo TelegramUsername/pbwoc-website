@@ -6,8 +6,8 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta("/register");
 
-// The maintainer card changes when registration closes, so the page is rebuilt hourly.
-export const revalidate = 3600;
+// The maintainer card changes when registration closes, so the page is rebuilt every minute.
+export const revalidate = 60;
 
 export default function RegisterPage() {
   return (
