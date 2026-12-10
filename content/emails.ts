@@ -35,19 +35,11 @@ export const DISCORD_INVITE_PLACEHOLDER = "[the maintainers' Discord invite is a
 export const isDiscordInvite = (value: unknown): value is string =>
   typeof value === "string" && /^https:\/\/discord\.(gg|com\/invite)\/[\w-]{2,64}$/.test(value);
 
-const signInBlock = (project: string, link: string) => `Sign in to the PBWoC site with this link:
+const signInBlock = (project: string, link: string) => `Sign in to the PBWoC site:
 
 ${link}
 
-It lets you set a password for this email address, or sign in with Google using it. Once you are in, you can set what applicants to ${project} are asked for, and later see who applies and choose your contributors. The link is only for you and works for 14 days, so please do not forward it.`;
-
-const discordBlock = (
-  link: string,
-) => `Join the other maintainers and the organisers on the PBWoC Discord server:
-
-${link}
-
-This link gives you the maintainer role as you join, so it is for maintainers only. Please do not share it with anyone, including contributors to your project.`;
+The link is yours alone and works for 14 days. Once you are in, you can tell people applying to ${project} what you want from them.`;
 
 const SIGN_OFF = `The PBWoC team
 Point Blank
@@ -58,17 +50,19 @@ const templates: Record<Decision, (d: Details) => { subject: string; body: strin
     subject: `${project} is in PBWoC`,
     body: `Hi ${name},
 
-${project} has been accepted into Point Blank Winter of Code.
+Good news: ${project} is in. Welcome to Point Blank Winter of Code. We read every registration ourselves, and yours was one of the ones that made us say "oh, nice".
+${feedback ? `\nA note from us:\n\n${feedback}\n` : ""}
+The projects go public on 14 December. Two small things before contributors start knocking on your door.
 
-A person on the organising team read your registration and checked the project against the bar we publish. It cleared.
-${feedback ? `\nA note from the reviewer:\n\n${feedback}\n` : ""}
-What happens next: the project list is published once, on a single day, and ${project} will be on it. There are two things to do before then.
+1. ${signInBlock(project, signInLink ?? SIGN_IN_LINK_PLACEHOLDER)}
 
-${signInBlock(project, signInLink ?? SIGN_IN_LINK_PLACEHOLDER)}
+2. Join us on Discord:
 
-${discordBlock(discordInvite ?? DISCORD_INVITE_PLACEHOLDER)}
+${discordInvite ?? DISCORD_INVITE_PLACEHOLDER}
 
-If something about the project changes in the meantime, reply to this email.`,
+This link hands the maintainer role to whoever clicks it, so please keep it to yourself. Contributors will find their own way in.
+
+That is all. If anything about the project changes, just reply to this email. A human reads it, usually with chai in hand.`,
   }),
 
   rejected: ({ name, project, feedback }) => ({
