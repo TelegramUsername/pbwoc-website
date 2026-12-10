@@ -7,8 +7,9 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta("/apply");
 
-// The page changes when registration closes, so it is rebuilt hourly and not once.
-export const revalidate = 3600;
+// Rendered on every visit, so the form is gone the second registration closes and not up
+// to an hour later.
+export const dynamic = "force-dynamic";
 
 export default function ApplyPage() {
   if (!registrationOpen()) {

@@ -1,0 +1,29 @@
+import { STAGES } from "@/content/timeline";
+import { registrationOpen } from "@/lib/program";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * What time the server thinks it is, and what the registration gate makes of it. For
+ * checking, on the real deployment, that the form will close at the second it should:
+ * `?at=` takes any time and says whether the server has passed it, compared the same way.
+ */
+export function GET(request: Request) {
+  const now = Date.now();
+  const closes = new Date(STAGES.find((stage) => stage.id === "closes")!.end).getTime();
+  const at = new URL(request.url).searchParams.get("at");
+  const asked = at ? new Date(at).getTime() : NaN;
+  return Response.json(
+    {
+      now: new Date(now).toISOString(),
+      nowInIndia: new Date(now).toLocaleString("en-GB", { timeZone: "Asia/Kolkata" }),
+      registrationOpen: registrationOpen(),
+      closesAt: new Date(closes).toISOString(),
+      secondsUntilClose: Math.round((closes - now) / 1000),
+      ...(Number.isFinite(asked) && {
+        asked: { at: new Date(asked).toISOString(), passed: now > asked },
+      }),
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}

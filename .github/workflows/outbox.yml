@@ -1,0 +1,35 @@
+name: Send due decision emails
+
+# A backup for the admin outbox. The emails go out at their set time from any organiser's
+# open admin tab. If nobody has one open, this asks the site every five minutes, and the
+# site sends only if the time has come. Before that the call does nothing.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: outbox
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ask the site to send what is due
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE: ${{ vars.SITE_URL || 'https://pointblank.club/woc' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET is not set. Nothing to do."; exit 0; fi
+          for round in $(seq 1 40); do
+            body=$(curl -sS --fail-with-body -X POST "$SITE/api/admin/outbox/run" \
+              -H "Authorization: Bearer $CRON_SECRET")
+            echo "$body"
+            echo "$body" | grep -q '"remaining":0' && break
+            echo "$body" | grep -q '"due":false' && break
+            echo "$body" | grep -q '"problem"' && exit 1
+          done

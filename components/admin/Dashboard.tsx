@@ -6,6 +6,7 @@ import { LogoMark } from "@/components/Logo";
 import { GOAL, KINDS, STATUSES, statusTone, type Entry, type Kind } from "@/lib/statuses";
 import DayChart from "./DayChart";
 import Drawer, { type EntryPatch } from "./Drawer";
+import Outbox from "./Outbox";
 import StatusBreakdown from "./StatusBreakdown";
 import StatusPill from "./StatusPill";
 import { DAY, ago, cap } from "./format";
@@ -16,13 +17,21 @@ export default function Dashboard({
   initial,
   problem,
   discordInvite,
+  sendAt,
+  mailProblem,
 }: {
   initial: Record<Kind, Entry[]>;
   discordInvite: string | null;
+  /** When the approved decision emails are set to go out, if a time has been set. */
+  sendAt: string | null;
+  /** What is missing on the server before any email can be sent, if anything. */
+  mailProblem: string | null;
   problem: string | null;
 }) {
   const [all, setAll] = useState(initial);
   const [tab, setTab] = useState<Kind>("mentor");
+  // The outbox is a second view of the projects: their decision emails, waiting to go.
+  const [onOutbox, setOnOutbox] = useState(false);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [newestFirst, setNewestFirst] = useState(true);
@@ -67,31 +76,38 @@ export default function Dashboard({
 
   async function patch(id: string, change: EntryPatch) {
     const before = all;
+    const { approved, ...shown } = change;
     setAll((prev) => ({
       ...prev,
-      [tab]: prev[tab].map((e) => (e.id === id ? { ...e, ...change } : e)),
+      [tab]: prev[tab].map((e) => (e.id === id ? { ...e, ...shown } : e)),
     }));
     try {
       const response = await fetch(`${BASE_PATH}/api/admin/applications/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: tab, ...change }),
+        body: JSON.stringify({ kind: tab, ...shown, ...(approved !== undefined && { approved }) }),
       });
-      if (!response.ok) throw new Error();
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error);
+      // The server says whether the email is still approved: an edit withdraws it.
+      setAll((prev) => ({
+        ...prev,
+        [tab]: prev[tab].map((e) =>
+          e.id === id
+            ? { ...e, approvedAt: result.approvedAt ?? null, ...(approved && { mailError: null }) }
+            : e,
+        ),
+      }));
       return true;
-    } catch {
+    } catch (error) {
       setAll(before);
-      setToast("That change did not save. It has been undone.");
+      setToast(
+        (error instanceof Error && error.message) ||
+          "That change did not save. It has been undone.",
+      );
       setTimeout(() => setToast(null), 4000);
       return false;
     }
-  }
-
-  function markSent(id: string, decisionSent: NonNullable<Entry["decisionSent"]>) {
-    setAll((prev) => ({
-      ...prev,
-      [tab]: prev[tab].map((e) => (e.id === id ? { ...e, decisionSent } : e)),
-    }));
   }
 
   useEffect(() => {
@@ -102,7 +118,7 @@ export default function Dashboard({
         else setSelected(null);
         return;
       }
-      if (typing || event.metaKey || event.ctrlKey) return;
+      if (typing || event.metaKey || event.ctrlKey || onOutbox) return;
       if (event.key === "/") {
         event.preventDefault();
         searchRef.current?.focus();
@@ -118,7 +134,7 @@ export default function Dashboard({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [visible, selected]);
+  }, [visible, selected, onOutbox]);
 
   function exportCsv() {
     const keys = Array.from(new Set(entries.flatMap((e) => Object.keys(e.fields))));
@@ -166,8 +182,9 @@ export default function Dashboard({
             <button
               key={k}
               role="tab"
-              aria-selected={tab === k}
+              aria-selected={!onOutbox && tab === k}
               onClick={() => {
+                setOnOutbox(false);
                 setTab(k);
                 setStatus(null);
                 setSelected(null);
@@ -177,6 +194,19 @@ export default function Dashboard({
               <span>{all[k].length}</span>
             </button>
           ))}
+          <button
+            role="tab"
+            aria-selected={onOutbox}
+            onClick={() => {
+              setOnOutbox(true);
+              setTab("mentor");
+              setStatus(null);
+              setSelected(null);
+            }}
+          >
+            Outbox
+            <span>{all.mentor.filter((e) => e.approvedAt).length}</span>
+          </button>
         </div>
         <div className="flex items-center gap-2">
           <button type="button" className="adm-btn" onClick={exportCsv} disabled={!entries.length}>
@@ -190,7 +220,18 @@ export default function Dashboard({
         </div>
       </header>
 
-      <main className="adm-main">
+      {onOutbox && (
+        <Outbox
+          entries={all.mentor}
+          initialSendAt={sendAt}
+          mailProblem={mailProblem}
+          selected={selected}
+          onOpen={setSelected}
+          onApprove={(id, approved) => patch(id, { approved })}
+          onEntries={(mentor) => setAll((prev) => ({ ...prev, mentor }))}
+        />
+      )}
+      <main className="adm-main" hidden={onOutbox}>
         {problem && <p className="adm-problem">{problem}</p>}
 
         <section className="adm-stats">
@@ -324,7 +365,6 @@ export default function Dashboard({
           entry={current}
           onClose={() => setSelected(null)}
           onPatch={patch}
-          onSent={markSent}
           discordInvite={discordInvite}
         />
       )}
