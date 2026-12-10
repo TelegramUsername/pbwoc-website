@@ -735,6 +735,37 @@
   color: #ffb3a6;
 }
 
+/* The note, the email and the send button, as one box in the drawer. */
+.adm-mailbox {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+
+.adm-mailbox .adm-mail-meta {
+  grid-template-columns: 6.5rem 1fr;
+  margin-top: 0.6rem;
+  padding: 0 0 0.8rem;
+}
+
+.adm-mailbox .adm-mail-body {
+  margin: 0.8rem 0 0;
+  padding: 1rem 1.1rem;
+}
+
+.adm-mailbox .adm-warn {
+  margin: 0;
+}
+
+.adm-mailbox-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+}
+
 @keyframes modal-in {
   from {
     opacity: 0;

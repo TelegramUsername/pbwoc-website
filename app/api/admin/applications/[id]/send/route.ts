@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { decisionEmail, isDecision } from "@/content/emails";
+import { decisionEmail, isDecision, isDiscordInvite } from "@/content/emails";
 import { isAdmin } from "@/lib/auth";
 import { mailConfigured, sendDecisionMail } from "@/lib/mail";
 import { db } from "@/lib/mongo";
@@ -43,6 +43,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
   if (!mailConfigured()) return refuse("Mail is not set up on the server.", 503);
 
+  // An acceptance carries the maintainers' Discord invite, and does not go out without it.
+  const discordInvite = process.env.MAINTAINER_DISCORD_INVITE;
+  if (status === "accepted" && !isDiscordInvite(discordInvite)) {
+    return refuse("MAINTAINER_DISCORD_INVITE is not set on the server. Nothing was sent.", 503);
+  }
+
   try {
     await sendDecisionMail(
       to,
@@ -50,6 +56,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         name: String(entry.name ?? ""),
         project: String(entry.projectName ?? ""),
         feedback,
+        discordInvite,
       }),
     );
   } catch (err) {

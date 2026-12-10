@@ -15,8 +15,10 @@ import { BASE_PATH } from "@/content/site";
 export default function Dashboard({
   initial,
   problem,
+  discordInvite,
 }: {
   initial: Record<Kind, Entry[]>;
+  discordInvite: string | null;
   problem: string | null;
 }) {
   const [all, setAll] = useState(initial);
@@ -323,6 +325,7 @@ export default function Dashboard({
           onClose={() => setSelected(null)}
           onPatch={patch}
           onSent={markSent}
+          discordInvite={discordInvite}
         />
       )}
       {toast && (
