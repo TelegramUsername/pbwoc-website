@@ -39,7 +39,7 @@ const signInBlock = (project: string, link: string) => `Sign in to the PBWoC sit
 
 ${link}
 
-The link is yours alone and works for 14 days. Once you are in, you can tell people applying to ${project} what you want from them.`;
+Use the email address this was sent to when you sign in, or the site will not know the project is yours. The link is yours alone and works for 14 days. Once you are in, you can tell people applying to ${project} what you want from them.`;
 
 const SIGN_OFF = `The PBWoC team
 Point Blank

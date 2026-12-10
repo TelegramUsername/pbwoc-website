@@ -383,7 +383,7 @@ export default function ProfileSetup({
             <p className="field-label">Résumé</p>
             <p className="field-hint">
               Uploaded once, and shown to the maintainers of the projects you apply to. A PDF or a
-              document, up to 2 MB.
+              document, up to 1 MB.
             </p>
             <div className="profile-resume" id="profile-resume" tabIndex={-1}>
               <FileField

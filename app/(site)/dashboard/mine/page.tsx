@@ -39,7 +39,7 @@ export default async function MyProjects() {
         {open ? (
           <>
             Upload what each maintainer asks for by <b>{dayOf("contributions", "end")}</b>. You can
-            replace a file as often as you like until then. {ACCEPTED_WORDS}, up to 2 MB each.{" "}
+            replace a file as often as you like until then. {ACCEPTED_WORDS}, up to 1 MB each.{" "}
             <Link href="/contributors#proposal">How to write a proposal</Link>
           </>
         ) : (

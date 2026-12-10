@@ -63,8 +63,8 @@ export const DEFAULT_DOCUMENTS = DOCUMENT_PRESETS.slice(0, 1);
 /** What an application remembers about an uploaded file. */
 export type StoredFile = { id: string; name: string; size: number; type: string; at: Date };
 
-export const MAX_FILE_BYTES = 2 * 1024 * 1024;
-export const TOO_BIG = "That file is larger than 2 MB. Export it smaller and try again.";
+export const MAX_FILE_BYTES = 1024 * 1024;
+export const TOO_BIG = "That file is larger than 1 MB. Export it smaller and try again.";
 
 export const EXTENSIONS = ["pdf", "docx", "doc", "odt", "rtf", "txt", "md"];
 export const ACCEPTED = EXTENSIONS.map((ext) => `.${ext}`).join(",");

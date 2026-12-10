@@ -1324,10 +1324,10 @@ try {
 
   // Too many attempts. Last, because it uses up this network's allowance for the hour.
   let limited = 0;
-  for (let i = 0; i < 24; i++)
+  for (let i = 0; i < 412; i++)
     limited +=
       (await call("/api/session", { method: "POST", body: { idToken: "x" } })).status === 429;
-  assert.ok(limited >= 1 && limited <= 8, "sign-in attempts are capped per network");
+  assert.ok(limited >= 1 && limited <= 40, "sign-in attempts are capped per network");
 
   console.log(
     "ok: signed-out redirects, token checks, sessions, profile, GitHub rules, redirects, sign out, the sign-in switch, header, rate limit",

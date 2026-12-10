@@ -6,7 +6,7 @@ import { db } from "@/lib/mongo";
  * Files share a database cluster with other Point Blank sites. Past this total, uploads
  * are refused, so they can never fill it.
  */
-const MAX_TOTAL_BYTES = 300 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 420 * 1024 * 1024;
 
 const startsWith = (bytes: Uint8Array, ...head: number[]) =>
   head.every((byte, i) => bytes[i] === byte);
