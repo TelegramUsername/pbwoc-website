@@ -5,7 +5,12 @@ import Link from "@/components/Link";
 import { dayOf } from "@/content/timeline";
 import { isMaintainer, requireMember } from "@/lib/account/users";
 import { applicationsOf } from "@/lib/applications";
-import { applicationsOpen, MAX_APPLICATIONS, projectsVisible } from "@/lib/program";
+import {
+  applicationsNotYet,
+  applicationsOpen,
+  MAX_APPLICATIONS,
+  projectsVisible,
+} from "@/lib/program";
 import { listProjects } from "@/lib/projects";
 
 /** The Projects tab: every project taking part, and a way to apply to each. */
@@ -37,7 +42,9 @@ export default async function DashboardProjects() {
       <p className="dash-lead">
         {open
           ? `You have applied to ${mine.length} of the ${MAX_APPLICATIONS} projects you can. Everything a project asks for is due by ${dayOf("contributions", "end")}.`
-          : "Applications are closed. The contribution window has ended."}
+          : applicationsNotYet()
+            ? "Read the projects now. Applying opens with the contribution window, at noon on 14 December, India time."
+            : "Applications are closed. The contribution window has ended."}
       </p>
       {projects.length === 0 && <p className="dash-empty">No projects have been listed yet.</p>}
       <div className="projects">

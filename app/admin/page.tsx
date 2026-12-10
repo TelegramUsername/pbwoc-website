@@ -3,6 +3,7 @@ import { isDiscordInvite } from "@/content/emails";
 import { isAdmin } from "@/lib/auth";
 import { loadEntries } from "@/lib/admin-data";
 import { loadPeople, type Person } from "@/lib/admin-people";
+import { sendTime, serverNotReady } from "@/lib/outbox";
 import { KINDS, type Entry, type Kind } from "@/lib/statuses";
 import { lastCollection, type Collection } from "@/lib/monitor";
 import { mongoConfigured } from "@/lib/mongo";
@@ -17,6 +18,7 @@ export default async function AdminPage() {
   let people: Person[] = [];
   let collection: Collection = null;
   let problem: string | null = null;
+  let sendAt: string | null = null;
 
   if (!mongoConfigured()) {
     problem = "MONGODB_URI is not set, so there is nothing to read.";
@@ -29,6 +31,7 @@ export default async function AdminPage() {
       ]);
       people = accounts;
       collection = collected;
+      sendAt = (await sendTime())?.toISOString() ?? null;
       entries = Object.fromEntries(KINDS.map((kind, i) => [kind, loaded[i]])) as typeof entries;
     } catch (err) {
       console.error("[pbwoc] admin could not read the database", err);
@@ -45,6 +48,8 @@ export default async function AdminPage() {
       collection={collection}
       problem={problem}
       discordInvite={isDiscordInvite(invite) ? invite : null}
+      sendAt={sendAt}
+      mailProblem={serverNotReady()}
     />
   );
 }

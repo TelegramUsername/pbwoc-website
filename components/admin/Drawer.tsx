@@ -41,19 +41,23 @@ function Linked({ text }: { text: string }) {
   );
 }
 
-export type EntryPatch = { status?: string; notes?: string; feedback?: string };
+export type EntryPatch = {
+  status?: string;
+  notes?: string;
+  feedback?: string;
+  /** Approves the decision email as it stands, or withdraws the approval. */
+  approved?: boolean;
+};
 
 export default function Drawer({
   entry,
   onClose,
   onPatch,
-  onSent,
   discordInvite,
 }: {
   entry: Entry;
   onClose: () => void;
   onPatch: (id: string, patch: EntryPatch) => Promise<boolean>;
-  onSent: (id: string, decisionSent: NonNullable<Entry["decisionSent"]>) => void;
   discordInvite: string | null;
 }) {
   const [check, setCheck] = useState<Row[] | "loading" | string | null>(null);
@@ -164,8 +168,7 @@ export default function Drawer({
           <MailBox
             entry={entry}
             discordInvite={discordInvite}
-            onSaveFeedback={(feedback) => onPatch(entry.id, { feedback })}
-            onSent={onSent}
+            onPatch={(change) => onPatch(entry.id, change)}
           />
         )}
 

@@ -4,32 +4,30 @@ import { useState } from "react";
 import { decisionEmail, isDecision } from "@/content/emails";
 import { BASE_PATH, NOREPLY_EMAIL } from "@/content/site";
 import type { Entry } from "@/lib/statuses";
+import type { EntryPatch } from "./Drawer";
 import { ago, cap } from "./format";
 
 type Props = {
   entry: Entry;
   /** The maintainers' Discord invite as the server has it, or null if it is not set. */
   discordInvite: string | null;
-  onSaveFeedback: (feedback: string) => Promise<boolean>;
-  onSent: (id: string, decisionSent: NonNullable<Entry["decisionSent"]>) => void;
+  onPatch: (change: EntryPatch) => Promise<boolean>;
 };
 
 /**
  * Everything about writing to the applicant, in one place: the reviewer's note, the whole
- * email as it will arrive with that note in it, and the button that sends it.
+ * email as it will arrive with that note in it, and the approval. Nothing is sent from
+ * here. An approved email waits in the outbox and goes out with the others.
  */
-export default function MailBox({ entry, discordInvite, onSaveFeedback, onSent }: Props) {
+export default function MailBox({ entry, discordInvite, onPatch }: Props) {
   const [feedback, setFeedback] = useState(entry.feedback);
-  const [state, setState] = useState<"idle" | "saving" | "sending" | "inviting">("idle");
-  const [note, setNote] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  // A second email to someone already written to takes a second press.
-  const [again, setAgain] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [link, setLink] = useState<string | null>(null);
 
   const sent = entry.decisionSent;
   const decision = isDecision(entry.status) ? entry.status : null;
   const dirty = feedback !== entry.feedback;
-  const busy = state !== "idle";
+  const approved = Boolean(entry.approvedAt) && !dirty;
 
   if (!decision) {
     return (
@@ -59,75 +57,49 @@ export default function MailBox({ entry, discordInvite, onSaveFeedback, onSent }
   const blocker =
     decision === "rejected" && !feedback.trim()
       ? "A rejection always goes out with feedback. Write some above."
-      : decision === "accepted" && !discordInvite
-        ? "MAINTAINER_DISCORD_INVITE is not set on the server, so the acceptance cannot be sent yet."
-        : null;
+      : null;
 
-  async function save() {
-    setState("saving");
-    setError(null);
-    const ok = await onSaveFeedback(feedback);
-    setState("idle");
-    setNote(ok ? "Note saved. Nothing has been sent." : null);
-    if (!ok) setError("The note did not save. Try again.");
-    return ok;
-  }
-
-  async function send() {
-    if (sent && !again) return setAgain(true);
-    setError(null);
-    setNote(null);
-    // The server builds the email from the saved note, so it is saved first.
-    if (dirty && !(await save())) return;
-    setState("sending");
-    try {
-      const response = await fetch(`${BASE_PATH}/api/admin/applications/${entry.id}/send`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ again: Boolean(sent) }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error ?? "That did not send.");
-      onSent(entry.id, payload.decisionSent);
-      setNote(`Sent to ${entry.fields.email}.`);
-      setAgain(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "That did not send.");
-    } finally {
-      setState("idle");
-    }
+  async function run(change: EntryPatch) {
+    setBusy(true);
+    await onPatch(change);
+    setBusy(false);
   }
 
   /** Sends only the sign-in link, for a maintainer who lost the acceptance email or let it lapse. */
   async function resendLink() {
-    setState("inviting");
-    setError(null);
-    setNote(null);
+    setBusy(true);
     try {
       const response = await fetch(`${BASE_PATH}/api/admin/applications/${entry.id}/invite`, {
         method: "POST",
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error ?? "That did not go through.");
-      setNote(`A fresh sign-in link was sent to ${entry.fields.email}.`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "That did not go through.");
-    } finally {
-      setState("idle");
+      setLink(
+        response.ok
+          ? `A fresh sign-in link was sent to ${entry.fields.email}.`
+          : (payload.error ?? "That did not go through."),
+      );
+    } catch {
+      setLink("That did not go through.");
     }
+    setBusy(false);
   }
 
   const acceptedAt = sent?.status === "accepted" ? sent.at : null;
   const linkSentAt = [entry.invitedAt, acceptedAt].filter(Boolean).sort().pop() ?? null;
 
   return (
-    <div className="adm-mailbox">
+    <div className="adm-mailbox" data-approved={approved || undefined}>
       <div>
         <p className="adm-label">{decision === "accepted" ? "Acceptance" : "Rejection"} email</p>
         {sent && (
           <p className="adm-sent mt-2">
             {cap(sent.status)} email sent to {sent.to}, {ago(sent.at)}.
             {sent.status !== entry.status && " The status has changed since."}
+          </p>
+        )}
+        {entry.mailError && (
+          <p className="adm-warn mt-2" role="alert">
+            The last attempt did not go through. {entry.mailError}
           </p>
         )}
       </div>
@@ -146,11 +118,7 @@ export default function MailBox({ entry, discordInvite, onSaveFeedback, onSent }
           className="adm-input mt-2"
           rows={5}
           value={feedback}
-          onChange={(event) => {
-            setFeedback(event.target.value);
-            setNote(null);
-            setAgain(false);
-          }}
+          onChange={(event) => setFeedback(event.target.value)}
         />
       </div>
 
@@ -170,47 +138,60 @@ export default function MailBox({ entry, discordInvite, onSaveFeedback, onSent }
       </div>
 
       {blocker && <p className="adm-dim">{blocker}</p>}
-      {again && sent && (
-        <p className="adm-warn">
-          They were already sent a {sent.status} email {ago(sent.at)}. Sending now puts a second
-          email in their inbox. Press again to go ahead.
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="adm-warn">
-          {error}
+      {sent && !approved && (
+        <p className="adm-dim">
+          They have already been emailed. Approving this puts a second email in the outbox.
         </p>
       )}
 
       <div className="adm-mailbox-actions">
-        <button
-          type="button"
-          className="btn btn-green"
-          onClick={send}
-          disabled={busy || Boolean(blocker)}
-        >
-          {state === "sending"
-            ? "Sending"
-            : again
-              ? "Yes, send it again"
-              : sent
-                ? "Send again"
-                : `Send to ${entry.fields.email}`}
-        </button>
-        <button type="button" className="adm-btn" onClick={save} disabled={busy || !dirty}>
-          {state === "saving" ? "Saving" : "Save the note for later"}
-        </button>
-        <span className="adm-dim" aria-live="polite">
-          {note ?? (dirty ? "Note not saved yet." : "")}
-        </span>
+        {approved ? (
+          <>
+            <span className="adm-tag" data-tone="good">
+              Approved {ago(entry.approvedAt!)}
+            </span>
+            <button
+              type="button"
+              className="adm-btn"
+              disabled={busy}
+              onClick={() => run({ approved: false })}
+            >
+              Withdraw approval
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="btn btn-green"
+              disabled={busy || Boolean(blocker)}
+              onClick={() => run({ feedback, approved: true })}
+            >
+              Approve this email
+            </button>
+            <button
+              type="button"
+              className="adm-btn"
+              disabled={busy || !dirty}
+              onClick={() => run({ feedback })}
+            >
+              Save the note only
+            </button>
+          </>
+        )}
       </div>
-
-      {decision === "accepted" && acceptedAt && (
+      <p className="adm-dim">
+        {approved
+          ? "It is in the outbox and goes out at the time set there. Editing the note or the decision withdraws the approval."
+          : dirty
+            ? "Not saved yet. Nothing is sent from here: approved emails go out together from the outbox."
+            : "Nothing is sent from here: approved emails go out together from the outbox."}
+      </p>
+      {decision === "accepted" && linkSentAt && (
         <p className="adm-dim adm-mailbox-link">
-          Their sign-in link was last emailed {linkSentAt ? ago(linkSentAt) : "with the acceptance"}
-          . It works for 14 days.{" "}
+          {link ?? `Their sign-in link was last emailed ${ago(linkSentAt)}. It works for 14 days.`}{" "}
           <button type="button" onClick={resendLink} disabled={busy}>
-            {state === "inviting" ? "Sending" : "Send only the sign-in link again"}
+            Send only the sign-in link again
           </button>
         </p>
       )}

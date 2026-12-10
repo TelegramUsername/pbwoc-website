@@ -20,6 +20,10 @@ export type Entry = {
   decisionSent: { status: string; at: string; to: string } | null;
   /** When the maintainer was last emailed a link to sign in, if ever. */
   invitedAt: string | null;
+  /** When a reviewer approved the decision email as it stands. It waits in the outbox. */
+  approvedAt: string | null;
+  /** Why the last attempt to send it did not go through. */
+  mailError: string | null;
   submittedAt: string;
   fields: Record<string, string>;
 };

@@ -3,7 +3,7 @@ import { isMaintainer, profileDone, type User } from "@/lib/account/users";
 import type { ProjectDocument, StoredFile } from "@/lib/file-rules";
 import { deleteFile, saveFile } from "@/lib/files";
 import { db } from "@/lib/mongo";
-import { applicationsOpen, MAX_APPLICATIONS } from "@/lib/program";
+import { applicationsNotYet, applicationsOpen, MAX_APPLICATIONS } from "@/lib/program";
 import { findProject, projectsOf, readDocuments, storeDocuments } from "@/lib/projects";
 
 /** One contributor's application to one project. */
@@ -41,6 +41,9 @@ export async function applicationsOf(uid: string): Promise<Application[]> {
 export async function apply(user: User, projectId: unknown): Promise<Result> {
   if (!profileDone(user)) return refuse(409, "Finish your profile first.");
   if (isMaintainer(user)) return refuse(403, "Maintainers do not apply to projects.");
+  if (applicationsNotYet()) {
+    return refuse(409, "Applying opens with the contribution window, at noon on 14 December.");
+  }
   if (!applicationsOpen()) return refuse(409, CLOSED);
   const project = typeof projectId === "string" ? await findProject(projectId) : null;
   if (!project) return refuse(404, "That project is not taking part.");

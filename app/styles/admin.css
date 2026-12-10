@@ -743,6 +743,8 @@
   opacity: 0.6;
 }
 
+/* Outbox */
+
 .adm-tag {
   display: inline-block;
   padding: 0.2rem 0.55rem;
@@ -876,6 +878,54 @@
 .adm-btn-danger {
   border-color: rgba(255, 106, 85, 0.55);
   color: #ffb3a6;
+}
+
+.adm-send {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  padding: 1.4rem 1.5rem;
+}
+
+@media (min-width: 800px) {
+  .adm-send {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+}
+
+.adm-clock {
+  margin-block: 0.4rem 0.5rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-green);
+}
+
+.adm-clock-off {
+  color: var(--color-mist-4);
+}
+
+.adm-send-controls {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.adm-send-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.adm-send-row .adm-input {
+  width: auto;
+  flex: 1 1 13rem;
+  color-scheme: dark;
+}
+
+.adm-mailbox[data-approved] {
+  border-color: rgba(184, 255, 158, 0.4);
 }
 
 /* The note, the email and the send button, as one box in the drawer. */

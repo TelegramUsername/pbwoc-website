@@ -5,8 +5,8 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta("/maintainers");
 
-// The call to action changes when registration closes, so the page is rebuilt hourly.
-export const revalidate = 3600;
+// The call to action changes when registration closes, so the page is rebuilt every minute.
+export const revalidate = 60;
 
 export default function MaintainersPage() {
   return (

@@ -17,8 +17,8 @@ export const metadata = pageMeta("/");
 const v = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
 // The hero line, the projects and the closing call change with the program's dates, so the
-// page is rebuilt hourly and not once.
-export const revalidate = 3600;
+// page is rebuilt every minute and not once.
+export const revalidate = 60;
 
 /** How many projects the home page shows before sending people to the full list. */
 const SHOWN = 12;

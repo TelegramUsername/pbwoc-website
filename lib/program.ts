@@ -24,9 +24,16 @@ export const registrationOpen = () => !PREVIEW && Date.now() <= edge("closes", "
 /** The selected projects are public from the day they are announced. */
 export const projectsVisible = () => PREVIEW || Date.now() >= edge("announced", "start");
 
-/** Applying, withdrawing and editing a proposal all stop when the contribution window ends. */
+/**
+ * Applying, withdrawing and editing a proposal happen inside the contribution window. The
+ * projects are out some hours before it opens, to be read first.
+ */
 export const applicationsOpen = () =>
-  projectsVisible() && (PREVIEW || Date.now() <= edge("contributions", "end"));
+  PREVIEW ||
+  (Date.now() >= edge("contributions", "start") && Date.now() <= edge("contributions", "end"));
+
+/** True in the hours between the projects coming out and the contribution window opening. */
+export const applicationsNotYet = () => !PREVIEW && Date.now() < edge("contributions", "start");
 
 /** Contributors see who was selected from the day it is announced, not while maintainers decide. */
 export const selectionsVisible = () => PREVIEW || Date.now() >= edge("selected", "start");
