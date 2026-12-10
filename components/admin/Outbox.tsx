@@ -95,6 +95,9 @@ export default function Outbox({
   );
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
+  // The rows whose approval is on its way to the server.
+  const [pending, setPending] = useState<string[]>([]);
+  const [allProgress, setAllProgress] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [confirmNow, setConfirmNow] = useState(false);
@@ -176,9 +179,20 @@ export default function Outbox({
     if (due && waiting > 0 && !mailProblem) run();
   }, [due, waiting, mailProblem, run]);
 
+  async function approve(id: string, approved: boolean) {
+    setPending((ids) => [...ids, id]);
+    await onApprove(id, approved);
+    setPending((ids) => ids.filter((other) => other !== id));
+  }
+
   async function approveAll() {
     setBusy(true);
-    for (const entry of ready) await onApprove(entry.id, true);
+    const todo = ready;
+    for (const [i, entry] of todo.entries()) {
+      setAllProgress(`Approving ${i + 1} of ${todo.length}…`);
+      await approve(entry.id, true);
+    }
+    setAllProgress(null);
     setBusy(false);
   }
 
@@ -313,7 +327,7 @@ export default function Outbox({
             disabled={busy || running || !ready.length}
             onClick={approveAll}
           >
-            Approve all {ready.length} that are ready
+            {allProgress ?? `Approve all ${ready.length} that are ready`}
           </button>
         </div>
         {decided.length === 0 ? (
@@ -364,13 +378,19 @@ export default function Outbox({
                           <button
                             type="button"
                             className="adm-btn"
-                            disabled={busy || running}
+                            disabled={busy || running || pending.includes(entry.id)}
                             onClick={(event) => {
                               event.stopPropagation();
-                              onApprove(entry.id, state === "draft");
+                              approve(entry.id, state === "draft");
                             }}
                           >
-                            {state === "draft" ? "Approve" : "Withdraw"}
+                            {pending.includes(entry.id)
+                              ? state === "draft"
+                                ? "Approving…"
+                                : "Withdrawing…"
+                              : state === "draft"
+                                ? "Approve"
+                                : "Withdraw"}
                           </button>
                         )}
                       </td>

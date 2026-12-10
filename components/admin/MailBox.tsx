@@ -21,7 +21,9 @@ type Props = {
  */
 export default function MailBox({ entry, discordInvite, onPatch }: Props) {
   const [feedback, setFeedback] = useState(entry.feedback);
-  const [busy, setBusy] = useState(false);
+  // Which button is working, so it can say so while the server answers.
+  const [doing, setDoing] = useState<"approve" | "withdraw" | "save" | "link" | null>(null);
+  const busy = doing !== null;
   const [link, setLink] = useState<string | null>(null);
 
   const sent = entry.decisionSent;
@@ -59,15 +61,15 @@ export default function MailBox({ entry, discordInvite, onPatch }: Props) {
       ? "A rejection always goes out with feedback. Write some above."
       : null;
 
-  async function run(change: EntryPatch) {
-    setBusy(true);
+  async function run(what: NonNullable<typeof doing>, change: EntryPatch) {
+    setDoing(what);
     await onPatch(change);
-    setBusy(false);
+    setDoing(null);
   }
 
   /** Sends only the sign-in link, for a maintainer who lost the acceptance email or let it lapse. */
   async function resendLink() {
-    setBusy(true);
+    setDoing("link");
     try {
       const response = await fetch(`${BASE_PATH}/api/admin/applications/${entry.id}/invite`, {
         method: "POST",
@@ -81,7 +83,7 @@ export default function MailBox({ entry, discordInvite, onPatch }: Props) {
     } catch {
       setLink("That did not go through.");
     }
-    setBusy(false);
+    setDoing(null);
   }
 
   const acceptedAt = sent?.status === "accepted" ? sent.at : null;
@@ -154,9 +156,9 @@ export default function MailBox({ entry, discordInvite, onPatch }: Props) {
               type="button"
               className="adm-btn"
               disabled={busy}
-              onClick={() => run({ approved: false })}
+              onClick={() => run("withdraw", { approved: false })}
             >
-              Withdraw approval
+              {doing === "withdraw" ? "Withdrawing…" : "Withdraw approval"}
             </button>
           </>
         ) : (
@@ -165,17 +167,17 @@ export default function MailBox({ entry, discordInvite, onPatch }: Props) {
               type="button"
               className="btn btn-green"
               disabled={busy || Boolean(blocker)}
-              onClick={() => run({ feedback, approved: true })}
+              onClick={() => run("approve", { feedback, approved: true })}
             >
-              Approve this email
+              {doing === "approve" ? "Approving…" : "Approve this email"}
             </button>
             <button
               type="button"
               className="adm-btn"
               disabled={busy || !dirty}
-              onClick={() => run({ feedback })}
+              onClick={() => run("save", { feedback })}
             >
-              Save the note only
+              {doing === "save" ? "Saving…" : "Save the note only"}
             </button>
           </>
         )}
@@ -191,7 +193,7 @@ export default function MailBox({ entry, discordInvite, onPatch }: Props) {
         <p className="adm-dim adm-mailbox-link">
           {link ?? `Their sign-in link was last emailed ${ago(linkSentAt)}. It works for 14 days.`}{" "}
           <button type="button" onClick={resendLink} disabled={busy}>
-            Send only the sign-in link again
+            {doing === "link" ? "Sending…" : "Send only the sign-in link again"}
           </button>
         </p>
       )}
