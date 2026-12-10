@@ -29,9 +29,6 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/register" className="btn btn-green">
-            Register
-          </Link>
           <MobileNav links={links} />
         </div>
       </div>
