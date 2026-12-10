@@ -36,19 +36,17 @@ const templates: Record<Decision, (d: Details) => { subject: string; body: strin
     subject: `${project} is in PBWoC`,
     body: `Hi ${name},
 
-${project} has been accepted into Point Blank Winter of Code.
+${project} is in. It has been accepted into Point Blank Winter of Code, and we are glad to have you.
+${feedback ? `\nA note from us:\n\n${feedback}\n` : ""}
+The projects go public on 14 December, and ${project} will be on the list. We will write again before then with your sign-in details.
 
-A person on the organising team read your registration and checked the project against the bar we publish. It cleared.
-${feedback ? `\nA note from the reviewer:\n\n${feedback}\n` : ""}
-What happens next: the project list is published once, on a single day, and ${project} will be on it. Before then we will send you your credentials and the dates for the program.
-
-Until then, join the other maintainers and the organisers on the PBWoC Discord server:
+Until then, come and join us on the PBWoC Discord server:
 
 ${discordInvite ?? DISCORD_INVITE_PLACEHOLDER}
 
-This link gives you the maintainer role as you join, so it is for maintainers only. Please do not share it with anyone, including contributors to your project.
+This link gives you the maintainer role, so please keep it to yourself.
 
-If something about the project changes in the meantime, reply to this email.`,
+If anything about the project changes, just reply to this email.`,
   }),
 
   rejected: ({ name, project, feedback }) => ({
