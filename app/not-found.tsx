@@ -24,9 +24,6 @@ export default function NotFound() {
                 <Link href="/" className="btn btn-solid btn-lg">
                   Back to the start
                 </Link>
-                <Link href="/register" className="btn btn-line btn-lg">
-                  Register
-                </Link>
               </div>
             </div>
             <div className="min-w-0">
