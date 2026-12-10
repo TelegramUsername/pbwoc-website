@@ -30,10 +30,7 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <AccountLink className="nav-link mr-3 hidden md:inline" />
-          <Link href="/register" className="btn btn-green">
-            Register
-          </Link>
+          <AccountLink className="nav-link hidden md:inline" />
           <MobileNav links={links} />
         </div>
       </div>

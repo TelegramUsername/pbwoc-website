@@ -900,7 +900,7 @@ try {
       "but not the résumé of someone who has not applied to them",
     );
     assert.match(
-      (await (await call("/projects")).text()).replace(/<!-- -->/g, ""),
+      (await (await call("/dashboard", { cookie })).text()).replace(/<!-- -->/g, ""),
       /Asks for proposal</,
       "a project asks only for a proposal unless its maintainer says otherwise",
     );

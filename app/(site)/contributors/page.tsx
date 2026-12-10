@@ -6,8 +6,8 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta("/contributors");
 
-// The call to action changes the day the projects are announced, so the page is rebuilt hourly.
-export const revalidate = 3600;
+// The call to action changes the day the projects are announced, so the page is rebuilt every minute.
+export const revalidate = 60;
 
 export default function ContributorsPage() {
   return (

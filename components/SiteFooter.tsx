@@ -5,7 +5,6 @@ import { CONTACT_EMAIL, DISCLAIMER, ORG_URL } from "@/content/site";
 const links = [
   { href: "/maintainers", label: "For maintainers" },
   { href: "/contributors", label: "For contributors" },
-  { href: "/register", label: "Register" },
   { href: "/rules", label: "Rules" },
   { href: "/help", label: "Help" },
   { href: "/terms", label: "Terms" },
