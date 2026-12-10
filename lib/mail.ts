@@ -8,6 +8,8 @@ export function mailConfigured(): boolean {
 
 /** Opens a connection signed in as one mailbox. The server only lets a mailbox send as itself. */
 async function transport(user: string, pass: string) {
+  // For trying the sending flow on a test deployment: the message is built and dropped.
+  if (process.env.MAIL_DRY_RUN === "1") return nodemailer.createTransport({ jsonTransport: true });
   const host = process.env.SMTP_HOST!;
   const port = Number(process.env.SMTP_PORT ?? 465);
   // Resolved through the operating system instead of nodemailer's own resolver, which
