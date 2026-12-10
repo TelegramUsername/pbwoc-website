@@ -21,7 +21,9 @@ type Props = {
  */
 export default function MailBox({ entry, discordInvite, onPatch }: Props) {
   const [feedback, setFeedback] = useState(entry.feedback);
-  const [busy, setBusy] = useState(false);
+  // Which button is working, so it can say so while the server answers.
+  const [doing, setDoing] = useState<"approve" | "withdraw" | "save" | null>(null);
+  const busy = doing !== null;
 
   const sent = entry.decisionSent;
   const decision = isDecision(entry.status) ? entry.status : null;
@@ -58,10 +60,10 @@ export default function MailBox({ entry, discordInvite, onPatch }: Props) {
       ? "A rejection always goes out with feedback. Write some above."
       : null;
 
-  async function run(change: EntryPatch) {
-    setBusy(true);
+  async function run(what: NonNullable<typeof doing>, change: EntryPatch) {
+    setDoing(what);
     await onPatch(change);
-    setBusy(false);
+    setDoing(null);
   }
 
   return (
@@ -131,9 +133,9 @@ export default function MailBox({ entry, discordInvite, onPatch }: Props) {
               type="button"
               className="adm-btn"
               disabled={busy}
-              onClick={() => run({ approved: false })}
+              onClick={() => run("withdraw", { approved: false })}
             >
-              Withdraw approval
+              {doing === "withdraw" ? "Withdrawing…" : "Withdraw approval"}
             </button>
           </>
         ) : (
@@ -142,17 +144,17 @@ export default function MailBox({ entry, discordInvite, onPatch }: Props) {
               type="button"
               className="btn btn-green"
               disabled={busy || Boolean(blocker)}
-              onClick={() => run({ feedback, approved: true })}
+              onClick={() => run("approve", { feedback, approved: true })}
             >
-              Approve this email
+              {doing === "approve" ? "Approving…" : "Approve this email"}
             </button>
             <button
               type="button"
               className="adm-btn"
               disabled={busy || !dirty}
-              onClick={() => run({ feedback })}
+              onClick={() => run("save", { feedback })}
             >
-              Save the note only
+              {doing === "save" ? "Saving…" : "Save the note only"}
             </button>
           </>
         )}
