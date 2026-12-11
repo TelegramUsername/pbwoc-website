@@ -31,9 +31,10 @@ export const STAGES: Stage[] = [
   {
     id: "closes",
     title: "Maintainer registration closes",
-    when: "10 Dec",
-    start: "2026-12-10T00:00:00+05:30",
-    end: "2026-12-10T23:59:59+05:30",
+    when: "11 Dec",
+    // Extended by a day. This one is in UTC: it ends at 5:29 am on the 12th in India.
+    start: "2026-12-11T00:00:00Z",
+    end: "2026-12-11T23:59:59Z",
     who: ["maintainers"],
     body: "Maintainer registration closes.",
   },
@@ -99,6 +100,9 @@ const FULL_DAY = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "Asia/Kolkata",
 });
+
+/** How the registration deadline is written wherever it is given to the minute. */
+export const REGISTRATION_CLOSES = "11 December, 11:59 pm UTC";
 
 /** A stage's first or last day written out with its year, as in "10 December 2026". */
 export function dayOf(id: string, edge: "start" | "end" = "start"): string {

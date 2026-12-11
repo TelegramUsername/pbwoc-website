@@ -6,8 +6,9 @@ import Timeline from "@/components/Timeline";
 import Words from "@/components/Words";
 import ProjectLogo from "@/components/account/ProjectLogo";
 import { SO_FAR } from "@/content/home";
+import { REGISTRATION_CLOSES } from "@/content/timeline";
 import { mongoConfigured } from "@/lib/mongo";
-import { projectsVisible } from "@/lib/program";
+import { projectsVisible, registrationOpen } from "@/lib/program";
 import { listProjects, type Project } from "@/lib/projects";
 import { pageMeta } from "@/lib/seo";
 import { programGraph } from "@/lib/structured-data";
@@ -36,6 +37,7 @@ async function announced(): Promise<Project[]> {
 
 export default async function Home() {
   const counted = SO_FAR.projects !== null;
+  const open = registrationOpen();
   const projects = await announced();
 
   return (
@@ -59,14 +61,21 @@ export default async function Home() {
               care about them, and a chance to do some meaningful work together.
             </p>
             <div className="hero-in mt-7 flex flex-wrap gap-3" style={v(14)}>
-              <a href="#why" className="btn btn-solid btn-lg">
+              {(registrationOpen() || projectsVisible()) && (
+                <Link href="/register" className="btn btn-solid btn-lg">
+                  Register
+                </Link>
+              )}
+              <a href="#why" className="btn btn-line btn-lg">
                 Why PBWoC
               </a>
             </div>
             <p className="meta hero-in mt-5" style={v(15)}>
-              {projectsVisible()
-                ? "The projects are out. The contribution window runs until 31 December."
-                : "Maintainer registration has closed. The selected projects are announced on 14 December."}
+              {open
+                ? `Maintainer registration is open until ${REGISTRATION_CLOSES}.`
+                : projectsVisible()
+                  ? "The projects are out. The contribution window runs until 31 December."
+                  : "Maintainer registration has closed. The selected projects are announced on 14 December."}
             </p>
           </div>
           <div className="hero-in min-w-0" style={v(6)}>
@@ -224,12 +233,18 @@ export default async function Home() {
       <section className="on-ink">
         <Reveal className="wrap py-24 sm:py-28">
           <h2 className="display-lg r-wipe" style={{ maxWidth: "22ch" }}>
-            {projects.length
-              ? "The projects are out. Create your account and apply to the ones you want."
-              : "Want to spend the winter on a real project? We will tell you the day it opens."}
+            {open
+              ? "Maintaining an open source project? We would love to have you with us."
+              : projects.length
+                ? "The projects are out. Create your account and apply to the ones you want."
+                : "Want to spend the winter on a real project? We will tell you the day it opens."}
           </h2>
           <div className="r-rise mt-9" style={v(2)}>
-            {projects.length ? (
+            {open ? (
+              <Link href="/apply" className="btn btn-green btn-lg">
+                Register your project
+              </Link>
+            ) : projects.length ? (
               <Link href="/signup" className="btn btn-green btn-lg">
                 Create your account
               </Link>

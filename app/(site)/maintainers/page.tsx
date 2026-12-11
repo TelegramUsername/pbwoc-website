@@ -1,8 +1,13 @@
 import Link from "@/components/Link";
 import PageShell from "@/components/PageShell";
+import { REGISTRATION_CLOSES } from "@/content/timeline";
+import { registrationOpen } from "@/lib/program";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta("/maintainers");
+
+// The call to action changes when registration closes, so the page is rebuilt every minute.
+export const revalidate = 60;
 
 export default function MaintainersPage() {
   return (
@@ -161,15 +166,24 @@ export default function MaintainersPage() {
         </p>
       </section>
 
-      <section className="page-cta">
-        <Link href="/signin" className="btn btn-solid btn-lg">
-          Sign in
-        </Link>
-        <p>
-          Registration for this edition closed on 10 December. Every project that registered gets a
-          reply by email. If yours was accepted, the email has your sign-in link.
-        </p>
-      </section>
+      {registrationOpen() ? (
+        <section className="page-cta">
+          <Link href="/apply" className="btn btn-solid btn-lg">
+            Register your project
+          </Link>
+          <p>Registration closes on {REGISTRATION_CLOSES}.</p>
+        </section>
+      ) : (
+        <section className="page-cta">
+          <Link href="/signin" className="btn btn-solid btn-lg">
+            Sign in
+          </Link>
+          <p>
+            Registration for this edition closed on 11 December. If your project was accepted, sign
+            in to see who applies.
+          </p>
+        </section>
+      )}
     </PageShell>
   );
 }
