@@ -116,6 +116,52 @@ that moves: a still screenshot cannot show a flash between two frames.
 
 `pnpm seed` and `pnpm seed clear` add and remove sample rows for looking at the admin with data.
 
+## Accounts
+
+People sign in with Google or GitHub through Firebase Authentication. Firebase is only used
+for that: the browser gets an ID token, `POST /api/session` checks it against Google's public
+keys and sets our own session cookie, and everything about the person lives in the `users`
+collection. The server holds no Firebase credential, only `SESSION_SECRET`.
+
+`node scripts/e2e-account.mjs <base-url>` covers sessions, the profile, redirects and the
+sign-in page. It cannot press the real Google and GitHub buttons, so it writes a test user's
+session cookie itself; check a real sign-in by hand after changing anything in `lib/account`.
+
+## Profiles
+
+After signing up, a contributor sets up a profile in four steps: who they are, why open
+source and what they like working on, their GitHub account and résumé, and two
+confirmations. Each step is saved as it is finished. A maintainer is asked only for a name,
+a country, GitHub and the confirmations. `lib/profile-rules.ts` says what is required, and
+an account missing any of it is sent through setup again. The same form, on one page, is
+the Account tab.
+
+## Projects and applications
+
+A project is an accepted registration. Contributors apply to up to three from their dashboard
+and upload what each one asks for. A project asks for one to three documents, a proposal
+and a résumé unless its maintainer changes the list and describes them in their own words;
+maintainers see the applicants of the projects registered from
+their own confirmed email, and select from them. `lib/program.ts` holds the dates that open
+and close each step.
+
+Uploads are kept in the same MongoDB cluster, in GridFS (`uploads`). `lib/files.ts` checks each
+one: 2 MB at most, a document format, and contents that match the extension. It also stops
+accepting files past 300 MB in total, because the cluster is shared with other sites.
+
+Maintainer registration closes by date as well: after the deadline the form, the register
+page and the calls to action switch over by themselves.
+
+A test deployment sets `PBWOC_PREVIEW=1`, which shows the site as it is once the projects are
+out (registration closed, every later step open) whatever the date. Set it for the build
+too, or the pages built ahead of time start out as they would be today. It also sets
+`MONGODB_DB` to a staging database. `scripts/seed-preview.mjs` fills that database with sample
+projects. Run the scripts against it the same way:
+
+```sh
+MONGODB_DB=pbwoc_staging node scripts/e2e-account.mjs http://localhost:3000/woc
+```
+
 ## Deploying
 
 The site is hosted on Vercel and served at `pointblank.club/woc`: the Point Blank website

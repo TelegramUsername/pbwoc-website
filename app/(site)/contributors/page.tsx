@@ -1,8 +1,13 @@
 import Link from "@/components/Link";
 import PageShell from "@/components/PageShell";
+import ProposalGuide from "@/components/ProposalGuide";
+import { projectsVisible } from "@/lib/program";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta("/contributors");
+
+// The call to action changes the day the projects are announced, so the page is rebuilt every minute.
+export const revalidate = 60;
 
 export default function ContributorsPage() {
   return (
@@ -39,21 +44,23 @@ export default function ContributorsPage() {
             <b>Explore the projects from 14 December:</b> Take your time, look around and pick one
             or two projects that you actually find interesting. Don&apos;t just pick something
             because you think it will be easy.
+            <Link href="/projects" className="btn btn-line step-link">
+              See the projects
+            </Link>
           </li>
           <li>
             <b>Read the contributing guide:</b> Before jumping into an issue, understand how the
             project works. Go through the documentation and spend some time reading the code.
           </li>
           <li>
-            <b>Start contributing between 14 and 31 December:</b> You can work on code,
-            documentation, tests, reviews or design. We care more about the quality of your
-            contribution than the number of pull requests you open.
+            <b>Start contributing:</b> You can work on code, documentation, tests, reviews or
+            design. We care more about the quality of your contribution than the number of pull
+            requests you open. Maintainers will look at what you have done by 31 December.
           </li>
           <li>
-            <b>Write a short note to the maintainer:</b> Tell them why you want to work on their
-            project and what interests you about it. A few honest lines are enough. It doesn&apos;t
-            have to be a formal proposal. And please, write it yourself rather than asking AI to do
-            it for you.
+            <b>Apply and write your proposal:</b> Sign in, apply to up to three projects from your
+            dashboard, and upload a short proposal for each by 31 December. Tell the maintainer why
+            you want to work on their project and what you would do. There is more on this below.
           </li>
           <li>
             <b>Wait for the maintainer&apos;s decision:</b> Maintainers will select their
@@ -61,6 +68,11 @@ export default function ContributorsPage() {
             and the coding period will continue until 10th February.
           </li>
         </ol>
+      </section>
+
+      <section id="proposal">
+        <h2>Your proposal</h2>
+        <ProposalGuide />
       </section>
 
       <section>
@@ -97,9 +109,15 @@ export default function ContributorsPage() {
       </section>
 
       <section className="page-cta">
-        <Link href="/contribute" className="btn btn-solid btn-lg">
-          Register as a contributor
-        </Link>
+        {projectsVisible() ? (
+          <Link href="/signup" className="btn btn-solid btn-lg">
+            Create your account
+          </Link>
+        ) : (
+          <Link href="/contribute" className="btn btn-solid btn-lg">
+            Tell me when it opens
+          </Link>
+        )}
       </section>
     </PageShell>
   );

@@ -14,6 +14,11 @@ type Details = {
   /** Written by the reviewer. Required for a rejection, optional for an acceptance. */
   feedback: string;
   /**
+   * The maintainer's personal sign-in link, for an acceptance. It is made when the email is
+   * sent, so the preview shows where it will go.
+   */
+  signInLink?: string;
+  /**
    * The invite to the Discord server that gives the maintainer role, for an acceptance. It
    * is kept on the server and out of this repository, so anyone else building the email
    * gets the placeholder.
@@ -21,34 +26,43 @@ type Details = {
   discordInvite?: string | null;
 };
 
+export const SIGN_IN_LINK_PLACEHOLDER =
+  "[their personal sign-in link is added here when the email is sent]";
+
 export const DISCORD_INVITE_PLACEHOLDER = "[the maintainers' Discord invite is added here]";
 
 /** What an invite link has to look like before it is put in an email. */
 export const isDiscordInvite = (value: unknown): value is string =>
   typeof value === "string" && /^https:\/\/discord\.(gg|com\/invite)\/[\w-]{2,64}$/.test(value);
 
+const signInBlock = (project: string, link: string) => `Sign in to the PBWoC site:
+
+${link}
+
+Use the email address this was sent to when you sign in, or the site will not know the project is yours. The link is yours alone and works for 14 days. Once you are in, you can tell people applying to ${project} what you want from them.`;
+
 const SIGN_OFF = `The PBWoC team
 Point Blank
 ${SITE_URL}`;
 
 const templates: Record<Decision, (d: Details) => { subject: string; body: string }> = {
-  accepted: ({ name, project, feedback, discordInvite }) => ({
+  accepted: ({ name, project, feedback, signInLink, discordInvite }) => ({
     subject: `${project} is in PBWoC`,
     body: `Hi ${name},
 
-${project} has been accepted into Point Blank Winter of Code.
+Good news: ${project} is in. Welcome to Point Blank Winter of Code. We read every registration ourselves, and yours was one of the ones that made us say "oh, nice".
+${feedback ? `\nA note from us:\n\n${feedback}\n` : ""}
+The projects go public on 14 December. Two small things before contributors start knocking on your door.
 
-A person on the organising team read your registration and checked the project against the bar we publish. It cleared.
-${feedback ? `\nA note from the reviewer:\n\n${feedback}\n` : ""}
-What happens next: the project list is published once, on a single day, and ${project} will be on it. Before then we will send you your credentials and the dates for the program.
+1. ${signInBlock(project, signInLink ?? SIGN_IN_LINK_PLACEHOLDER)}
 
-Until then, join the other maintainers and the organisers on the PBWoC Discord server:
+2. Join us on Discord:
 
 ${discordInvite ?? DISCORD_INVITE_PLACEHOLDER}
 
-This link gives you the maintainer role as you join, so it is for maintainers only. Please do not share it with anyone, including contributors to your project.
+This link hands the maintainer role to whoever clicks it, so please keep it to yourself. Contributors will find their own way in.
 
-If something about the project changes in the meantime, reply to this email.`,
+That is all. If anything about the project changes, just reply to this email. A human reads it, usually with chai in hand.`,
   }),
 
   rejected: ({ name, project, feedback }) => ({
@@ -72,10 +86,22 @@ export function decisionEmail(decision: Decision, details: Details) {
     name: details.name.trim() || "there",
     project: details.project.trim() || "your project",
     feedback: details.feedback.trim(),
+    signInLink: details.signInLink,
     discordInvite: isDiscordInvite(details.discordInvite) ? details.discordInvite : null,
   };
   const { subject, body } = templates[decision](clean);
   return { subject, text: `${body}\n\n${SIGN_OFF}\n`, replyTo: CONTACT_EMAIL };
+}
+
+/** The sign-in link on its own, for sending again after the acceptance email. */
+export function signInLinkEmail(details: { name: string; project: string; link: string }) {
+  const name = details.name.trim() || "there";
+  const project = details.project.trim() || "your project";
+  return {
+    subject: `Your sign-in link for PBWoC`,
+    text: `Hi ${name},\n\n${signInBlock(project, details.link)}\n\n${SIGN_OFF}\n`,
+    replyTo: CONTACT_EMAIL,
+  };
 }
 
 export function isDecision(status: string): status is Decision {

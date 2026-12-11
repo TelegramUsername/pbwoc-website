@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     );
   }
   try {
-    const result = await runOutbox();
+    const result = await runOutbox(admin ? request.headers.get("origin") : null);
     // An organiser's tab gets the rows back, so what it shows is what happened.
     return NextResponse.json(admin ? { ...result, entries: await loadEntries("mentor") } : result);
   } catch (error) {

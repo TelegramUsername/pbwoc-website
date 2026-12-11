@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { decisionEmail, isDecision } from "@/content/emails";
-import { NOREPLY_EMAIL } from "@/content/site";
+import { BASE_PATH, NOREPLY_EMAIL } from "@/content/site";
 import type { Entry } from "@/lib/statuses";
 import type { EntryPatch } from "./Drawer";
 import { ago, cap } from "./format";
@@ -21,7 +21,10 @@ type Props = {
  */
 export default function MailBox({ entry, discordInvite, onPatch }: Props) {
   const [feedback, setFeedback] = useState(entry.feedback);
-  const [busy, setBusy] = useState(false);
+  // Which button is working, so it can say so while the server answers.
+  const [doing, setDoing] = useState<"approve" | "withdraw" | "save" | "link" | null>(null);
+  const busy = doing !== null;
+  const [link, setLink] = useState<string | null>(null);
 
   const sent = entry.decisionSent;
   const decision = isDecision(entry.status) ? entry.status : null;
@@ -58,11 +61,33 @@ export default function MailBox({ entry, discordInvite, onPatch }: Props) {
       ? "A rejection always goes out with feedback. Write some above."
       : null;
 
-  async function run(change: EntryPatch) {
-    setBusy(true);
+  async function run(what: NonNullable<typeof doing>, change: EntryPatch) {
+    setDoing(what);
     await onPatch(change);
-    setBusy(false);
+    setDoing(null);
   }
+
+  /** Sends only the sign-in link, for a maintainer who lost the acceptance email or let it lapse. */
+  async function resendLink() {
+    setDoing("link");
+    try {
+      const response = await fetch(`${BASE_PATH}/api/admin/applications/${entry.id}/invite`, {
+        method: "POST",
+      });
+      const payload = await response.json().catch(() => ({}));
+      setLink(
+        response.ok
+          ? `A fresh sign-in link was sent to ${entry.fields.email}.`
+          : (payload.error ?? "That did not go through."),
+      );
+    } catch {
+      setLink("That did not go through.");
+    }
+    setDoing(null);
+  }
+
+  const acceptedAt = sent?.status === "accepted" ? sent.at : null;
+  const linkSentAt = [entry.invitedAt, acceptedAt].filter(Boolean).sort().pop() ?? null;
 
   return (
     <div className="adm-mailbox" data-approved={approved || undefined}>
@@ -131,9 +156,9 @@ export default function MailBox({ entry, discordInvite, onPatch }: Props) {
               type="button"
               className="adm-btn"
               disabled={busy}
-              onClick={() => run({ approved: false })}
+              onClick={() => run("withdraw", { approved: false })}
             >
-              Withdraw approval
+              {doing === "withdraw" ? "Withdrawing…" : "Withdraw approval"}
             </button>
           </>
         ) : (
@@ -142,17 +167,17 @@ export default function MailBox({ entry, discordInvite, onPatch }: Props) {
               type="button"
               className="btn btn-green"
               disabled={busy || Boolean(blocker)}
-              onClick={() => run({ feedback, approved: true })}
+              onClick={() => run("approve", { feedback, approved: true })}
             >
-              Approve this email
+              {doing === "approve" ? "Approving…" : "Approve this email"}
             </button>
             <button
               type="button"
               className="adm-btn"
               disabled={busy || !dirty}
-              onClick={() => run({ feedback })}
+              onClick={() => run("save", { feedback })}
             >
-              Save the note only
+              {doing === "save" ? "Saving…" : "Save the note only"}
             </button>
           </>
         )}
@@ -164,6 +189,14 @@ export default function MailBox({ entry, discordInvite, onPatch }: Props) {
             ? "Not saved yet. Nothing is sent from here: approved emails go out together from the outbox."
             : "Nothing is sent from here: approved emails go out together from the outbox."}
       </p>
+      {decision === "accepted" && linkSentAt && (
+        <p className="adm-dim adm-mailbox-link">
+          {link ?? `Their sign-in link was last emailed ${ago(linkSentAt)}. It works for 14 days.`}{" "}
+          <button type="button" onClick={resendLink} disabled={busy}>
+            {doing === "link" ? "Sending…" : "Send only the sign-in link again"}
+          </button>
+        </p>
+      )}
     </div>
   );
 }

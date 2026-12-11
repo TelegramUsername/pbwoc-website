@@ -16,6 +16,10 @@ export const LIMITS = {
   notify: { each: 10, total: 400 },
   /** Uncached checks only. Cached answers are free. */
   "bar-check": { each: 20, total: 600 },
+  /** Signing in. No total, for the same reason as the admin sign-in below. */
+  session: { each: 400 },
+  /** Saving a profile step, uploading or replacing a file, applying, selecting. */
+  "account-write": { each: 3000 },
   "admin-login": { each: 10 },
   "admin-write": { each: 600 },
   /** Decision emails. One per project, plus the odd correction. */

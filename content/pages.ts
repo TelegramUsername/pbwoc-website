@@ -30,7 +30,7 @@ export const PAGES: Page[] = [
     path: "/maintainers",
     name: "For maintainers",
     title: "For open source maintainers",
-    description: `What ${SITE_SHORT_NAME} offers open source maintainers, how the program works and what we ask of you. You choose who you mentor. Registration for this edition closed on ${dayOf("closes")}.`,
+    description: `What ${SITE_SHORT_NAME} offers open source maintainers, how the program works and what we ask of you. You choose who you mentor. Registration closes on ${dayOf("closes")}.`,
   },
   {
     path: "/contributors",
@@ -48,13 +48,13 @@ export const PAGES: Page[] = [
     path: "/register",
     name: "Register",
     title: "Register to take part",
-    description: `Take part in ${EDITION} as a maintainer or as a contributor. Maintainer registration closed on ${dayOf("closes")}.`,
+    description: `Take part in ${EDITION} as a maintainer or as a contributor. Maintainer registration closes on ${dayOf("closes")}.`,
   },
   {
     path: "/apply",
     name: "Register a project",
     title: "Register your open source project",
-    description: `Maintainer registration for ${SITE_NAME}. A person reads every registration and replies to it. Registration closed on ${dayOf("closes")}.`,
+    description: `Maintainer registration for ${SITE_NAME}. A person reads every registration and replies to it. Registration closes on ${dayOf("closes")}.`,
     parent: "/register",
   },
   {
@@ -80,7 +80,7 @@ export const PAGES: Page[] = [
     path: "/help",
     name: "Help",
     title: "Help and common questions",
-    description: `Short answers about ${SITE_SHORT_NAME}: why there is no login, when contributor applications open, whether there is a leaderboard, and what happens if a project is turned down.`,
+    description: `Short answers about ${SITE_SHORT_NAME}: whether you need an account, when contributor applications open, whether there is a leaderboard, and what happens if a project is turned down.`,
   },
   {
     path: "/terms",

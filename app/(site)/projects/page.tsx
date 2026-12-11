@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 // Read from the database on each visit, so a project shows up as soon as it is accepted.
 export const dynamic = "force-dynamic";
 
-/** The projects taking part, for anyone, with everything their maintainers told us. */
+/** The projects taking part, for anyone. Applying happens in the dashboard, after signing in. */
 export default async function ProjectsPage() {
   const visible = projectsVisible();
   const projects = visible ? await listProjects() : [];
@@ -35,9 +35,8 @@ export default async function ProjectsPage() {
         {visible ? (
           <>
             <p className="dash-lead">
-              The contribution window runs from {dayOf("contributions")} to{" "}
-              {dayOf("contributions", "end")}. Read{" "}
-              <Link href="/contributors">how contributors get in</Link> before you start.
+              To apply, <Link href="/signin?next=/dashboard">sign in</Link> and use the Projects tab
+              of your dashboard.
             </p>
             {projects.length === 0 && (
               <p className="dash-empty">No projects have been listed yet.</p>

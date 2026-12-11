@@ -8,6 +8,7 @@ const META = new Set([
   "notes",
   "feedback",
   "decisionSent",
+  "invited",
   "mailApproved",
   "mailError",
   "mailSending",
@@ -43,6 +44,7 @@ export async function loadEntries(kind: Kind): Promise<Entry[]> {
             to: String(doc.decisionSent.to),
           }
         : null,
+      invitedAt: doc.invited?.at ? new Date(doc.invited.at).toISOString() : null,
       approvedAt: doc.mailApproved?.at ? new Date(doc.mailApproved.at).toISOString() : null,
       mailError: doc.mailSending
         ? "Sending started and did not finish. Check with the applicant before approving it again."

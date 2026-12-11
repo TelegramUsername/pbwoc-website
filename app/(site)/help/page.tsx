@@ -8,8 +8,8 @@ export const metadata = pageMeta("/help");
 
 const faq = [
   {
-    q: "Why is there no login?",
-    a: "There is nothing to log in to yet. You register with a form. If your project is selected, we send you credentials.",
+    q: "Do I need an account?",
+    a: "Contributors do. You sign in with Google or GitHub, fill in a short profile once and connect your GitHub account. Maintainers register a project with the form, and can sign in with the same email once it is accepted.",
   },
   {
     q: "Can I apply as a contributor now?",

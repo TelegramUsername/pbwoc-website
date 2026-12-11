@@ -1,0 +1,1487 @@
+/* Sign-in and sign-up: two sides, and a dark panel that slides over whichever is not in use. */
+
+.auth-page {
+  padding-block: 3rem 5rem;
+}
+
+.auth {
+  --slide: 560ms cubic-bezier(0.7, 0, 0.2, 1);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 42rem;
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: #fbfcfa;
+}
+
+.auth-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2.75rem clamp(1.5rem, 5vw, 4rem);
+  transition: transform var(--slide);
+}
+
+/* The side not in use sits under the panel, so it needs no fading: the panel uncovers one
+   side as it covers the other. While hidden, each is pushed a little towards its own edge,
+   so it slides in to meet the panel moving off it and never shows past the panel's side. */
+.auth-side[data-side="signin"][inert] {
+  transform: translateX(-12%);
+}
+
+.auth-side[data-side="signup"][inert] {
+  transform: translateX(12%);
+}
+
+.auth-title {
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.auth-lead {
+  margin-top: 0.9rem;
+  max-width: 34ch;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+
+.auth-invited {
+  margin-top: 1rem;
+  max-width: 36ch;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--color-green);
+  background: var(--color-paper-sunk);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.auth-email .input[readonly] {
+  background: var(--color-paper-sunk);
+  color: var(--color-ink-soft);
+}
+
+.auth-buttons {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+  max-width: 22rem;
+}
+
+/* "or with your email", with a line running out to each side. */
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  max-width: 22rem;
+  margin-block: 1.5rem 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-rule);
+}
+
+.auth-email {
+  display: grid;
+  gap: 1rem;
+  max-width: 22rem;
+}
+
+.auth-email .input {
+  margin-top: 0.4rem;
+}
+
+.auth-email-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.25rem;
+}
+
+.auth-forgot {
+  font-size: 0.875rem;
+  color: var(--color-ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-forgot:hover {
+  color: var(--color-ink);
+}
+
+.auth-notice {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-ink-body);
+}
+
+/* The two provider buttons follow each provider's own rules for a sign-in button: Google's
+   mark in colour on white with a grey outline, GitHub's in white on its dark grey. */
+.auth-button {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid #747775;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #1f1f1f;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.auth-button:hover:not(:disabled) {
+  background: #f2f2f2;
+}
+
+.auth-button[data-provider="github"] {
+  border-color: #24292f;
+  background: #24292f;
+  color: #fff;
+}
+
+.auth-button[data-provider="github"]:hover:not(:disabled) {
+  background: #32383f;
+}
+
+.auth-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth-mark {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.auth-error {
+  max-width: 36ch;
+  font-size: 0.9375rem;
+  color: var(--color-danger-ink);
+}
+
+.auth-buttons + .auth-error {
+  margin-top: 1rem;
+}
+
+.auth-small {
+  margin-top: 1.75rem;
+  max-width: 36ch;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.auth-small a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The panel starts on the right, over the sign-up side. */
+.auth-panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.75rem;
+  padding: 3rem clamp(1.5rem, 5vw, 4rem);
+  overflow: hidden;
+  background: var(--color-ink);
+  transform: translateX(100%);
+  transition: transform var(--slide);
+}
+
+.auth[data-mode="signup"] .auth-panel {
+  transform: translateX(0);
+}
+
+.auth-invites {
+  display: grid;
+  position: relative;
+}
+
+/* Both invitations share one cell, so the panel never changes height between them. */
+.auth-invite {
+  grid-area: 1 / 1;
+  transition:
+    opacity 240ms ease 180ms,
+    transform var(--slide);
+}
+
+/* The outgoing words are still fading when the incoming ones start, so the panel is never
+   left empty halfway across. */
+.auth-invite[aria-hidden="true"] {
+  opacity: 0;
+  transition-delay: 60ms, 0ms;
+}
+
+.auth-invite[data-for="signin"][aria-hidden="true"] {
+  transform: translateX(-2.5rem);
+}
+
+.auth-invite[data-for="signup"][aria-hidden="true"] {
+  transform: translateX(2.5rem);
+}
+
+.auth-invite-title {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  color: #fff;
+}
+
+.auth-invite-body {
+  margin-top: 0.8rem;
+  max-width: 30ch;
+  line-height: 1.55;
+  color: var(--color-mist-2);
+}
+
+.auth-panel > svg,
+.auth-panel > .btn {
+  position: relative;
+}
+
+.auth-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.auth-snow span {
+  position: absolute;
+  top: -6px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  background: #fff;
+  opacity: var(--o);
+  animation: auth-fall var(--t) steps(60) var(--d) infinite;
+}
+
+/* Whole steps, like snow on a low-resolution screen. */
+@keyframes auth-fall {
+  to {
+    transform: translate3d(0, 780px, 0);
+  }
+}
+
+/* Phones: the panel sits on top as a band and the two sides take turns under it. */
+@media (max-width: 819px) {
+  .auth-page {
+    padding-block: 1.5rem 3.5rem;
+  }
+
+  .auth {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .auth-panel {
+    position: relative;
+    order: -1;
+    width: 100%;
+    padding-block: 2rem;
+    gap: 1.25rem;
+    transform: none;
+  }
+
+  .auth[data-mode="signup"] .auth-panel {
+    transform: none;
+  }
+
+  /* Here the sides share one space, so the one not in use has to fade. */
+  .auth-side {
+    grid-area: 2 / 1;
+    padding-block: 2.25rem 2.5rem;
+    transition:
+      opacity 220ms ease 160ms,
+      transform 360ms ease 160ms;
+  }
+
+  .auth-side[data-side="signin"][inert],
+  .auth-side[data-side="signup"][inert] {
+    opacity: 0;
+    transform: translateY(1rem);
+    transition-delay: 0ms, 0ms;
+  }
+
+  .auth-invite[data-for="signin"][aria-hidden="true"],
+  .auth-invite[data-for="signup"][aria-hidden="true"] {
+    transform: translateY(-0.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-panel,
+  .auth-side,
+  .auth-invite {
+    transition: none;
+  }
+
+  /* Still snow: each flake rests partway down. */
+  .auth-snow span {
+    animation: none;
+    top: var(--rest);
+  }
+}
+
+/* Dashboard and profile */
+
+.account {
+  display: grid;
+  gap: 3.5rem;
+  max-width: 46rem;
+}
+
+.account h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.account p {
+  margin-top: 1rem;
+  max-width: 60ch;
+  line-height: 1.6;
+  color: var(--color-ink-body);
+}
+
+.account a {
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.account dl {
+  margin-block: 1.25rem 2rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.account dl > div {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 1rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.account dt {
+  color: var(--color-muted);
+}
+
+.account dd small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.account-github {
+  margin-top: 0.7rem;
+  font-size: 0.9375rem;
+}
+
+.account-github a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Dashboard */
+
+/* A working area, not a landing page: the header is kept short so the work starts high up. */
+.dash-hero {
+  padding-block: 1.75rem 0;
+}
+
+.dash-hero h1 {
+  margin-top: 0.3rem;
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.dash-hero .wrap {
+  position: relative;
+}
+
+/* The snowman's strip: the empty right of the header, with its ground on the header's
+   bottom edge, so it walks along the top of the pale page below. It fades in at the left
+   rather than appearing from behind the greeting. */
+.snow-walk {
+  position: absolute;
+  inset: auto 2.5rem 0 24rem;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, transparent, #000 3rem);
+}
+
+.snow-walk .pixel-frame {
+  place-items: end;
+}
+
+/* On a phone the tabs fill the bottom edge, so the strip sits just above them. */
+@media (max-width: 767px) {
+  .snow-walk {
+    inset: auto 1.25rem 3.05rem 52%;
+  }
+}
+
+.dash-hero .page-label,
+.dash-hero h1,
+.dash-tabs {
+  position: relative;
+}
+
+.dash-tabs {
+  display: flex;
+  gap: 0.25rem 1.75rem;
+  margin-top: 1.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dash-tabs a {
+  flex: none;
+  padding-block: 0.9rem;
+  border-bottom: 3px solid transparent;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-mist-3);
+}
+
+.dash-tabs a:hover {
+  color: #fff;
+}
+
+.dash-tabs a[aria-current="page"] {
+  border-color: var(--color-green);
+  color: #fff;
+}
+
+.dash {
+  padding-block: 2rem 5rem;
+}
+
+.dash a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dash-lead {
+  max-width: 78ch;
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+  color: var(--color-ink-body);
+}
+
+.dash-note {
+  max-width: 40rem;
+  padding: 1.75rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: #fbfcfa;
+}
+
+.dash-note h2,
+.dash-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.dash-note p {
+  margin-top: 0.75rem;
+  line-height: 1.6;
+  color: var(--color-ink-body);
+}
+
+.dash-empty,
+.dash-muted {
+  color: var(--color-muted);
+}
+
+.dash-back {
+  margin-bottom: 1.25rem;
+  font-size: 0.9375rem;
+}
+
+.dash-applied {
+  font-weight: 600;
+}
+
+.dash-quiet {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dash-quiet:hover {
+  color: var(--color-danger-ink);
+}
+
+/* Project cards, and anything laid out like one */
+
+.projects,
+.applicants,
+.mine-list {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.projects {
+  max-width: 52rem;
+}
+
+.project,
+.applicant,
+.mine-item {
+  padding: 1.35rem 1.6rem 1.4rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: #fbfcfa;
+}
+
+.applicant[data-selected] {
+  border-color: var(--color-ink);
+  box-shadow: 6px 6px 0 var(--color-green);
+}
+
+.project-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+/* A square tile with the project's first letter, covered by its logo once that loads. */
+.project-logo {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: var(--color-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-green);
+}
+
+.project-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #fff;
+}
+
+/* Beside a logo, the title takes the room that is left and the action stays on the right. */
+.project-title {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.dash-title-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.maintain-list .project-logo {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1rem;
+}
+
+.project h2,
+.mine-item h2,
+.applicant h3 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.project h3 {
+  margin-top: 1.1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.project-text {
+  margin-top: 0.9rem;
+  max-width: 68ch;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--color-ink-body);
+}
+
+.project h3 + .project-text {
+  margin-top: 0.35rem;
+}
+
+/* A card shows the first few lines of the description. Opening "More" shows all of it. */
+.project-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.project:has(.project-more[open]) .project-summary {
+  display: block;
+}
+
+.project-more {
+  margin-top: 0.6rem;
+}
+
+.project-summary {
+  margin-top: 0.7rem;
+}
+
+.project-more summary,
+.doc-row-guide summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.project-by {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.applicant-files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.25rem;
+}
+
+/* A maintainer's projects */
+
+.maintain-list {
+  max-width: 40rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.maintain-list a:not(.btn) {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--color-rule);
+  text-decoration: none;
+}
+
+.maintain-list a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.maintain-list a > span:last-child {
+  margin-left: auto;
+  color: var(--color-muted);
+}
+
+.applicants {
+  margin-top: 1.75rem;
+  max-width: 56rem;
+}
+
+/* The "are you sure" box */
+
+.confirm {
+  width: min(28rem, calc(100vw - 2.5rem));
+  margin: auto;
+  padding: 1.75rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 4px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 8px 8px 0 var(--color-green);
+}
+
+.confirm::backdrop {
+  background: rgb(13 13 13 / 0.6);
+}
+
+.confirm h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.confirm-body {
+  margin-top: 0.75rem;
+  line-height: 1.55;
+  color: var(--color-ink-body);
+}
+
+.confirm-error {
+  margin-top: 0.9rem;
+  font-size: 0.9375rem;
+  color: var(--color-danger-ink);
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* The button under a step on the contributors page */
+
+.step-link,
+.page-body .step-link {
+  display: flex;
+  width: fit-content;
+  margin-block: 0.9rem 0.4rem;
+  text-decoration: none;
+}
+
+/* My projects: one row per document the project asks for */
+
+.mine-list {
+  max-width: 60rem;
+}
+
+.mine-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem 1.25rem;
+  font-size: 0.875rem;
+}
+
+.mine-status p {
+  color: var(--color-danger-ink);
+}
+
+.mine-status p[data-complete] {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.mine-outcome {
+  margin-top: 1rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.mine-outcome[data-selected] {
+  color: var(--color-ink);
+}
+
+.doc-rows {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.doc-row {
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.doc-row:last-child {
+  padding-bottom: 0.25rem;
+  border-bottom: 0;
+}
+
+/* The name on the left, the upload on the right: the button is on the first line of the
+   row, never under the instructions. */
+.doc-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+}
+
+.doc-row-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.doc-row-badge {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+
+.doc-row-badge[data-required] {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.doc-row-guide {
+  margin-top: 0.6rem;
+}
+
+/* Instructions of a line or so are simply shown; there is nothing worth folding away. */
+.doc-row-note {
+  max-width: 70ch;
+  margin-top: 0.35rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-ink-body);
+}
+
+.doc-row-mock {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* A maintainer's instructions, as applicants read them */
+
+.guidance {
+  max-width: 70ch;
+  margin-top: 0.7rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  color: var(--color-ink-body);
+}
+
+.guidance > * + * {
+  margin-top: 0.7rem;
+}
+
+.guidance li {
+  position: relative;
+  margin-top: 0.35rem;
+  padding-left: 1.1rem;
+}
+
+.guidance li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  background: var(--color-ink);
+}
+
+.guidance strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* The upload control inside a row */
+
+.file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
+}
+
+.file-current,
+.file-none {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.file-current a {
+  font-weight: 600;
+}
+
+.file-current span,
+.file-none {
+  color: var(--color-muted);
+}
+
+.file-current span {
+  margin-left: 0.6rem;
+  font-size: 0.8125rem;
+}
+
+.file-actions label {
+  cursor: pointer;
+}
+
+.file-actions label[data-busy] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* The file input itself is hidden; its label is the button, and takes its focus ring. */
+.file-actions input:focus-visible + label {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.file-field .field-problem {
+  text-align: right;
+}
+
+@media (max-width: 639px) {
+  .file-actions {
+    justify-content: flex-start;
+  }
+
+  .file-field .field-problem {
+    text-align: left;
+  }
+}
+
+/* A maintainer's project: its two pages, and the editor for what applicants upload */
+
+.project-menu {
+  display: flex;
+  gap: 0.25rem 1.5rem;
+  margin-block: 1.1rem 2rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.project-menu a:not(.btn) {
+  padding-block: 0.7rem;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--color-muted);
+}
+
+.project-menu a[aria-current="page"] {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.form-editor {
+  display: grid;
+  gap: 2.5rem;
+}
+
+@media (min-width: 1100px) {
+  .form-editor {
+    grid-template-columns: minmax(0, 1fr) 26rem;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .form-editor-preview {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.doc-edit {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+  padding: 1.4rem 1.5rem 1.25rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: #fbfcfa;
+}
+
+.doc-edit-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.doc-edit-name {
+  flex: 1 1 14rem;
+  max-width: 22rem;
+}
+
+.doc-edit .input {
+  margin-top: 0.4rem;
+}
+
+.doc-edit-top .agree,
+.doc-edit-top .dash-quiet {
+  padding-bottom: 0.8rem;
+}
+
+/* As tall as its text, so long instructions are written in full view. */
+.doc-edit-text {
+  min-height: 7rem;
+  line-height: 1.55;
+  resize: none;
+  overflow: hidden;
+}
+
+.doc-edit-help {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.documents-presets {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px dashed var(--color-muted);
+  border-radius: 4px;
+}
+
+.documents-presets > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+
+.documents-presets .btn {
+  padding: 0.6rem 0.9rem;
+}
+
+.documents-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding-block: 0.9rem;
+}
+
+/* With changes waiting, the bar holds to the bottom of the window. */
+.documents-actions[data-dirty] {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-inline: -0.75rem;
+  padding-inline: 0.75rem;
+  border-top: 1px solid var(--color-rule);
+  background: var(--color-paper);
+}
+
+.documents-state {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.documents-warning {
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--color-danger-ink);
+  background: var(--color-paper-sunk);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.form-editor-preview-title {
+  margin-bottom: 0.7rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.form-editor-preview .doc-rows {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.form-editor-preview .doc-row:first-child {
+  padding-top: 0;
+}
+
+/* The logo sits closer to its title than the title does to the action across the card. */
+.project-logo + .project-title {
+  margin-left: -0.6rem;
+}
+
+/* Profile setup: the steps down the side, one step's questions beside them */
+
+.profile-hero {
+  padding-bottom: 1.75rem;
+}
+
+.profile-hero-lead {
+  position: relative;
+  max-width: 56ch;
+  margin-top: 0.7rem;
+  line-height: 1.55;
+  color: var(--color-mist-2);
+}
+
+.profile-setup {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 58rem;
+}
+
+@media (min-width: 900px) {
+  .profile-setup {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+  }
+}
+
+.profile-steps {
+  display: flex;
+  gap: 0.35rem 1.25rem;
+  overflow-x: auto;
+  counter-reset: step;
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 900px) {
+  .profile-steps {
+    display: grid;
+    gap: 0;
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.profile-steps li {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.5rem;
+  counter-increment: step;
+  color: var(--color-muted);
+}
+
+.profile-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.profile-steps li[data-state="current"] {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.profile-steps li[data-state="current"]::before {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.profile-steps li[data-state="done"]::before {
+  content: "\2713";
+  border-color: var(--color-ink);
+  background: var(--color-green);
+  color: var(--color-ink);
+}
+
+.profile-steps button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--color-ink);
+}
+
+.profile-card {
+  padding: 1.75rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: #fbfcfa;
+}
+
+.profile-card h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.profile-progress {
+  margin-bottom: 0.35rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.profile-lead {
+  margin-top: 0.35rem;
+  color: var(--color-ink-soft);
+}
+
+.profile-note {
+  margin-top: 0.35rem;
+}
+
+.profile-fields {
+  display: grid;
+  gap: 1.6rem;
+  margin-top: 1.5rem;
+}
+
+.profile-fields .input {
+  margin-top: 0.5rem;
+}
+
+.profile-fields textarea {
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.profile-count {
+  margin-top: 0.3rem;
+  text-align: right;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.profile-resume {
+  margin-top: 0.7rem;
+}
+
+.profile-resume .file-actions {
+  justify-content: flex-start;
+}
+
+.profile-resume .field-problem {
+  text-align: left;
+}
+
+/* What someone likes working on: a button each, with examples under the name */
+
+.domains {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.domain {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: var(--color-paper);
+  text-align: left;
+  transition: border-color 120ms ease;
+}
+
+.domain:hover {
+  border-color: var(--color-ink);
+}
+
+.domain b {
+  font-weight: 600;
+}
+
+.domain span {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.domain[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow: 4px 4px 0 var(--color-green);
+}
+
+.domain[aria-pressed="true"] span {
+  color: var(--color-mist-2);
+}
+
+.domain-custom {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.domain-custom .input {
+  margin-top: 0;
+}
+
+/* The same questions on the Account tab, all on one page */
+
+.account-page,
+.profile-edit {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 44rem;
+}
+
+.account-signin dl {
+  margin-block: 1rem 1.5rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.account-signin dl > div {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 1rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.account-signin dt {
+  color: var(--color-muted);
+}
+
+.account-signin dd small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+/* An applicant's profile, as a maintainer reads it */
+
+/* A note from the organisers about this applicant, above everything they wrote themselves. */
+.applicant-flag {
+  margin-top: 1rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid #e0b34a;
+  border-left-width: 4px;
+  border-radius: 4px;
+  background: #fff8e4;
+  font-size: 0.9375rem;
+}
+
+.applicant-flag b {
+  font-weight: 600;
+}
+
+.applicant-flag p {
+  margin-top: 0.2rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.applicant-profile {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.applicant-profile h4 {
+  margin-top: 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.applicant-profile h4 + .project-text {
+  margin-top: 0.2rem;
+}
+
+.applicant-domains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.applicant-domains span {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* The country box: type to narrow all the countries down, pick one from the list under it */
+
+.country {
+  position: relative;
+}
+
+.country-list {
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% + 4px) 0 auto 0;
+  max-height: 15.5rem;
+  overflow-y: auto;
+  border: 1px solid var(--color-ink);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 6px 6px 0 var(--color-green);
+}
+
+.country-list li {
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+}
+
+.country-list li[data-active] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.country-list li[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.country-list .country-none {
+  cursor: default;
+  color: var(--color-muted);
+}

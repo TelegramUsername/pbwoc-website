@@ -23,7 +23,31 @@ const submit = await fetch(`${base}/api/apply`, {
     agreedToRules: "on",
   }),
 });
-assert.equal(submit.status, 200, "form submission");
+// Once maintainer registration has closed, the form is refused. The rest of the run still
+// needs a registration to work on, so one is written straight to the database.
+if (submit.status === 403) {
+  assert.match((await submit.json()).error, /registration closed/, "the closed form says why");
+  const direct = await new MongoClient(env.MONGODB_URI).connect();
+  await direct
+    .db(env.MONGODB_DB)
+    .collection("mentor_applications")
+    .insertOne({
+      kind: "mentor",
+      status: "new",
+      notes: "",
+      name: "End To End",
+      email: `${marker}@example.com`,
+      projectName: marker,
+      repoUrl: "https://github.com/pointblank-club/vestigo",
+      description: "Created by scripts/e2e.mjs.",
+      expectations: "To be deleted at the end of the run.",
+      submittedAt: new Date(),
+    });
+  await direct.close();
+} else {
+  assert.equal(submit.status, 200, "form submission");
+}
+const formWas = submit.status === 403 ? "form (closed)" : "form";
 
 const unauth = await fetch(`${base}/api/admin/applications/000000000000000000000000`, {
   method: "PATCH",
@@ -88,7 +112,7 @@ try {
   await check.close();
   assert.equal(rows, 1, "one row per address");
 
-  console.log("ok: form, admin, status, notes, email preview, bar check, notify list");
+  console.log(`ok: ${formWas}, admin, status, notes, email preview, bar check, notify list`);
 } finally {
   await browser.close();
   const client = await new MongoClient(env.MONGODB_URI).connect();
@@ -96,5 +120,10 @@ try {
     .db(env.MONGODB_DB)
     .collection("mentor_applications")
     .deleteMany({ projectName: marker });
+  // The notify list sign-up made above, which would otherwise pile up run after run.
+  await client
+    .db(env.MONGODB_DB)
+    .collection("notify_list")
+    .deleteMany({ email: `${marker}@example.com` });
   await client.close();
 }

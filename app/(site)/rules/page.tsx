@@ -4,31 +4,6 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta("/rules");
 
-const sources = [
-  [
-    "GSoC: Guidance on AI tools",
-    "https://developers.google.com/open-source/gsoc/resources/ai_guidance",
-  ],
-  [
-    "GSoC: Handling AI-generated proposals",
-    "https://developers.google.com/open-source/gsoc/resources/spam_proposals",
-  ],
-  [
-    "LFX Mentorship: Code of conduct",
-    "https://docs.linuxfoundation.org/lfx/mentorship/mentee-guide/code-of-conduct",
-  ],
-  [
-    "LFX Mentorship: Evaluations",
-    "https://docs.linuxfoundation.org/lfx/mentorship/mentee-guide/start-the-journey/evaluations",
-  ],
-  ["LFX Mentorship: Eligibility", "https://docs.linuxfoundation.org/lfx/mentorship/mentees"],
-  [
-    "Wikimedia at GSoC 2026: What counts as a contribution",
-    "https://diff.wikimedia.org/2026/11/18/from-a-rejected-applicant-to-the-mentor-summit-wikimedia-at-google-summer-of-code-2026/",
-  ],
-  ["Contributor Covenant", "https://www.contributor-covenant.org/"],
-];
-
 export default function RulesPage() {
   return (
     <PageShell
@@ -165,20 +140,6 @@ export default function RulesPage() {
           We will always explain why we took that decision. The final decision will rest with the
           organisers.
         </p>
-      </section>
-
-      <section>
-        <h2>Sources</h2>
-        <p>The rules and guidelines here have been put together with reference to:</p>
-        <ul>
-          {sources.map(([name, href]) => (
-            <li key={href}>
-              <a href={href} target="_blank" rel="noreferrer noopener">
-                {name}
-              </a>
-            </li>
-          ))}
-        </ul>
       </section>
     </PageShell>
   );

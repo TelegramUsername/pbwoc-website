@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import type { Document, WithId } from "mongodb";
 import { decisionEmail, isDecision, isDiscordInvite } from "@/content/emails";
+import { inviteLink } from "@/lib/account/invite";
 import { mailConfigured, sendDecisionMail } from "@/lib/mail";
 import { db } from "@/lib/mongo";
 import { COLLECTIONS } from "@/lib/statuses";
@@ -38,6 +39,9 @@ export function serverNotReady(): string | null {
   if (!isDiscordInvite(process.env.MAINTAINER_DISCORD_INVITE)) {
     return "MAINTAINER_DISCORD_INVITE is not set on the server, so acceptances cannot be sent.";
   }
+  if ((process.env.SESSION_SECRET ?? "").length < 32) {
+    return "SESSION_SECRET is not set on the server, so no sign-in link can be made.";
+  }
   return null;
 }
 
@@ -59,10 +63,13 @@ export function fromScheduler(request: Request): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-async function sendOne(entry: WithId<Document>): Promise<string | null> {
+async function sendOne(entry: WithId<Document>, origin: string | null): Promise<string | null> {
   const status = String(entry.status);
   const to = String(entry.email);
   if (!isDecision(status)) return "The status changed after approval.";
+  // An acceptance carries the maintainer's personal sign-in link, made as it is sent.
+  const signInLink = status === "accepted" ? await inviteLink(to, origin) : undefined;
+  if (signInLink === null) return "No sign-in link could be made. Nothing was sent.";
   try {
     await sendDecisionMail(
       to,
@@ -71,6 +78,7 @@ async function sendOne(entry: WithId<Document>): Promise<string | null> {
         project: String(entry.projectName ?? ""),
         feedback: String(entry.feedback ?? ""),
         discordInvite: process.env.MAINTAINER_DISCORD_INVITE,
+        signInLink,
       }),
     );
   } catch (error) {
@@ -81,7 +89,13 @@ async function sendOne(entry: WithId<Document>): Promise<string | null> {
     await projects()
   ).updateOne(
     { _id: entry._id },
-    { $set: { decisionSent: { status, at: new Date(), to } }, $unset: { mailSending: "" } },
+    {
+      $set: {
+        decisionSent: { status, at: new Date(), to },
+        ...(signInLink && { invited: { at: new Date(), to } }),
+      },
+      $unset: { mailSending: "" },
+    },
   );
   return null;
 }
@@ -100,8 +114,11 @@ export type RunResult = {
  * Sends a few of the approved emails if the set time has come. Safe to call from several
  * places at once: an email is claimed before it is sent, so it can only ever go out once.
  * One that fails is taken out of the queue with the reason, and has to be approved again.
+ *
+ * `origin` is the site an organiser's tab called from, so sign-in links sent from a test
+ * deployment lead back to it. The scheduled job has none, and gets the real site.
  */
-export async function runOutbox(): Promise<RunResult> {
+export async function runOutbox(origin: string | null = null): Promise<RunResult> {
   const at = await sendTime();
   if (!at || at.getTime() > Date.now()) return { due: false, sent: 0, failed: 0, remaining: 0 };
   const blocked = serverNotReady();
@@ -125,7 +142,7 @@ export async function runOutbox(): Promise<RunResult> {
       { sort: { "mailApproved.at": 1 } },
     );
     if (!entry) break;
-    const problem = notReady(entry) ?? (await sendOne(entry));
+    const problem = notReady(entry) ?? (await sendOne(entry, origin));
     if (problem) {
       failed += 1;
       await collection.updateOne(

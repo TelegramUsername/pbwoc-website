@@ -23,6 +23,15 @@ export default function TermsPage() {
           </li>
           <li>Contribute: your email, and your name if you give it.</li>
           <li>
+            Signing in: the name, email address and profile picture your Google or GitHub account
+            shares with us, and your GitHub username. We never see or store your password.
+          </li>
+          <li>
+            Your work on the projects: the pull requests you open on PBWoC project repositories and
+            the issues you ask to be given there. This is public on GitHub already. We read it so
+            the organisers can see how the contribution window is going, and nothing private.
+          </li>
+          <li>
             Contact: your name, email and message. These are emailed to the organising team and not
             stored on the site.
           </li>
