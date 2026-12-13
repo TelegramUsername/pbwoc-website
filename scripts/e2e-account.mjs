@@ -1466,8 +1466,19 @@ try {
   await db.collection("gh_events").deleteMany({ e2e: tag });
   await db.collection("mentor_applications").deleteMany({ e2e: tag });
   // The local test network's counters, so neither real use nor the next run is locked out.
+  // The last test uses up this network's sign-in allowance for the hour. Against a hosted
+  // site the counter is under this machine's public address, which the script cannot know,
+  // so on a test database every such counter goes. On the live one only the local ones do.
+  // The last test uses up this network's sign-in allowance for the hour. Against a hosted
+  // site the counter is under this machine's public address, which the script cannot know,
+  // so on a test database every such counter goes. On the live one only the local ones do.
   await db.collection("rate_limits").deleteMany({
-    _id: { $regex: "^(session|account-write):(unknown|0:0:0:0::/64|127\\.0\\.0\\.1):" },
+    _id: {
+      $regex:
+        (env.MONGODB_DB || "pbwoc") === "pbwoc"
+          ? "^(session|account-write):(unknown|0:0:0:0::/64|127\\.0\\.0\\.1):"
+          : "^(session|account-write):",
+    },
   });
   await mongo.close();
 }

@@ -1,8 +1,9 @@
 import Link from "@/components/Link";
 import { LogoMark } from "@/components/Logo";
 import { CONTACT_EMAIL, DISCLAIMER, ORG_URL } from "@/content/site";
+import { projectsVisible } from "@/lib/program";
 
-const links = [
+const always = [
   { href: "/maintainers", label: "For maintainers" },
   { href: "/contributors", label: "For contributors" },
   { href: "/register", label: "Register" },
@@ -14,6 +15,7 @@ const links = [
 ];
 
 export default function SiteFooter() {
+  const links = projectsVisible() ? [{ href: "/projects", label: "Projects" }, ...always] : always;
   return (
     <footer className="on-ink site-footer">
       <div className="wrap flex flex-col gap-8 py-12 md:flex-row md:items-start md:justify-between">
