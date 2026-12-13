@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ProjectCard from "@/components/account/ProjectCard";
+import ProjectGrid from "@/components/account/ProjectGrid";
 import Link from "@/components/Link";
 import { dayOf } from "@/content/timeline";
 import { projectsVisible } from "@/lib/program";
@@ -41,11 +41,7 @@ export default async function ProjectsPage() {
             {projects.length === 0 && (
               <p className="dash-empty">No projects have been listed yet.</p>
             )}
-            <div className="projects">
-              {projects.map((project) => (
-                <ProjectCard key={project.id} project={project} full />
-              ))}
-            </div>
+            <ProjectGrid projects={projects} />
           </>
         ) : (
           <div className="dash-note">
