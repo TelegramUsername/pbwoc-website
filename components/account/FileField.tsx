@@ -8,6 +8,9 @@ import {
   ACCEPTED_WORDS,
   EXTENSIONS,
   MAX_FILE_BYTES,
+  PICTURE_ACCEPT,
+  PICTURE_EXTENSIONS,
+  PICTURE_WORDS,
   sizeInWords,
   TOO_BIG,
 } from "@/lib/file-rules";
@@ -23,15 +26,25 @@ type Props = {
   file: { id: string; name: string; size: number } | null;
   /** False where the file may be replaced but never left empty. */
   removable?: boolean;
+  /** A picture is shown as itself, and only image formats are taken. */
+  kind?: "document" | "picture";
 };
 
 /** The upload control for one document: shows the file, replaces it, removes it. */
-export default function FileField({ endpoint, fields = {}, label, file, removable = true }: Props) {
+export default function FileField({
+  endpoint,
+  fields = {},
+  label,
+  file,
+  removable = true,
+  kind = "document",
+}: Props) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<"idle" | "uploading" | "removing">("idle");
   const [error, setError] = useState<string | null>(null);
   const url = BASE_PATH + endpoint;
+  const picture = kind === "picture";
 
   async function act(request: () => Promise<Response>) {
     setError(null);
@@ -51,8 +64,11 @@ export default function FileField({ endpoint, fields = {}, label, file, removabl
     if (!chosen) return;
     // Checked here first, so a file that cannot be accepted is never sent.
     if (chosen.size > MAX_FILE_BYTES) return setError(TOO_BIG);
-    if (!EXTENSIONS.includes(chosen.name.split(".").pop()?.toLowerCase() ?? "")) {
-      return setError(`Upload a ${ACCEPTED_WORDS} file.`);
+    const extension = chosen.name.split(".").pop()?.toLowerCase() ?? "";
+    if (!(picture ? PICTURE_EXTENSIONS : EXTENSIONS).includes(extension)) {
+      return setError(
+        picture ? `Upload a ${PICTURE_WORDS} picture.` : `Upload a ${ACCEPTED_WORDS} file.`,
+      );
     }
     const body = new FormData();
     for (const [name, value] of Object.entries(fields)) body.set(name, value);
@@ -72,7 +88,17 @@ export default function FileField({ endpoint, fields = {}, label, file, removabl
   return (
     <div className="file-field">
       <div className="file-actions">
-        {file ? (
+        {file && picture ? (
+          // A plain img: it is one small picture, served by this site.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="file-picture"
+            src={`${BASE_PATH}/api/pictures/${file.id}`}
+            alt="Your picture"
+            width={72}
+            height={72}
+          />
+        ) : file ? (
           <p className="file-current">
             <a href={`${BASE_PATH}/api/files/${file.id}`} target="_blank" rel="noopener">
               {file.name}
@@ -86,7 +112,7 @@ export default function FileField({ endpoint, fields = {}, label, file, removabl
           ref={input}
           id={id}
           type="file"
-          accept={ACCEPTED}
+          accept={picture ? PICTURE_ACCEPT : ACCEPTED}
           className="sr-only"
           aria-label={`${file ? "Replace" : "Upload"} ${label}`}
           disabled={busy}
@@ -97,7 +123,13 @@ export default function FileField({ endpoint, fields = {}, label, file, removabl
           className={file ? "btn btn-line" : "btn btn-solid"}
           data-busy={busy || undefined}
         >
-          {state === "uploading" ? "Uploading" : file ? "Replace" : "Choose a file"}
+          {state === "uploading"
+            ? "Uploading"
+            : file
+              ? "Replace"
+              : picture
+                ? "Choose a picture"
+                : "Choose a file"}
         </label>
         {file && removable && (
           <button type="button" className="dash-quiet" onClick={remove} disabled={busy}>

@@ -34,7 +34,31 @@ export type ProfileAnswers = {
   about: string;
   whyOpenSource: string;
   domains: string[];
+  /** Maintainers only: their LinkedIn profile and X account, shown on their project's page. */
+  linkedin: string;
+  twitter: string;
 };
+
+/**
+ * A LinkedIn profile as a full address, from whatever form it was typed in, or "" if it is
+ * not one. Only personal profiles count: linkedin.com/in/someone.
+ */
+export function linkedinOf(value: unknown): string {
+  const found =
+    /^(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/([A-Za-z0-9\-_%.]{2,100})\/?(?:[?#].*)?$/i.exec(
+      typeof value === "string" ? value.trim() : "",
+    );
+  return found ? `https://www.linkedin.com/in/${found[1]}` : "";
+}
+
+/** An X (Twitter) account as a full address, from a handle or a link, or "" if it is neither. */
+export function twitterOf(value: unknown): string {
+  const found =
+    /^(?:(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/|@)?([A-Za-z0-9_]{1,15})\/?(?:[?#].*)?$/i.exec(
+      typeof value === "string" ? value.trim() : "",
+    );
+  return found ? `https://x.com/${found[1]}` : "";
+}
 
 /**
  * The first thing missing from a set of answers, in words for the person, or null. `only`
@@ -43,18 +67,31 @@ export type ProfileAnswers = {
 export function missingFrom(
   kind: ProfileKind,
   answers: ProfileAnswers,
-  has: { github: boolean; resume: boolean },
+  has: { github: boolean; resume: boolean; picture: boolean },
   only?: string[],
 ): { field: string; message: string } | null {
   const contributor = kind === "contributor";
   const short = (text: string) => text.trim().length < ANSWER_MIN;
   const checks: [field: string, missing: boolean, message: string][] = [
     ["name", answers.name.trim().length < 2, "Add your name."],
+    ["picture", !contributor && !has.picture, "Upload a picture of yourself."],
+    [
+      "linkedin",
+      !contributor && !linkedinOf(answers.linkedin),
+      "Add your LinkedIn profile, for example linkedin.com/in/yourname.",
+    ],
+    [
+      "twitter",
+      !contributor && !twitterOf(answers.twitter),
+      "Add your X (Twitter) handle, for example @yourname.",
+    ],
     ["country", !isCountry(answers.country), "Pick your country from the list."],
     [
       "about",
-      contributor && short(answers.about),
-      `Tell us a little more about yourself, at least ${ANSWER_MIN} characters.`,
+      short(answers.about),
+      contributor
+        ? `Tell us a little more about yourself, at least ${ANSWER_MIN} characters.`
+        : `Write a short bio, at least ${ANSWER_MIN} characters.`,
     ],
     [
       "whyOpenSource",

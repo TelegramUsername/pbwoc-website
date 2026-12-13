@@ -27,15 +27,15 @@ const STEPS: Record<Step, { title: string; lead: string }> = {
     lead: "What brings you here and what you like working on.",
   },
   proof: { title: "Your work", lead: "Where maintainers can see what you have done." },
-  confirm: { title: "Confirm", lead: "Two things we need you to agree to." },
+  confirm: { title: "Confirm", lead: "What we need you to agree to before you start." },
 };
 
 /** Which answers each step holds, so a step can be checked and saved by itself. */
 const FIELDS: Record<Step, string[]> = {
-  you: ["name", "country", "about"],
+  you: ["name", "country", "about", "picture", "linkedin", "twitter"],
   work: ["whyOpenSource", "domains"],
   proof: ["github", "resume"],
-  confirm: ["adult", "agreed"],
+  confirm: ["adult", "agreed", "terms", "promo"],
 };
 
 type Props = {
@@ -45,6 +45,8 @@ type Props = {
   answers: ProfileAnswers;
   github: string | null;
   resume: { id: string; name: string; size: number } | null;
+  /** A maintainer's own picture, shown with their project. */
+  picture: { id: string; name: string; size: number } | null;
   /** Where to go once setup is finished. */
   next?: string;
 };
@@ -52,13 +54,15 @@ type Props = {
 /**
  * A person's profile: set up a step at a time after signing up, and edited on one page
  * afterwards. Each step is saved as it is finished, so leaving halfway loses nothing.
- * Maintainers are asked for less: who they are, their GitHub account and the confirmations.
+ * Maintainers are asked for other things: how they appear on their project's page, their
+ * GitHub account, and the terms for maintainers.
  */
 export default function ProfileSetup({
   kind,
   mode,
   next = "/dashboard",
   resume,
+  picture,
   ...initial
 }: Props) {
   const router = useRouter();
@@ -72,9 +76,11 @@ export default function ProfileSetup({
   const [custom, setCustom] = useState("");
   const [adult, setAdult] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [terms, setTerms] = useState(false);
+  const [promo, setPromo] = useState(false);
   const [state, setState] = useState<"idle" | "connecting" | "saving" | "saved">("idle");
   const [problem, setProblem] = useState<{ field: string; message: string } | null>(null);
-  const has = { github: Boolean(github), resume: Boolean(resume) };
+  const has = { github: Boolean(github), resume: Boolean(resume), picture: Boolean(picture) };
 
   /** The first thing missing among one step's answers. */
   function missingIn(step: Step) {
@@ -85,6 +91,16 @@ export default function ProfileSetup({
         return {
           field: "agreed",
           message: "Read the rules and code of conduct, then tick the box.",
+        };
+      if (!contributor && !terms)
+        return {
+          field: "terms",
+          message: "Read the terms for maintainers, then tick the box to accept them.",
+        };
+      if (!contributor && !promo)
+        return {
+          field: "promo",
+          message: "Tick the box to let us use your picture and bio in our social media posts.",
         };
       return null;
     }
@@ -162,7 +178,7 @@ export default function ProfileSetup({
     if (found) return fail(found);
 
     if (current === "confirm") {
-      if (await send({ ...answers, adult, agreed, finish: true })) {
+      if (await send({ ...answers, adult, agreed, terms, promo, finish: true })) {
         // A full load, so the server renders the next page with the finished profile.
         window.location.assign(BASE_PATH + next);
       }
@@ -194,7 +210,9 @@ export default function ProfileSetup({
   // A complaint about GitHub or the résumé stops being true the moment one arrives, which
   // happens outside this form's own state.
   const settled = (field: string) =>
-    (field === "github" && has.github) || (field === "resume" && has.resume);
+    (field === "github" && has.github) ||
+    (field === "resume" && has.resume) ||
+    (field === "picture" && has.picture);
   const issue = (field: string) =>
     problem?.field === field &&
     !settled(field) && (
@@ -208,8 +226,11 @@ export default function ProfileSetup({
       <>
         <div>
           <label htmlFor="profile-name" className="field-label">
-            Your name
+            {contributor ? "Your name" : "Display name"}
           </label>
+          {!contributor && (
+            <p className="field-hint">Shown on your project&apos;s page, as you want it read.</p>
+          )}
           <input
             id="profile-name"
             className="input"
@@ -233,30 +254,82 @@ export default function ProfileSetup({
           />
           {issue("country")}
         </div>
-        {contributor && (
-          <div>
-            <label htmlFor="profile-about" className="field-label">
-              About you
-            </label>
-            <p className="field-hint">
-              What you study or do, what you have built, what you are curious about. A few
-              sentences.
-            </p>
-            <textarea
-              id="profile-about"
-              className="input"
-              rows={5}
-              value={answers.about}
-              maxLength={ABOUT_MAX}
-              aria-invalid={problem?.field === "about" || undefined}
-              onChange={(e) => set("about", e.target.value)}
-            />
-            <p className="profile-count">
-              {answers.about.length} of {ABOUT_MAX}
-            </p>
-            {issue("about")}
-          </div>
+        {!contributor && (
+          <>
+            <div>
+              <p className="field-label">Your picture</p>
+              <p className="field-hint">
+                Shown beside your name on your project&apos;s page. A PNG, JPG or WebP, up to 1 MB.
+              </p>
+              <div className="profile-resume" id="profile-picture" tabIndex={-1}>
+                <FileField
+                  endpoint="/api/me/picture"
+                  label="your picture"
+                  kind="picture"
+                  file={picture}
+                  removable={mode === "setup"}
+                />
+              </div>
+              {issue("picture")}
+            </div>
+            <div>
+              <label htmlFor="profile-linkedin" className="field-label">
+                LinkedIn
+              </label>
+              <input
+                id="profile-linkedin"
+                className="input"
+                inputMode="url"
+                placeholder="linkedin.com/in/yourname"
+                value={answers.linkedin}
+                maxLength={200}
+                autoComplete="off"
+                aria-invalid={problem?.field === "linkedin" || undefined}
+                onChange={(e) => set("linkedin", e.target.value)}
+              />
+              {issue("linkedin")}
+            </div>
+            <div>
+              <label htmlFor="profile-twitter" className="field-label">
+                X (Twitter)
+              </label>
+              <input
+                id="profile-twitter"
+                className="input"
+                placeholder="@yourname"
+                value={answers.twitter}
+                maxLength={100}
+                autoComplete="off"
+                aria-invalid={problem?.field === "twitter" || undefined}
+                onChange={(e) => set("twitter", e.target.value)}
+              />
+              {issue("twitter")}
+            </div>
+          </>
         )}
+        <div>
+          <label htmlFor="profile-about" className="field-label">
+            {contributor ? "About you" : "Short bio"}
+          </label>
+          <p className="field-hint">
+            {contributor
+              ? "What you study or do, what you have built, what you are curious about. A few sentences."
+              : "Who you are and what you work on, in a few sentences. Shown on your project's page."}
+          </p>
+          <textarea
+            id="profile-about"
+            className="input"
+            rows={5}
+            value={answers.about}
+            maxLength={ABOUT_MAX}
+            aria-invalid={problem?.field === "about" || undefined}
+            onChange={(e) => set("about", e.target.value)}
+          />
+          <p className="profile-count">
+            {answers.about.length} of {ABOUT_MAX}
+          </p>
+          {issue("about")}
+        </div>
       </>
     ),
     work: (
@@ -426,6 +499,38 @@ export default function ProfileSetup({
           </span>
         </label>
         {issue("agreed")}
+        {!contributor && (
+          <>
+            <label className="agree">
+              <input
+                id="profile-terms"
+                type="checkbox"
+                checked={terms}
+                onChange={(e) => setTerms(e.target.checked)}
+              />
+              <span>
+                I have read and accept the{" "}
+                <Link href="/terms#maintainers" target="_blank" rel="noopener">
+                  terms for maintainers
+                </Link>
+                .
+              </span>
+            </label>
+            {issue("terms")}
+            <label className="agree">
+              <input
+                id="profile-promo"
+                type="checkbox"
+                checked={promo}
+                onChange={(e) => setPromo(e.target.checked)}
+              />
+              <span>
+                I give my consent to use my profile picture and bio for social media promotions.
+              </span>
+            </label>
+            {issue("promo")}
+          </>
+        )}
       </div>
     ),
   };
@@ -498,7 +603,14 @@ export default function ProfileSetup({
               Back
             </button>
           )}
-          <button type="submit" className="btn btn-solid" disabled={state === "saving"}>
+          <button
+            type="submit"
+            className="btn btn-solid"
+            // On the last step the button comes alive once every box is ticked.
+            disabled={
+              state === "saving" || (current === "confirm" && Boolean(missingIn("confirm")))
+            }
+          >
             {state === "saving" ? "Saving" : current === "confirm" ? "Finish" : "Save and continue"}
           </button>
         </div>

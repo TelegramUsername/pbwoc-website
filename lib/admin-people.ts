@@ -26,6 +26,10 @@ export type Person = {
   domains: string[];
   about: string;
   whyOpenSource: string;
+  linkedin: string;
+  twitter: string;
+  /** A maintainer's public picture, by id. */
+  picture: string | null;
   resume: { id: string; name: string } | null;
   setupDone: boolean;
   joinedAt: string;
@@ -86,6 +90,9 @@ export async function loadPeople(): Promise<Person[]> {
     domains: (user.domains ?? []).map(domainLabel),
     about: user.about ?? "",
     whyOpenSource: user.whyOpenSource ?? "",
+    linkedin: user.linkedin ?? "",
+    twitter: user.twitter ?? "",
+    picture: user.picture?.id ?? null,
     resume: user.resume ? { id: user.resume.id, name: user.resume.name } : null,
     setupDone: profileDone(user),
     joinedAt: iso(user.createdAt),

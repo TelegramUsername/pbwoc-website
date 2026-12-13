@@ -71,6 +71,11 @@ export const ACCEPTED = EXTENSIONS.map((ext) => `.${ext}`).join(",");
 export const ACCEPTED_WORDS =
   "PDF, Word (.docx or .doc), OpenDocument, RTF, plain text or Markdown";
 
+/** Profile pictures. */
+export const PICTURE_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
+export const PICTURE_ACCEPT = "image/png,image/jpeg,image/webp";
+export const PICTURE_WORDS = "PNG, JPG or WebP";
+
 /** "240 KB", "1.3 MB". */
 export const sizeInWords = (bytes: number) =>
   bytes < 1024 * 1024

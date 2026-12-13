@@ -69,6 +69,12 @@ const finished = {
   adult: true,
   agreedToRulesAt: new Date(),
   profileDoneAt: new Date(),
+  // What a maintainer's profile also holds. Contributors are not asked for these.
+  picture: { id: "1".repeat(24), name: "me.png", size: 10, type: "image/png", at: new Date() },
+  linkedin: "https://www.linkedin.com/in/test-maintainer",
+  twitter: "https://x.com/test_maintainer",
+  maintainerTermsAt: new Date(),
+  promoConsentAt: new Date(),
 };
 
 const browser = await launch();
@@ -309,20 +315,115 @@ try {
     "the account page opens with the profile in it",
   );
 
-  // A maintainer is asked for less
+  // A maintainer is asked for how they appear on their project's page, and to accept the terms
   const leanUid = `${tag}-lean`;
   await users.insertOne(
     newUser(leanUid, { roles: ["maintainer"], github: { id: 990000009, login: "lean-test" } }),
   );
+  const lean = await cookieFor(leanUid);
+  const pictureUpload = (name, bytes, as = lean) => {
+    const body = new FormData();
+    body.set("file", new File([bytes], name));
+    return fetch(`${base}/api/me/picture`, {
+      method: "POST",
+      body,
+      headers: { Origin: origin, ...(as && { Cookie: as }) },
+    });
+  };
+  const png = new Uint8Array([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 1, 2, 3,
+  ]);
+  const whole = {
+    name: "Mira Das",
+    country: "IN",
+    about: "I maintain a small parser library and review most of its pull requests.",
+    linkedin: "linkedin.com/in/mira-das/",
+    twitter: "@mira_das",
+    adult: true,
+    agreed: true,
+    terms: true,
+    promo: true,
+    finish: true,
+  };
   assert.equal(
-    (
-      await save(
-        { name: "Mira Das", country: "IN", adult: true, agreed: true, finish: true },
-        await cookieFor(leanUid),
-      )
-    ).status,
-    200,
-    "a maintainer finishes with a name, a country and GitHub",
+    (await save(whole, lean)).status,
+    400,
+    "a maintainer cannot finish without a picture",
+  );
+  assert.equal((await pictureUpload("me.png", png, null)).status, 401, "a picture needs a session");
+  assert.equal((await pictureUpload("me.pdf", cv)).status, 415, "a picture has to be a picture");
+  assert.equal(
+    (await pictureUpload("me.png", cv)).status,
+    415,
+    "a document renamed to .png is not a picture",
+  );
+  assert.equal(
+    (await pictureUpload("me.svg", new TextEncoder().encode("<svg onload=alert(1)/>"))).status,
+    415,
+    "an SVG, which can carry a script, is not taken",
+  );
+  r = await pictureUpload("me.png", png);
+  assert.equal(r.status, 200, "a picture uploads");
+  const pictureId = (await r.json()).file.id;
+  for (const [missing, body] of [
+    ["a LinkedIn profile", { ...whole, linkedin: "" }],
+    ["a real LinkedIn profile", { ...whole, linkedin: "https://example.com/in/mira" }],
+    ["an X account", { ...whole, twitter: "" }],
+    ["a real X handle", { ...whole, twitter: "not a handle at all" }],
+    ["a bio", { ...whole, about: "hi" }],
+    ["accepting the terms for maintainers", { ...whole, terms: false }],
+    ["consent to promotion", { ...whole, promo: false }],
+    ["agreeing to the rules", { ...whole, agreed: false }],
+  ]) {
+    assert.equal(
+      (await save(body, lean)).status,
+      400,
+      `a maintainer cannot finish without ${missing}`,
+    );
+  }
+  assert.equal((await save(whole, lean)).status, 200, "a complete maintainer profile finishes");
+  const mira = await users.findOne({ _id: leanUid });
+  assert.deepEqual(
+    [mira.linkedin, mira.twitter],
+    ["https://www.linkedin.com/in/mira-das", "https://x.com/mira_das"],
+    "the links are stored as full addresses",
+  );
+  assert.ok(
+    mira.maintainerTermsAt && mira.promoConsentAt && mira.profileDoneAt,
+    "with when the terms and the consent were given",
+  );
+  r = await call(`/api/pictures/${pictureId}`, { from: null });
+  assert.deepEqual(
+    [r.status, r.headers.get("content-type")],
+    [200, "image/png"],
+    "a maintainer's picture is public",
+  );
+  assert.equal(
+    (await call(`/api/pictures/${(await users.findOne({ _id: uid })).resume.id}`, { from: null }))
+      .status,
+    404,
+    "but nothing else is served from there, a résumé least of all",
+  );
+  assert.equal(
+    (await call(`/api/files/${pictureId}`, { from: null })).status,
+    404,
+    "and the private file address still needs a session",
+  );
+  assert.equal(
+    (await call("/api/me/picture", { cookie: lean, method: "DELETE" })).status,
+    409,
+    "a finished maintainer profile keeps a picture",
+  );
+  assert.equal(
+    (await save({ twitter: "" }, lean)).status,
+    400,
+    "and cannot be edited down to less than setup required",
+  );
+  await users.updateOne({ _id: leanUid }, { $unset: { promoConsentAt: "" } });
+  assert.equal(
+    goesTo(await call("/dashboard/maintain", { cookie: lean })),
+    "/woc/welcome?next=%2Fdashboard%2Fmaintain",
+    "a maintainer from before a question was added is sent back through setup for it",
   );
 
   // After the profile
@@ -375,11 +476,14 @@ try {
       "email",
       "emailVerified",
       "github",
+      "linkedin",
       "name",
       "photo",
+      "picture",
       "profileDone",
       "resume",
       "roles",
+      "twitter",
       "whyOpenSource",
     ],
     "and gives out nothing else",
@@ -710,6 +814,13 @@ try {
       404,
       "but not a proposal sent to a project they do not maintain",
     );
+    assert.ok(
+      (await (await call("/projects")).text()).includes(
+        "https://www.linkedin.com/in/test-maintainer",
+      ),
+      "the public list carries the maintainer's own profile once they have set it up",
+    );
+
     // What a project asks for is the maintainer's to set: one to three documents
     const setDocs = (projectId, documents, as, confirmed) =>
       call(`/api/projects/${projectId}/documents`, {

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
 import type { Project } from "@/lib/projects";
+import MaintainerLine from "./MaintainerLine";
 import ProjectLogo from "./ProjectLogo";
 
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
@@ -160,14 +161,7 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
                 <p className="project-text">{open.wants}</p>
               </>
             )}
-            <p className="project-by">
-              Maintained by {open.maintainerName}
-              {open.maintainers.map((profile) => (
-                <a key={profile} href={profile} target="_blank" rel="noopener noreferrer">
-                  {bare(profile).replace(/^github\.com\//, "")}
-                </a>
-              ))}
-            </p>
+            <MaintainerLine project={open} />
 
             <div className="project-dialog-actions">
               <Link href="/signin?next=/dashboard" className="btn btn-solid">

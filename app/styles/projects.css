@@ -368,6 +368,50 @@
   }
 }
 
+/* The maintainer as they set themselves up: picture, name, bio and links. */
+.maintainer {
+  display: flex;
+  gap: 0.9rem;
+  margin-top: 1.4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.maintainer img {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+}
+
+.maintainer-name {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.maintainer-name span {
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+
+.maintainer-bio {
+  margin-top: 0.3rem;
+  max-width: 60ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--color-ink-body);
+}
+
+.maintainer .project-by {
+  margin-top: 0.5rem;
+}
+
 /* Home page: a few of them, each a link to its place in the full list. */
 .home-projects {
   display: grid;
