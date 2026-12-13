@@ -1,7 +1,7 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import ProjectLogo from "@/components/account/ProjectLogo";
 import Link from "@/components/Link";
-import { requireMember } from "@/lib/account/users";
+import { isMaintainer, requireMember } from "@/lib/account/users";
 import { countApplicants } from "@/lib/applications";
 import { projectsOf } from "@/lib/projects";
 
@@ -9,7 +9,17 @@ import { projectsOf } from "@/lib/projects";
 export default async function Maintain() {
   const user = await requireMember("/dashboard/maintain");
   const projects = user.emailVerified ? await projectsOf(user.email) : [];
-  if (projects.length === 0) notFound();
+  if (projects.length === 0) {
+    // A contributor has nothing here: their own dashboard is the place for them. A maintainer
+    // whose project is no longer on the list is told so, and not sent round in a circle.
+    if (!isMaintainer(user)) redirect("/dashboard");
+    return (
+      <p className="dash-empty">
+        No accepted project is registered to {user.email} at the moment. If that looks wrong, write
+        to us.
+      </p>
+    );
+  }
   const counts = await countApplicants(projects.map((project) => project.id));
 
   return (

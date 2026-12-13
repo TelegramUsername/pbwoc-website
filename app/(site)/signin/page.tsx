@@ -23,13 +23,25 @@ export default async function SignInPage({
     invitedEmail && params.invite ? { token: params.invite, email: invitedEmail } : null;
   const next = safeNext(params.next, invite ? "/dashboard/maintain" : "/dashboard");
   const user = await currentUser();
-  if (user) redirect(profileDone(user) ? next : `/welcome?next=${encodeURIComponent(next)}`);
+  // Someone already signed in goes straight on, unless they opened a maintainer's link and
+  // are not yet that maintainer: signed in to another account, or with that address still
+  // unconfirmed. They are shown the form, and signing in through the link switches them over.
+  const mustUseLink =
+    invite && (user?.email?.toLowerCase() !== invite.email || !user?.emailVerified);
+  if (user && !mustUseLink) {
+    redirect(profileDone(user) ? next : `/welcome?next=${encodeURIComponent(next)}`);
+  }
 
   return (
     <div className="wrap auth-page">
       {/* Reads the mode from the address, which needs a boundary while the page streams. */}
       <Suspense>
-        <SignIn next={next} invite={invite} expired={Boolean(params.invite && !invite)} />
+        <SignIn
+          next={next}
+          invite={invite}
+          expired={Boolean(params.invite && !invite)}
+          signedInAs={user?.email ?? null}
+        />
       </Suspense>
     </div>
   );

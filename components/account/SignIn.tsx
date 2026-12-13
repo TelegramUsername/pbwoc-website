@@ -105,12 +105,15 @@ export default function SignIn({
   next,
   invite,
   expired,
+  signedInAs = null,
 }: {
   next: string;
   /** Set when the page was opened from a maintainer's personal sign-in link. */
   invite: { token: string; email: string } | null;
   /** The address carried a sign-in link that is forged or too old. */
   expired: boolean;
+  /** The account this browser is already signed in to, when a link for another one was opened. */
+  signedInAs?: string | null;
 }) {
   // The mode lives in the address, so the back button and shared links carry it.
   const mode: Mode = useSearchParams().get("mode") === "signup" ? "signup" : "signin";
@@ -159,6 +162,13 @@ export default function SignIn({
               You were invited as a maintainer.{" "}
               {side === "signup" ? "Set a password for" : "Sign in as"} <b>{invite.email}</b>, or
               continue with Google using that address.
+              {signedInAs && signedInAs.toLowerCase() !== invite.email && (
+                <>
+                  {" "}
+                  You are signed in as {signedInAs} at the moment. Signing in here switches you to
+                  the maintainer account.
+                </>
+              )}
             </p>
           )}
           {expired && (

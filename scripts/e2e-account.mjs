@@ -436,6 +436,21 @@ try {
     "a maintainer from before a question was added is sent back through setup for it",
   );
 
+  // A maintainer's sign-in link, opened in a browser that is signed in to some other account
+  const linkFor = async (email) =>
+    `/signin?mode=signup&invite=${await new SignJWT({ purpose: "maintainer-invite", email }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("14d").sign(secret)}`;
+  r = await call(await linkFor(`${tag}-someone-else@example.com`), { cookie });
+  assert.equal(r.status, 200, "the sign-in form is shown, not a jump to the wrong dashboard");
+  assert.ok(
+    (await r.text()).includes("switches you"),
+    "and it says which account they are in and that signing in switches them",
+  );
+  assert.equal(
+    goesTo(await call("/dashboard/maintain", { cookie })).split("?")[0],
+    "/woc/dashboard",
+    "a contributor who lands on the maintainer page is sent to their own dashboard, not a dead end",
+  );
+
   // After the profile
   r = await call("/dashboard", { cookie });
   assert.equal(r.status, 200, "the dashboard opens");
