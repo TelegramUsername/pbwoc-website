@@ -30,6 +30,12 @@ const STEPS: Record<Step, { title: string; lead: string }> = {
   confirm: { title: "Confirm", lead: "What we need you to agree to before you start." },
 };
 
+/** Maintainers are asked different things on two of the steps, so those read differently. */
+const FOR_MAINTAINERS: Partial<typeof STEPS> = {
+  you: { title: "About you", lead: "How you appear on your project's page." },
+  proof: { title: "Your GitHub", lead: "The account contributors will know you by." },
+};
+
 /** Which answers each step holds, so a step can be checked and saved by itself. */
 const FIELDS: Record<Step, string[]> = {
   you: ["name", "country", "about", "picture", "linkedin", "twitter"],
@@ -67,6 +73,7 @@ export default function ProfileSetup({
 }: Props) {
   const router = useRouter();
   const contributor = kind === "contributor";
+  const words = (step: Step) => (!contributor && FOR_MAINTAINERS[step]) || STEPS[step];
   const steps: Step[] = contributor
     ? ["you", "work", "proof", "confirm"]
     : ["you", "proof", "confirm"];
@@ -542,7 +549,7 @@ export default function ProfileSetup({
           .filter((step) => step !== "confirm")
           .map((step) => (
             <section key={step} className="profile-card">
-              <h2>{STEPS[step].title}</h2>
+              <h2>{words(step).title}</h2>
               <div className="profile-fields">{sections[step]}</div>
             </section>
           ))}
@@ -571,10 +578,10 @@ export default function ProfileSetup({
             {i < at ? (
               // Earlier steps can be gone back to. Later ones wait their turn.
               <button type="button" onClick={() => (setProblem(null), setCurrent(step))}>
-                {STEPS[step].title}
+                {words(step).title}
               </button>
             ) : (
-              <span>{STEPS[step].title}</span>
+              <span>{words(step).title}</span>
             )}
           </li>
         ))}
@@ -584,8 +591,8 @@ export default function ProfileSetup({
         <p className="profile-progress">
           Step {at + 1} of {steps.length}
         </p>
-        <h2>{STEPS[current].title}</h2>
-        <p className="profile-lead">{STEPS[current].lead}</p>
+        <h2>{words(current).title}</h2>
+        <p className="profile-lead">{words(current).lead}</p>
         {contributor && (
           <p className="field-hint profile-note">
             Organisers and maintainers read this, and it may be used in evaluating you.
