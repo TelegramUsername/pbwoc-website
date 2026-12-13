@@ -9,7 +9,9 @@ import {
   CUSTOM_DOMAIN_MAX,
   DOMAINS,
   MAX_DOMAINS,
+  linkedinOf,
   missingFrom,
+  twitterOf,
   WHY_MAX,
   type ProfileAnswers,
   type ProfileKind,
@@ -43,9 +45,17 @@ export type User = {
   domains: string[];
   /** Uploaded once, and shown to the maintainers of every project they apply to. */
   resume: StoredFile | null;
+  /** Maintainers only, and public: shown with their project. */
+  picture?: StoredFile | null;
+  linkedin?: string;
+  twitter?: string;
   /** Confirmed being 18 or older by the day selected contributors are announced. */
   adult: boolean;
   agreedToRulesAt: Date | null;
+  /** When a maintainer accepted the terms for maintainers. */
+  maintainerTermsAt?: Date | null;
+  /** When a maintainer agreed to their picture and bio being used in our social media posts. */
+  promoConsentAt?: Date | null;
   profileDoneAt: Date | null;
   /** Set by an organiser, with the reason. Shown to the maintainers of projects they apply to. */
   flag?: { reason: string; at: Date };
@@ -178,10 +188,9 @@ export const kindOf = (user: User): ProfileKind =>
  */
 export const profileDone = (user: User) =>
   Boolean(user.profileDoneAt) &&
-  !missingFrom(kindOf(user), answersOf(user), {
-    github: Boolean(user.github),
-    resume: Boolean(user.resume),
-  });
+  (kindOf(user) !== "maintainer" ||
+    (Boolean(user.maintainerTermsAt) && Boolean(user.promoConsentAt))) &&
+  !missingFrom(kindOf(user), answersOf(user), has(user));
 
 /** A person's answers as stored, with blanks for anything an older account does not have. */
 export const answersOf = (user: User): ProfileAnswers => ({
@@ -190,6 +199,15 @@ export const answersOf = (user: User): ProfileAnswers => ({
   about: user.about ?? "",
   whyOpenSource: user.whyOpenSource ?? "",
   domains: user.domains ?? [],
+  linkedin: user.linkedin ?? "",
+  twitter: user.twitter ?? "",
+});
+
+/** What a person already has that setup asks for but that is not typed into the form. */
+const has = (user: User) => ({
+  github: Boolean(user.github),
+  resume: Boolean(user.resume),
+  picture: Boolean(user.picture),
 });
 
 /**
@@ -197,8 +215,8 @@ export const answersOf = (user: User): ProfileAnswers => ({
  * time and the profile edited later. Only these answers can be set from a request: roles,
  * the GitHub account, the résumé and everything else are decided on the server.
  *
- * `finish` completes the setup, and is refused until nothing required is missing and both
- * confirmations are given.
+ * `finish` completes the setup, and is refused until nothing required is missing and the
+ * confirmations are given. A maintainer also has to accept the terms for maintainers.
  */
 export async function saveProfile(user: User, body: unknown): Promise<ProfileResult> {
   const raw = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
@@ -209,16 +227,25 @@ export async function saveProfile(user: User, body: unknown): Promise<ProfileRes
   if ("about" in raw) changes.about = lines(raw.about, ABOUT_MAX);
   if ("whyOpenSource" in raw) changes.whyOpenSource = lines(raw.whyOpenSource, WHY_MAX);
   if ("domains" in raw) changes.domains = domainsFrom(raw.domains);
+  // Stored as full addresses. Anything that is not a profile counts as no answer.
+  if ("linkedin" in raw) changes.linkedin = linkedinOf(raw.linkedin);
+  if ("twitter" in raw) changes.twitter = twitterOf(raw.twitter);
+
+  for (const [field, tidy, what] of [
+    ["linkedin", linkedinOf, "a LinkedIn profile"],
+    ["twitter", twitterOf, "an X handle"],
+  ] as const) {
+    if (typeof raw[field] === "string" && raw[field].trim() && !tidy(raw[field])) {
+      return { ok: false, status: 400, error: `That is not ${what}. Fix it or leave it empty.` };
+    }
+  }
 
   const answers = { ...answersOf(user), ...changes };
   const done: Partial<User> = {};
 
   // Once the profile is set up, an edit may not leave it short of what setup required.
   if (raw.finish === true || profileDone(user)) {
-    const missing = missingFrom(kindOf(user), answers, {
-      github: Boolean(user.github),
-      resume: Boolean(user.resume),
-    });
+    const missing = missingFrom(kindOf(user), answers, has(user));
     if (missing) return { ok: false, status: 400, error: missing.message };
   }
   if (raw.finish === true && !profileDone(user)) {
@@ -236,8 +263,26 @@ export async function saveProfile(user: User, body: unknown): Promise<ProfileRes
         error: "Read the code of conduct and rules, then tick the box to confirm.",
       };
     }
+    if (kindOf(user) === "maintainer" && raw.terms !== true) {
+      return {
+        ok: false,
+        status: 400,
+        error: "Read the terms for maintainers, then tick the box to accept them.",
+      };
+    }
+    if (kindOf(user) === "maintainer" && raw.promo !== true) {
+      return {
+        ok: false,
+        status: 400,
+        error: "Tick the box to let us use your picture and bio in our social media posts.",
+      };
+    }
     const now = new Date();
     Object.assign(done, {
+      ...(kindOf(user) === "maintainer" && {
+        maintainerTermsAt: user.maintainerTermsAt ?? now,
+        promoConsentAt: user.promoConsentAt ?? now,
+      }),
       adult: true,
       agreedToRulesAt: user.agreedToRulesAt ?? now,
       profileDoneAt: user.profileDoneAt ?? now,
@@ -265,6 +310,38 @@ export async function attachResume(
   // Only once the new one is in place, so a failed upload never loses the old file.
   await deleteFile(user.resume?.id);
   return { ok: true, file: saved.file };
+}
+
+/** Uploads the person's picture, replacing any earlier one. It is public once uploaded. */
+export async function attachPicture(
+  user: User,
+  upload: unknown,
+): Promise<ProfileResult | { ok: true; file: StoredFile }> {
+  if (!(upload instanceof File))
+    return { ok: false, status: 400, error: "Choose a picture to upload." };
+  const saved = await saveFile(
+    upload,
+    { uid: user._id, applicationId: "profile", document: "picture" },
+    "picture",
+  );
+  if (!saved.ok) return saved;
+  await (await users()).updateOne({ _id: user._id }, { $set: { picture: saved.file } });
+  await deleteFile(user.picture?.id);
+  return { ok: true, file: saved.file };
+}
+
+export async function removePicture(user: User): Promise<ProfileResult> {
+  // A finished maintainer profile has to keep a picture; it can be replaced, not removed.
+  if (profileDone(user) && kindOf(user) === "maintainer") {
+    return {
+      ok: false,
+      status: 409,
+      error: "Your profile needs a picture. Upload a new one to replace it.",
+    };
+  }
+  await (await users()).updateOne({ _id: user._id }, { $set: { picture: null } });
+  await deleteFile(user.picture?.id);
+  return { ok: true };
 }
 
 export async function removeResume(user: User): Promise<ProfileResult> {
@@ -332,5 +409,6 @@ export const publicProfile = (user: User) => ({
   github: user.github?.login ?? null,
   roles: user.roles,
   resume: user.resume ? { name: user.resume.name, size: user.resume.size } : null,
+  picture: user.picture?.id ?? null,
   profileDone: profileDone(user),
 });

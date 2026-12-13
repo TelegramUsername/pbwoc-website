@@ -1,4 +1,5 @@
 import type { Project } from "@/lib/projects";
+import MaintainerLine from "./MaintainerLine";
 import ProjectLogo from "./ProjectLogo";
 
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
@@ -28,14 +29,7 @@ export default function ProjectCard({
           <p className="project-text">{project.wants}</p>
         </>
       )}
-      <p className="project-by">
-        Maintained by {project.maintainerName}
-        {project.maintainers.map((profile) => (
-          <a key={profile} href={profile} target="_blank" rel="noopener noreferrer">
-            {bare(profile).replace(/^github\.com\//, "")}
-          </a>
-        ))}
-      </p>
+      <MaintainerLine project={project} />
     </>
   );
 

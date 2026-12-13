@@ -1,5 +1,11 @@
 import { GridFSBucket, ObjectId } from "mongodb";
-import { ACCEPTED_WORDS, MAX_FILE_BYTES, TOO_BIG, type StoredFile } from "@/lib/file-rules";
+import {
+  ACCEPTED_WORDS,
+  MAX_FILE_BYTES,
+  PICTURE_WORDS,
+  TOO_BIG,
+  type StoredFile,
+} from "@/lib/file-rules";
 import { db } from "@/lib/mongo";
 
 /**
@@ -38,6 +44,24 @@ const FORMATS: Record<string, { type: string; looksRight: (bytes: Uint8Array) =>
   md: { type: "text/markdown; charset=utf-8", looksRight: isText },
 };
 
+const isJpeg = (bytes: Uint8Array) => startsWith(bytes, 0xff, 0xd8, 0xff);
+
+/** Profile pictures: the formats every browser shows, and nothing that can carry a script. */
+const PICTURES: typeof FORMATS = {
+  png: {
+    type: "image/png",
+    looksRight: (b) => startsWith(b, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a),
+  },
+  jpg: { type: "image/jpeg", looksRight: isJpeg },
+  jpeg: { type: "image/jpeg", looksRight: isJpeg },
+  webp: {
+    type: "image/webp",
+    // "RIFF", four bytes of length, then "WEBP".
+    looksRight: (b) =>
+      startsWith(b, 0x52, 0x49, 0x46, 0x46) && startsWith(b.subarray(8), 0x57, 0x45, 0x42, 0x50),
+  },
+};
+
 const bucket = async () => new GridFSBucket(await db(), { bucketName: "uploads" });
 
 export type Saved = { ok: true; file: StoredFile } | { ok: false; status: number; error: string };
@@ -46,6 +70,7 @@ export type Saved = { ok: true; file: StoredFile } | { ok: false; status: number
 export async function saveFile(
   upload: File,
   owner: { uid: string; applicationId: string; document: string },
+  kind: "document" | "picture" = "document",
 ): Promise<Saved> {
   const refuse = (status: number, error: string) => ({ ok: false as const, status, error });
   if (upload.size === 0) return refuse(400, "That file is empty.");
@@ -57,8 +82,17 @@ export async function saveFile(
       .replace(/[\\/\u0000-\u001f"]/g, "")
       .trim()
       .slice(-120) || "file";
-  const format = FORMATS[name.split(".").pop()?.toLowerCase() ?? ""];
-  if (!format) return refuse(415, `Upload a ${ACCEPTED_WORDS} file.`);
+  const format = (kind === "picture" ? PICTURES : FORMATS)[
+    name.split(".").pop()?.toLowerCase() ?? ""
+  ];
+  if (!format) {
+    return refuse(
+      415,
+      kind === "picture"
+        ? `Upload a ${PICTURE_WORDS} picture.`
+        : `Upload a ${ACCEPTED_WORDS} file.`,
+    );
+  }
   const bytes = new Uint8Array(await upload.arrayBuffer());
   if (!format.looksRight(bytes)) {
     return refuse(

@@ -25,6 +25,18 @@ export type Project = {
   maintainers: string[];
   /** What applicants are asked to upload. Set by the maintainer, one to three of them. */
   documents: ProjectDocument[];
+  /** The maintainer as they set themselves up on the site, once they have. */
+  profile: MaintainerProfile | null;
+};
+
+export type MaintainerProfile = {
+  name: string;
+  bio: string;
+  /** The id of their picture, served from /api/pictures. */
+  picture: string | null;
+  linkedin: string;
+  twitter: string;
+  github: string | null;
 };
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
@@ -53,7 +65,40 @@ function toProject(row: WithId<Document>): Project {
       .split("\n")
       .filter((line) => link(line)),
     documents: readDocuments(row.documents) ?? DEFAULT_DOCUMENTS,
+    profile: null,
   };
+}
+
+/**
+ * Adds each maintainer's own profile to their projects: the account whose confirmed email
+ * is the one the project was registered from, once its setup is finished.
+ */
+async function withProfiles(rows: WithId<Document>[]): Promise<Project[]> {
+  const projects = rows.map(toProject);
+  const emails = [...new Set(rows.map((row) => text(row.email).toLowerCase()).filter(Boolean))];
+  if (!emails.length) return projects;
+  const accounts = await (
+    await db()
+  )
+    .collection("users")
+    .find({ roles: "maintainer", emailVerified: true, profileDoneAt: { $ne: null } })
+    .toArray();
+  const byEmail = new Map(accounts.map((account) => [text(account.email).toLowerCase(), account]));
+  return projects.map((project, i) => {
+    const account = byEmail.get(text(rows[i].email).toLowerCase());
+    if (!account) return project;
+    return {
+      ...project,
+      profile: {
+        name: text(account.name) || project.maintainerName,
+        bio: text(account.about),
+        picture: typeof account.picture?.id === "string" ? account.picture.id : null,
+        linkedin: text(account.linkedin),
+        twitter: text(account.twitter),
+        github: typeof account.github?.login === "string" ? account.github.login : null,
+      },
+    };
+  });
 }
 
 const tidy = (value: unknown, max: number) =>
@@ -103,7 +148,7 @@ export async function listProjects(): Promise<Project[]> {
     .find({ status: GOAL.mentor })
     .sort({ projectName: 1 })
     .toArray();
-  return rows.map(toProject);
+  return withProfiles(rows);
 }
 
 export async function findProject(id: string): Promise<Project | null> {

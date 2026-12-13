@@ -347,6 +347,40 @@ function PersonDrawer({
               <dd>{person.whyOpenSource}</dd>
             </div>
           )}
+          {(person.linkedin || person.twitter) && (
+            <div>
+              <dt>Links</dt>
+              <dd>
+                {[person.linkedin, person.twitter].filter(Boolean).map((link) => (
+                  <a
+                    key={link}
+                    href={link}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="adm-link"
+                    style={{ marginRight: "1rem" }}
+                  >
+                    {link.replace(/^https:\/\/(www\.)?/, "")}
+                  </a>
+                ))}
+              </dd>
+            </div>
+          )}
+          {person.picture && (
+            <div>
+              <dt>Picture</dt>
+              <dd>
+                <a
+                  href={`${BASE_PATH}/api/pictures/${person.picture}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="adm-link"
+                >
+                  Open
+                </a>
+              </dd>
+            </div>
+          )}
           {person.resume && (
             <div>
               <dt>Résumé</dt>

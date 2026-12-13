@@ -44,6 +44,11 @@ export default async function WelcomePage({
               ? { id: user.resume.id, name: user.resume.name, size: user.resume.size }
               : null
           }
+          picture={
+            user.picture
+              ? { id: user.picture.id, name: user.picture.name, size: user.picture.size }
+              : null
+          }
           next={next}
         />
       </div>

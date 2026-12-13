@@ -17,6 +17,11 @@ export default async function Account() {
             ? { id: user.resume.id, name: user.resume.name, size: user.resume.size }
             : null
         }
+        picture={
+          user.picture
+            ? { id: user.picture.id, name: user.picture.name, size: user.picture.size }
+            : null
+        }
       />
 
       <section className="profile-card account-signin">

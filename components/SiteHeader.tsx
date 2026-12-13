@@ -4,7 +4,9 @@ import { LogoMark } from "@/components/Logo";
 import MobileNav from "@/components/MobileNav";
 import { projectsVisible, registrationOpen } from "@/lib/program";
 
-const links = [
+const PROJECTS = { href: "/projects", label: "Projects" };
+
+const always = [
   { href: "/maintainers", label: "Maintainers" },
   { href: "/contributors", label: "Contributors" },
   { href: "/rules", label: "Rules" },
@@ -14,6 +16,8 @@ const links = [
 ];
 
 export default function SiteHeader() {
+  // The projects get a place in the menu from the day they are announced.
+  const links = projectsVisible() ? [PROJECTS, ...always] : always;
   return (
     <header className="on-ink site-header">
       <div className="wrap flex items-center justify-between py-4">
