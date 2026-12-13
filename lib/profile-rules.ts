@@ -77,13 +77,14 @@ export function missingFrom(
     ["picture", !contributor && !has.picture, "Upload a picture of yourself."],
     [
       "linkedin",
-      !contributor && !linkedinOf(answers.linkedin),
-      "Add your LinkedIn profile, for example linkedin.com/in/yourname.",
+      // Optional. What is typed has to be a profile, so a slip is caught and not silently dropped.
+      !contributor && Boolean(answers.linkedin.trim()) && !linkedinOf(answers.linkedin),
+      "That is not a LinkedIn profile. It looks like linkedin.com/in/yourname. Or leave it empty.",
     ],
     [
       "twitter",
-      !contributor && !twitterOf(answers.twitter),
-      "Add your X (Twitter) handle, for example @yourname.",
+      !contributor && Boolean(answers.twitter.trim()) && !twitterOf(answers.twitter),
+      "That is not an X handle. It looks like @yourname. Or leave it empty.",
     ],
     ["country", !isCountry(answers.country), "Pick your country from the list."],
     [

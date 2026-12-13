@@ -1495,3 +1495,11 @@
   object-fit: cover;
   background: #fff;
 }
+
+/* Beside a label, on the few questions that can be left empty. */
+.field-optional {
+  margin-left: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}

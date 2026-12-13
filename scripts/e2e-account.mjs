@@ -366,10 +366,11 @@ try {
   assert.equal(r.status, 200, "a picture uploads");
   const pictureId = (await r.json()).file.id;
   for (const [missing, body] of [
-    ["a LinkedIn profile", { ...whole, linkedin: "" }],
-    ["a real LinkedIn profile", { ...whole, linkedin: "https://example.com/in/mira" }],
-    ["an X account", { ...whole, twitter: "" }],
-    ["a real X handle", { ...whole, twitter: "not a handle at all" }],
+    [
+      "a real LinkedIn profile, if one is given",
+      { ...whole, linkedin: "https://example.com/in/mira" },
+    ],
+    ["a real X handle, if one is given", { ...whole, twitter: "not a handle at all" }],
     ["a bio", { ...whole, about: "hi" }],
     ["accepting the terms for maintainers", { ...whole, terms: false }],
     ["consent to promotion", { ...whole, promo: false }],
@@ -415,9 +416,18 @@ try {
     "a finished maintainer profile keeps a picture",
   );
   assert.equal(
-    (await save({ twitter: "" }, lean)).status,
+    (await save({ about: "" }, lean)).status,
     400,
     "and cannot be edited down to less than setup required",
+  );
+  assert.equal((await save({ twitter: "", linkedin: "" }, lean)).status, 200);
+  assert.deepEqual(
+    [
+      (await users.findOne({ _id: leanUid })).twitter,
+      (await users.findOne({ _id: leanUid })).linkedin,
+    ],
+    ["", ""],
+    "LinkedIn and X are optional, and can be taken off again",
   );
   await users.updateOne({ _id: leanUid }, { $unset: { promoConsentAt: "" } });
   assert.equal(

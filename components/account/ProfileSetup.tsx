@@ -274,7 +274,7 @@ export default function ProfileSetup({
             </div>
             <div>
               <label htmlFor="profile-linkedin" className="field-label">
-                LinkedIn
+                LinkedIn <span className="field-optional">optional</span>
               </label>
               <input
                 id="profile-linkedin"
@@ -291,7 +291,7 @@ export default function ProfileSetup({
             </div>
             <div>
               <label htmlFor="profile-twitter" className="field-label">
-                X (Twitter)
+                X (Twitter) <span className="field-optional">optional</span>
               </label>
               <input
                 id="profile-twitter"

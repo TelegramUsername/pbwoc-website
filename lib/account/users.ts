@@ -231,6 +231,15 @@ export async function saveProfile(user: User, body: unknown): Promise<ProfileRes
   if ("linkedin" in raw) changes.linkedin = linkedinOf(raw.linkedin);
   if ("twitter" in raw) changes.twitter = twitterOf(raw.twitter);
 
+  for (const [field, tidy, what] of [
+    ["linkedin", linkedinOf, "a LinkedIn profile"],
+    ["twitter", twitterOf, "an X handle"],
+  ] as const) {
+    if (typeof raw[field] === "string" && raw[field].trim() && !tidy(raw[field])) {
+      return { ok: false, status: 400, error: `That is not ${what}. Fix it or leave it empty.` };
+    }
+  }
+
   const answers = { ...answersOf(user), ...changes };
   const done: Partial<User> = {};
 

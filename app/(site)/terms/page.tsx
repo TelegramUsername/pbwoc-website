@@ -33,8 +33,8 @@ export default function TermsPage() {
             the organisers can see how the contribution window is going, and nothing private.
           </li>
           <li>
-            Maintainer profiles: your display name, picture, bio, LinkedIn and X links. These are
-            public, on the page of your project.
+            Maintainer profiles: your display name, picture, bio, and LinkedIn and X links if you
+            give them. These are public, on the page of your project.
           </li>
           <li>
             Contact: your name, email and message. These are emailed to the organising team and not
@@ -62,9 +62,10 @@ export default function TermsPage() {
             contribute.
           </li>
           <li>
-            <b>What we show publicly.</b> Your display name, picture, bio, LinkedIn, X and GitHub
-            links, and what you told us about the project, appear on the PBWoC site for anyone to
-            see. You can change them from your account at any time.
+            <b>What we show publicly.</b> Your display name, picture, bio, your GitHub link, and
+            your LinkedIn and X links if you give them, and what you told us about the project,
+            appear on the PBWoC site for anyone to see. You can change them from your account at any
+            time.
           </li>
           <li>
             <b>Promotion.</b> With the consent you give at setup, Point Blank may use your picture,
