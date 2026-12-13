@@ -168,6 +168,206 @@
   color: var(--color-muted);
 }
 
+/* The public list: a grid of short cards, each opening the whole project in a box. */
+.project-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.project-search input {
+  flex: 1 1 18rem;
+  max-width: 34rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+}
+
+.project-search input:focus-visible {
+  outline: 3px solid var(--color-green);
+  outline-offset: 1px;
+}
+
+.project-search p {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.project-search-clear {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+
+.project-grid li {
+  /* A link from the home page lands with the card clear of the fixed header. */
+  scroll-margin-top: 6rem;
+}
+
+.project-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+  height: 100%;
+  padding: 1.2rem 1.3rem 1.1rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: #fbfcfa;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.project-tile:hover,
+.project-tile:focus-visible {
+  border-color: var(--color-ink);
+  box-shadow: 5px 5px 0 var(--color-green);
+}
+
+.project-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.project-tile-head > span:last-child {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.project-tile-head b {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.project-tile-head small {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-muted);
+}
+
+.project-tile-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--color-ink-body);
+}
+
+.project-tile-more {
+  margin-top: auto;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.project-dialog {
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: min(46rem, calc(100dvh - 2rem));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-ink);
+  border-radius: 4px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 8px 8px 0 var(--color-green);
+}
+
+.project-dialog::backdrop {
+  background: rgb(13 13 13 / 0.6);
+}
+
+.project-dialog-inner {
+  position: relative;
+  padding: 1.6rem 1.75rem 1.75rem;
+}
+
+/* Room for the close button beside the title. */
+.project-dialog .project-head {
+  flex-wrap: nowrap;
+  padding-right: 2.5rem;
+}
+
+.project-dialog .project-title {
+  flex: 1 1 0;
+}
+
+.project-dialog h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.project-dialog h3 {
+  margin-top: 1.3rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.project-dialog h3 + .project-text {
+  margin-top: 0.35rem;
+}
+
+.project-dialog a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.project-dialog-x {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.project-dialog-x:hover {
+  background: rgb(13 13 13 / 0.07);
+}
+
+.project-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-tile {
+    transition: none;
+  }
+}
+
 /* Home page: a few of them, each a link to its place in the full list. */
 .home-projects {
   display: grid;
