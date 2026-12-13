@@ -433,11 +433,13 @@ export default function ProfileSetup({
       <>
         <div>
           <p className="field-label">GitHub account</p>
-          <p className="field-hint">
-            {contributor
-              ? "Maintainers choose contributors by the work they did, so we need to know which GitHub account is yours."
-              : "So contributors can see who maintains the project."}
-          </p>
+          {/* For a maintainer the line above the fields has already said why. */}
+          {contributor && (
+            <p className="field-hint">
+              Maintainers choose contributors by the work they did, so we need to know which GitHub
+              account is yours.
+            </p>
+          )}
           {github ? (
             <p className="account-github">
               Connected as{" "}
