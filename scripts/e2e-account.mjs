@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { generateKeyPair, SignJWT } from "jose";
-import { GridFSBucket, MongoClient } from "mongodb";
+import { GridFSBucket, MongoClient, ObjectId } from "mongodb";
 import { launch, loadEnv } from "./lib.mjs";
 
 const base = process.argv[2] ?? "http://localhost:3000/woc";
@@ -845,6 +845,42 @@ try {
         "https://www.linkedin.com/in/test-maintainer",
       ),
       "the public list carries the maintainer's own profile once they have set it up",
+    );
+
+    // Two people can maintain one listing: the second is added to it as a co-maintainer
+    const coUid = `${tag}-co`;
+    await users.insertOne(
+      newUser(coUid, {
+        emailVerified: true,
+        roles: ["maintainer"],
+        github: { id: 990000011, login: "co-test" },
+        ...finished,
+      }),
+    );
+    const co = await cookieFor(coUid);
+    assert.equal(
+      (await call(`/dashboard/maintain/${projectIds[0]}`, { cookie: co })).status,
+      404,
+      "someone who is not on a project cannot open its applicants",
+    );
+    await registrations.updateOne(
+      { _id: new ObjectId(projectIds[0]) },
+      { $set: { coMaintainers: [`${coUid}@example.com`] } },
+    );
+    assert.equal(
+      (await call(`/dashboard/maintain/${projectIds[0]}`, { cookie: co })).status,
+      200,
+      "a co-maintainer added to it can",
+    );
+    assert.equal(
+      (await download(proposal.id, co)).status,
+      200,
+      "and can open the proposals sent to it",
+    );
+    assert.equal(
+      (await call(`/dashboard/maintain/${projectIds[1]}`, { cookie: co })).status,
+      404,
+      "but only on that project",
     );
 
     // What a project asks for is the maintainer's to set: one to three documents

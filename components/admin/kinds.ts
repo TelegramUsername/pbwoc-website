@@ -35,6 +35,7 @@ export const KIND_VIEW: Record<Kind, KindView> = {
       "name",
       "email",
       "secondaryEmail",
+      "coMaintainers",
       "linkedin",
       "maintainers",
       "description",

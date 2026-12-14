@@ -61,7 +61,7 @@ export async function loadPeople(): Promise<Person[]> {
     listProjects(),
     database
       .collection(COLLECTIONS.mentor)
-      .find({ status: GOAL.mentor }, { projection: { email: 1, projectName: 1 } })
+      .find({ status: GOAL.mentor }, { projection: { email: 1, projectName: 1, coMaintainers: 1 } })
       .toArray(),
   ]);
 
@@ -74,8 +74,10 @@ export async function loadPeople(): Promise<Person[]> {
   for (const row of applications) applied.set(row.uid, [...(applied.get(row.uid) ?? []), row]);
   const maintained = new Map<string, string[]>();
   for (const row of registrations) {
-    const email = String(row.email ?? "").toLowerCase();
-    maintained.set(email, [...(maintained.get(email) ?? []), String(row.projectName ?? "")]);
+    const emails = [row.email, ...(Array.isArray(row.coMaintainers) ? row.coMaintainers : [])];
+    for (const email of new Set(emails.map((item) => String(item ?? "").toLowerCase()))) {
+      maintained.set(email, [...(maintained.get(email) ?? []), String(row.projectName ?? "")]);
+    }
   }
 
   return users.map((user) => ({

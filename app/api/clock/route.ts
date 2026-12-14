@@ -15,6 +15,8 @@ export function GET(request: Request) {
   const asked = at ? new Date(at).getTime() : NaN;
   return Response.json(
     {
+      // Which commit this deployment was built from, where the host says.
+      build: (process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.COMMIT_REF)?.slice(0, 7) ?? null,
       now: new Date(now).toISOString(),
       nowInIndia: new Date(now).toLocaleString("en-GB", { timeZone: "Asia/Kolkata" }),
       registrationOpen: registrationOpen(),
