@@ -35,7 +35,8 @@ function isOurs(origin: string): boolean {
     const { hostname, protocol } = new URL(origin);
     return (
       (protocol === "https:" &&
-        /(^|\.)pointblank\.club$|\.netlify\.app$|\.vercel\.app$/.test(hostname)) ||
+        // Not the host's own vercel.app address: sign-in windows are refused there.
+        /(^|\.)pointblank\.club$|\.netlify\.app$/.test(hostname)) ||
       hostname === "localhost"
     );
   } catch {

@@ -33,6 +33,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={archivo.variable}>
       <body>
+        {/*
+          The site is also reachable at the host's own address, where sign-in windows are
+          refused and a session is not the one from pointblank.club. Anyone who lands there
+          is moved to the real address at once, before anything else runs.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(/\\.vercel\\.app$/.test(location.hostname))location.replace(${JSON.stringify(new URL(SITE_URL).origin)}+location.pathname+location.search+location.hash)`,
+          }}
+        />
         <noscript>
           <style>{`.r-rise,.r-wipe{opacity:1!important;transform:none!important;clip-path:none!important}[data-reveal] .rule{transform:none!important}.compare-old{text-decoration-color:currentColor!important}`}</style>
         </noscript>

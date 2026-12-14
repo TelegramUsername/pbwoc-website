@@ -150,8 +150,8 @@ async function githubTokenAlone(): Promise<string | undefined> {
  * All the site needs is for GitHub to say whose account it is: our own server checks the
  * token and decides whether the account may be connected. Attaching GitHub to the Firebase
  * sign-in as well is a convenience, so that "Continue with GitHub" later finds the same
- * account, and Firebase refuses it for an account whose email it has not confirmed, which
- * is every account made with a password. Those go straight to asking GitHub alone.
+ * account. It is only tried for an account whose email Firebase has confirmed. Every
+ * other account, and anyone Firebase turns down, goes to asking GitHub alone.
  */
 export async function connectGithub(): Promise<string> {
   const { auth, instance } = await firebase();
