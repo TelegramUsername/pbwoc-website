@@ -57,7 +57,9 @@ export function signInProblem(error: unknown): string | null {
   if (code === "auth/network-request-failed") {
     return "Could not reach the sign-in service. Check your connection.";
   }
-  return error instanceof Error && !code ? error.message : "Sign-in did not go through. Try again.";
+  if (error instanceof Error && !code) return error.message;
+  // The code goes with it, so that someone who writes to us about it tells us what it was.
+  return `Sign-in did not go through. Try again. (${code})`;
 }
 
 /**
@@ -111,7 +113,46 @@ export async function sendPasswordReset(email: string) {
   });
 }
 
-/** Connects a GitHub account to the person already signed in. Returns the username. */
+/** Set once Firebase has refused to attach a GitHub account, so the next press goes the other way. */
+let attachRefused = false;
+
+/**
+ * Asks GitHub who somebody is, without attaching anything to the account they are signed
+ * in to here. It signs in to a second, throwaway copy of Firebase, takes GitHub's token
+ * from the answer, and signs straight out again. Firebase refusing the sign-in because the
+ * email belongs to another account still hands the token back, which is all that is needed.
+ */
+async function githubTokenAlone(): Promise<string | undefined> {
+  const [{ getApps, initializeApp }, auth] = await Promise.all([
+    import("firebase/app"),
+    import("firebase/auth"),
+  ]);
+  const spare = getApps().find((app) => app.name === "github") ?? initializeApp(config, "github");
+  const instance = auth.getAuth(spare);
+  let token: string | undefined;
+  try {
+    const result = await auth.signInWithPopup(instance, new auth.GithubAuthProvider());
+    token = auth.GithubAuthProvider.credentialFromResult(result)?.accessToken;
+    // A Firebase account made only by this look is not left behind.
+    if (auth.getAdditionalUserInfo(result)?.isNewUser) await result.user.delete().catch(() => {});
+  } catch (error) {
+    token = auth.GithubAuthProvider.credentialFromError(error as never)?.accessToken;
+    if (!token) throw error;
+  } finally {
+    await auth.signOut(instance).catch(() => {});
+  }
+  return token;
+}
+
+/**
+ * Connects a GitHub account to the person already signed in. Returns the username.
+ *
+ * All the site needs is for GitHub to say whose account it is: our own server checks the
+ * token and decides whether the account may be connected. Attaching GitHub to the Firebase
+ * sign-in as well is a convenience, so that "Continue with GitHub" later finds the same
+ * account, and Firebase refuses it for an account whose email it has not confirmed, which
+ * is every account made with a password. Those go straight to asking GitHub alone.
+ */
 export async function connectGithub(): Promise<string> {
   const { auth, instance } = await firebase();
   // Firebase restores who is signed in a moment after the page loads.
@@ -119,20 +160,29 @@ export async function connectGithub(): Promise<string> {
   // The session cookie can outlive Firebase's own memory of the sign-in.
   if (!instance.currentUser) throw new Error("Sign in again to connect GitHub.");
   let token: string | undefined;
-  try {
-    const result = await auth.linkWithPopup(instance.currentUser, new auth.GithubAuthProvider());
-    token = auth.GithubAuthProvider.credentialFromResult(result)?.accessToken;
-  } catch (error) {
-    // Firebase will not attach a GitHub account whose email, or which itself, belongs to a
-    // different sign-in of its own. That is its bookkeeping, not ours: all we need is for
-    // GitHub to say whose account this is, and the refusal still carries GitHub's token.
-    // Whether the account may be connected is then decided by our own server.
-    const code = (error as { code?: string }).code;
-    if (code === "auth/credential-already-in-use" || code === "auth/email-already-in-use") {
+  if (attachRefused || !instance.currentUser.emailVerified) {
+    token = await githubTokenAlone();
+  } else {
+    try {
+      const result = await auth.linkWithPopup(instance.currentUser, new auth.GithubAuthProvider());
+      token = auth.GithubAuthProvider.credentialFromResult(result)?.accessToken;
+    } catch (error) {
+      // A refusal after GitHub has answered still carries GitHub's token.
       token = auth.GithubAuthProvider.credentialFromError(error as never)?.accessToken;
+      if (!token) {
+        const code = (error as { code?: string }).code ?? "";
+        if (/popup-closed|cancelled-popup|popup-blocked|network-request-failed/.test(code)) {
+          throw error;
+        }
+        // The window has been used up, and a second one needs a press of its own.
+        attachRefused = true;
+        throw new Error(
+          "That did not attach. Press Connect GitHub once more and it will go through.",
+        );
+      }
     }
-    if (!token) throw error;
   }
+  if (!token) throw new Error("GitHub did not answer. Press Connect GitHub again.");
   return (await send("/api/me/github", "POST", { token })).github;
 }
 

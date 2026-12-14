@@ -37,9 +37,14 @@ async function transport(user, pass) {
     secure: port === 465,
     auth: { user, pass },
     tls: { servername: env.SMTP_HOST },
-    connectionTimeout: 10_000,
-    greetingTimeout: 10_000,
-    socketTimeout: 20_000,
+    // One connection kept open for the whole run. The mail server is slow to answer a new
+    // one, and a fresh connection per message is what timed out the first time round.
+    pool: true,
+    maxConnections: 1,
+    maxMessages: 500,
+    connectionTimeout: 30_000,
+    greetingTimeout: 30_000,
+    socketTimeout: 90_000,
   });
 }
 
@@ -104,7 +109,7 @@ for (const row of waiting) {
       break;
     }
   }
-  await sleep(1300);
+  await sleep(2500);
 }
 
 console.log(send ? `sent ${sent}, failed ${failed.length}` : "nothing sent: run with --send");
@@ -112,4 +117,5 @@ for (const line of failed) console.log("  failed:", line);
 console.log(
   `told in all: ${await list.countDocuments({ status: "told" })} of ${await list.countDocuments()}`,
 );
+mailer.close();
 await mongo.close();
