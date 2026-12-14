@@ -203,42 +203,8 @@ try {
   await card.scrollIntoViewIfNeeded();
   await card.getByRole("button", { name: "Apply" }).tap();
   await c.locator("dialog[open]").getByRole("button", { name: "Apply" }).tap();
-  await c.waitForTimeout(4000);
-  console.log(
-    "DEBUG dialog open:",
-    await c.locator("dialog[open]").count(),
-    "| text:",
-    (
-      await c
-        .locator("dialog[open]")
-        .first()
-        .innerText()
-        .catch(() => "")
-    )
-      .replace(/\n+/g, " | ")
-      .slice(0, 300),
-  );
-  console.log(
-    "DEBUG url:",
-    c.url(),
-    "| projects on page:",
-    await c.locator(".project").count(),
-    "| applied marks:",
-    await c.locator(".dash-applied").count(),
-  );
-  console.log(
-    "DEBUG body:",
-    (await c.locator("main").innerText()).replace(/\n+/g, " | ").slice(0, 700),
-  );
-  console.log(
-    "DEBUG db applications:",
-    await db.collection("applications").countDocuments({ projectId: String(project) }),
-  );
-  await c.screenshot({
-    path: "/private/tmp/claude-501/-Users-rudrakshasingh-proj/891635e6-cb5f-41a3-a59f-89e51ba377cb/scratchpad/apply-debug.png",
-  });
-  await card.locator(".dash-applied").waitFor({ timeout: 20000 });
-  await c.goto(`${base}/dashboard/mine`, { waitUntil: "networkidle" });
+  // Applying takes them to their applications, where the documents are uploaded.
+  await c.waitForURL(/\/dashboard\/mine/, { timeout: 20000 });
   await c
     .locator(".file-field input[type=file]")
     .first()
@@ -289,6 +255,21 @@ try {
   assert.deepEqual(maintainer.roles, ["maintainer"], "the link makes them a maintainer");
   step("set a password through the link, and landed on the maintainer's setup");
 
+  // Coming back through the same link later: the form says "sign up" again, and the same
+  // password has to simply let them in.
+  const again = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const back = await again.newPage();
+  watch(back, "maintainer, returning");
+  await back.goto(`${base}/signin?mode=signup&invite=${invite}`, { waitUntil: "networkidle" });
+  await back.fill("#signup-password", "a different password");
+  await back.locator('[data-side="signup"] button[type=submit]').click();
+  await back.getByText("That email already has an account").first().waitFor({ timeout: 20000 });
+  await back.fill("#signup-password", PASSWORD);
+  await back.locator('[data-side="signup"] button[type=submit]').click();
+  await back.waitForURL(/\/welcome/, { timeout: 30000 });
+  await again.close();
+  step("came back through the link, and the same password signed them in");
+
   await m.fill("#profile-name", "Real Maintainer");
   await m.locator("#profile-country").click();
   await m.locator("#profile-country").pressSequentially("united k", { delay: 30 });
@@ -315,7 +296,8 @@ try {
     { $set: { github: { id: 810000000 + (Date.now() % 1000000), login: `real-m-${tag}` } } },
   );
   await m.reload({ waitUntil: "networkidle" });
-  await m.locator("button[type=submit]").click();
+  // With nothing left to fill in, setup opens straight on the last step.
+  if (!(await m.locator("#profile-terms").count())) await m.locator("button[type=submit]").click();
   await m.waitForSelector("#profile-terms");
   for (const box of ["adult", "agreed", "terms"]) await m.check(`#profile-${box}`);
   assert.ok(await m.locator("button[type=submit]").isDisabled(), "Finish waits for the last box");

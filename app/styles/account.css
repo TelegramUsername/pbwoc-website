@@ -1514,3 +1514,18 @@
 .profile-hero-who .dash-quiet {
   color: var(--color-mist-2);
 }
+
+/* For someone who used a maintainer's link with the wrong address. */
+.wrong-link {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  max-width: 46rem;
+  margin-bottom: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid #e0b34a;
+  border-left-width: 4px;
+  border-radius: 4px;
+  background: #fff8e4;
+  line-height: 1.55;
+}

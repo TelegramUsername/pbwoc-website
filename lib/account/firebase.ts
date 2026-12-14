@@ -96,11 +96,20 @@ export async function signInWithEmail(
   invite?: string,
 ): Promise<{ profileDone: boolean }> {
   const { auth, instance } = await firebase();
-  const result = create
-    ? await auth.createUserWithEmailAndPassword(instance, email, password)
-    : await auth.signInWithEmailAndPassword(instance, email, password);
+  let made = create;
+  const result = await (create
+    ? auth.createUserWithEmailAndPassword(instance, email, password).catch(async (error) => {
+        // Someone who comes back through their sign-in link lands on "sign up" again. If the
+        // password is the one they chose the first time, that is simply signing in.
+        if ((error as { code?: string }).code !== "auth/email-already-in-use") throw error;
+        made = false;
+        return auth.signInWithEmailAndPassword(instance, email, password).catch(() => {
+          throw error;
+        });
+      })
+    : auth.signInWithEmailAndPassword(instance, email, password));
   // Not waited for: a slow or failed email must not hold up signing in.
-  if (create) auth.sendEmailVerification(result.user).catch(() => {});
+  if (made) auth.sendEmailVerification(result.user).catch(() => {});
   return send("/api/session", "POST", { idToken: await result.user.getIdToken(), invite });
 }
 

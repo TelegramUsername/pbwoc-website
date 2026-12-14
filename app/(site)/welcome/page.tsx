@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import ProfileSetup from "@/components/account/ProfileSetup";
 import SignOutButton from "@/components/account/SignOutButton";
+import WrongLink from "@/components/account/WrongLink";
 import { safeNext } from "@/lib/account/session";
 import { answersOf, kindOf, profileDone, requireUser } from "@/lib/account/users";
 
@@ -38,6 +39,7 @@ export default async function WelcomePage({
         </div>
       </div>
       <div className="wrap dash">
+        <WrongLink user={user} />
         <ProfileSetup
           mode="setup"
           kind={kind}

@@ -1,7 +1,7 @@
 import { endSession, fromOurPages, sessionsConfigured, startSession } from "@/lib/account/session";
 import { emailFromInvite } from "@/lib/account/invite";
 import { identityFrom } from "@/lib/account/token";
-import { connectGithub, profileDone, rememberSignIn } from "@/lib/account/users";
+import { connectGithub, noteLinkFor, profileDone, rememberSignIn } from "@/lib/account/users";
 import { mongoConfigured } from "@/lib/mongo";
 import { withinHourlyLimit } from "@/lib/rate-limit";
 
@@ -24,6 +24,8 @@ export async function POST(request: Request) {
   // A maintainer's personal link counts only for the address it was sent to.
   const invited = await emailFromInvite(body?.invite);
   const user = await rememberSignIn(identity, Boolean(invited && invited === identity.email));
+  // A link used with some other address does nothing, which is confusing without a word.
+  if (invited) await noteLinkFor(user._id, invited === identity.email ? null : invited);
   if (user.blocked)
     return refuse(403, "This account has been blocked. Write to us if that is a mistake.");
 
