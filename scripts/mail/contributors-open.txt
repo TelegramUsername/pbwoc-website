@@ -1,0 +1,31 @@
+Hey,
+
+You asked us to ping you when Point Blank Winter of Code opened for contributors, so consider this your webhook.
+
+The projects have officially deployed to prod, and you can browse the repo list here:
+https://pointblank.club/woc/projects
+
+Here is how to get started:
+
+- Spin up your account at https://pointblank.club/woc/signup.
+
+- Pick up to 3 projects and apply from your dashboard. Each project lists what they're looking for, usually just a short proposal.
+
+- Start contributing! The contribution window runs from December 14 to 31. Maintainers pick people who actually show up and build, so one clean pull request beats a 10-page README essay.
+
+Selected contributors will be announced on January 9, and the coding period runs through February 10.
+
+A few honest notes before you git push:
+
+- There is no leaderboard and no points for PR count. Ten typo-fix PRs will not impress anyone, while one solid feature or bug fix definitely will.
+
+- Talk to the maintainers before you start coding. They don't bite, and a quick chat prevents you from building something that gets closed as a duplicate.
+
+- Read the rules once so you don't hit any unexpected runtime errors: https://pointblank.club/woc/rules
+
+That is all. If something is unclear, just hit reply. An actual human reads these, usually with chai in hand and three broken builds in the background.
+
+See you in the repos,
+The PBWoC Team
+Point Blank
+https://pointblank.club/woc
