@@ -59,6 +59,11 @@ export type User = {
   profileDoneAt: Date | null;
   /** Set by an organiser, with the reason. Shown to the maintainers of projects they apply to. */
   flag?: { reason: string; at: Date };
+  /**
+   * Set when this account last signed in through a maintainer's link that was sent to a
+   * different address. It explains to them why they are not seeing their project.
+   */
+  linkWasFor?: string | null;
   /** Set by an organiser. A blocked account is treated as signed out everywhere. */
   blocked?: boolean;
   createdAt: Date;
@@ -128,6 +133,16 @@ export async function rememberSignIn(identity: Identity, cameByLink = false): Pr
     { upsert: true, returnDocument: "after" },
   );
   return user!;
+}
+
+/** Remembers, or forgets, that this account came in on a link meant for another address. */
+export async function noteLinkFor(uid: string, email: string | null) {
+  await (
+    await users()
+  ).updateOne(
+    { _id: uid },
+    email ? { $set: { linkWasFor: email } } : { $unset: { linkWasFor: "" } },
+  );
 }
 
 /** The signed-in person, or null. A blocked or deleted account counts as signed out. */

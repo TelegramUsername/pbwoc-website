@@ -12,6 +12,7 @@ import {
   projectsVisible,
 } from "@/lib/program";
 import { listProjects } from "@/lib/projects";
+import WrongLink from "@/components/account/WrongLink";
 
 /** The Projects tab: every project taking part, and a way to apply to each. */
 export default async function DashboardProjects() {
@@ -39,6 +40,7 @@ export default async function DashboardProjects() {
 
   return (
     <>
+      <WrongLink user={user} />
       <p className="dash-lead">
         {open
           ? `You have applied to ${mine.length} of the ${MAX_APPLICATIONS} projects you can. Everything a project asks for is due by ${dayOf("contributions", "end")}.`
