@@ -163,13 +163,21 @@ export const sameEmail = (email: string) => ({
   $options: "i",
 });
 
-/** The accepted projects registered from this email: the ones that person maintains. */
+/**
+ * The accepted projects this person maintains: the ones registered from their email, and
+ * the ones an organiser has added them to as a co-maintainer. Two people sometimes register
+ * the same project. It is listed once, and the second person is added to it this way.
+ */
 export async function projectsOf(email: string | null): Promise<Project[]> {
   if (!email) return [];
   const rows = await (
     await accepted()
   )
-    .find({ status: GOAL.mentor, email: sameEmail(email) })
+    .find({
+      status: GOAL.mentor,
+      // Co-maintainers are stored in lower case, by whoever adds them.
+      $or: [{ email: sameEmail(email) }, { coMaintainers: email.toLowerCase() }],
+    })
     .sort({ projectName: 1 })
     .toArray();
   return rows.map(toProject);

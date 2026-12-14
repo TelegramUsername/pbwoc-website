@@ -28,6 +28,10 @@ export async function loadEntries(kind: Kind): Promise<Entry[]> {
 
   return docs.map((doc) => {
     const fields: Record<string, string> = {};
+    // Shown in the drawer with the other answers, so it is clear who else can sign in for it.
+    if (Array.isArray(doc.coMaintainers) && doc.coMaintainers.length) {
+      fields.coMaintainers = doc.coMaintainers.map(String).join(", ");
+    }
     for (const [key, value] of Object.entries(doc)) {
       if (!META.has(key) && typeof value === "string") fields[key] = value;
     }

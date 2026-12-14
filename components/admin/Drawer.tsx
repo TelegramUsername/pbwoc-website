@@ -13,6 +13,7 @@ const FIELD_LABELS: Record<string, string> = {
   name: "Name",
   email: "Email",
   secondaryEmail: "Second email",
+  coMaintainers: "Co-maintainers, who can also sign in for it",
   projectName: "Project",
   repoUrl: "Repository",
   projectUrl: "Site or deployment",
