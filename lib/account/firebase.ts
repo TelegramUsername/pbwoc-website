@@ -157,10 +157,11 @@ export async function connectGithub(): Promise<string> {
   const { auth, instance } = await firebase();
   // Firebase restores who is signed in a moment after the page loads.
   await instance.authStateReady();
-  // The session cookie can outlive Firebase's own memory of the sign-in.
-  if (!instance.currentUser) throw new Error("Sign in again to connect GitHub.");
   let token: string | undefined;
-  if (attachRefused || !instance.currentUser.emailVerified) {
+  // Our own session can outlive Firebase's memory of the sign-in, in this browser or because
+  // the person signed in on another one. There is then nothing to attach GitHub to, and no
+  // need: asking GitHub alone is enough.
+  if (attachRefused || !instance.currentUser?.emailVerified) {
     token = await githubTokenAlone();
   } else {
     try {

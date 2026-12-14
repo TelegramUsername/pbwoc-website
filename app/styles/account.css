@@ -1503,3 +1503,14 @@
   font-weight: 400;
   color: var(--color-muted);
 }
+
+/* Who is signed in, and the way out, under the heading of the setup page. */
+.profile-hero-who {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--color-mist-4);
+}
+
+.profile-hero-who .dash-quiet {
+  color: var(--color-mist-2);
+}

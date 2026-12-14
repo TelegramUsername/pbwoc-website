@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import ProfileSetup from "@/components/account/ProfileSetup";
+import SignOutButton from "@/components/account/SignOutButton";
 import { safeNext } from "@/lib/account/session";
 import { answersOf, kindOf, profileDone, requireUser } from "@/lib/account/users";
 
@@ -29,6 +30,10 @@ export default async function WelcomePage({
             {kind === "maintainer"
               ? "A minute, once. Then you can see who applies to your project."
               : "A few minutes, once. It is what maintainers read when you apply to their project, and you can change it later."}
+          </p>
+          {/* The only way out before the profile is done: for the wrong account, or a stuck step. */}
+          <p className="profile-hero-who">
+            Signed in as {user.email ?? user.name}. <SignOutButton quiet />
           </p>
         </div>
       </div>
