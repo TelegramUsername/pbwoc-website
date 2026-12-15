@@ -225,6 +225,58 @@ try {
   );
   assert.equal((await users.findOne({ _id: uid })).github, null, "and nothing is stored");
 
+  // Disconnecting GitHub, for someone who connected the wrong one
+  const swapUid = `${tag}-swap`;
+  await users.insertOne(newUser(swapUid, { github: { id: 990000021, login: "swap-test" } }));
+  const swap = await cookieFor(swapUid);
+  const unhook = (as) => call("/api/me/github", { cookie: as, method: "DELETE" });
+  assert.equal((await unhook(null)).status, 401, "disconnecting GitHub needs a session");
+  assert.equal(
+    (await call("/api/me/github", { cookie: swap, method: "DELETE", from: "https://evil.example" }))
+      .status,
+    403,
+    "and has to come from our own pages",
+  );
+  assert.equal((await unhook(swap)).status, 200, "an account with no applications can disconnect");
+  assert.equal((await users.findOne({ _id: swapUid })).github, null);
+  assert.equal((await unhook(swap)).status, 200, "and doing it twice is harmless");
+
+  // With a real GitHub token to hand, the handover between a person's own two accounts
+  if (process.env.E2E_GITHUB_TOKEN) {
+    const token = process.env.E2E_GITHUB_TOKEN;
+    const hook = (as) => call("/api/me/github", { cookie: as, method: "POST", body: { token } });
+    const firstUid = `${tag}-gh1`;
+    const secondUid = `${tag}-gh2`;
+    await users.insertMany([newUser(firstUid), newUser(secondUid)]);
+    const [first, second] = [await cookieFor(firstUid), await cookieFor(secondUid)];
+    let hooked = await hook(first);
+    assert.equal(hooked.status, 200, "a real token connects the GitHub account");
+    const login = (await hooked.json()).github;
+    assert.ok(login, "and says which account it is");
+    hooked = await hook(second);
+    assert.equal(hooked.status, 200, "connecting it from a second, unused account hands it over");
+    assert.deepEqual(
+      [
+        (await users.findOne({ _id: firstUid })).github,
+        (await users.findOne({ _id: secondUid })).github.login,
+      ],
+      [null, login],
+      "it leaves the first account and sits on the second",
+    );
+    // An account that maintains a project is never emptied this way.
+    await users.updateOne({ _id: secondUid }, { $set: { roles: ["maintainer"] } });
+    assert.equal(
+      (await hook(first)).status,
+      409,
+      "but it is not taken from an account that maintains a project",
+    );
+    assert.equal((await users.findOne({ _id: secondUid })).github.login, login);
+    await users.updateOne({ _id: secondUid }, { $set: { github: null } });
+    console.log(
+      `  with a real token: connected ${login}, handed it over, and refused to take it from a maintainer`,
+    );
+  }
+
   // The GitHub account is written here as the server would after asking GitHub.
   await users.updateOne({ _id: uid }, { $set: { github: { id: 990000001, login: "asha-test" } } });
   r = await save(finish);
@@ -881,6 +933,27 @@ try {
       (await call(`/dashboard/maintain/${projectIds[1]}`, { cookie: co })).status,
       404,
       "but only on that project",
+    );
+
+    assert.equal(
+      (await call("/api/me/github", { cookie, method: "DELETE" })).status,
+      409,
+      "a contributor who has applied cannot change their GitHub account",
+    );
+    assert.ok((await users.findOne({ _id: uid })).github, "and it is still connected");
+    assert.equal(
+      (await call("/api/me/github", { cookie: maintainer, method: "DELETE" })).status,
+      200,
+      "a maintainer can disconnect theirs",
+    );
+    assert.equal(
+      goesTo(await call("/dashboard/maintain", { cookie: maintainer })).split("?")[0],
+      "/woc/welcome",
+      "and is then asked to connect one again",
+    );
+    await users.updateOne(
+      { _id: maintainerUid },
+      { $set: { github: { id: 990000004, login: "maint-test" } } },
     );
 
     // What a project asks for is the maintainer's to set: one to three documents

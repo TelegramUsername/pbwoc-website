@@ -1529,3 +1529,8 @@
   background: #fff8e4;
   line-height: 1.55;
 }
+
+/* Beside the connected GitHub account: the way to take it off again. */
+.account-github-change {
+  margin-left: 0.9rem;
+}

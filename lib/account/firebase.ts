@@ -196,6 +196,22 @@ export async function connectGithub(): Promise<string> {
   return (await send("/api/me/github", "POST", { token })).github;
 }
 
+/**
+ * Disconnects the GitHub account from this PBWoC account. If Firebase also has it attached
+ * to the sign-in, and there is another way left to sign in, it is taken off there too, so
+ * it can be attached to a different account later.
+ */
+export async function disconnectGithub(): Promise<void> {
+  await send("/api/me/github", "DELETE");
+  const { auth, instance } = await firebase();
+  await instance.authStateReady();
+  const user = instance.currentUser;
+  const linked = user?.providerData.map((provider) => provider.providerId) ?? [];
+  if (user && linked.includes("github.com") && linked.length > 1) {
+    await auth.unlink(user, "github.com").catch(() => {});
+  }
+}
+
 export async function signOut() {
   const { auth, instance } = await firebase();
   await Promise.allSettled([auth.signOut(instance), send("/api/session", "DELETE")]);

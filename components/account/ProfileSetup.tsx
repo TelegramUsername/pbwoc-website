@@ -4,7 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "@/components/Link";
 import { BASE_PATH } from "@/content/site";
-import { connectGithub, saveProfile, signInProblem } from "@/lib/account/firebase";
+import {
+  connectGithub,
+  disconnectGithub,
+  saveProfile,
+  signInProblem,
+} from "@/lib/account/firebase";
 import {
   ABOUT_MAX,
   CUSTOM_DOMAIN_MAX,
@@ -153,6 +158,22 @@ export default function ProfileSetup({
       setProblem({
         field: "github",
         message: signInProblem(failure) ?? "That did not go through.",
+      });
+    }
+    setState("idle");
+  }
+
+  async function disconnect() {
+    setProblem(null);
+    setState("connecting");
+    try {
+      await disconnectGithub();
+      setGithub(null);
+      router.refresh();
+    } catch (failure) {
+      setProblem({
+        field: "github-change",
+        message: failure instanceof Error ? failure.message : "That did not go through.",
       });
     }
     setState("idle");
@@ -446,6 +467,14 @@ export default function ProfileSetup({
               <a href={`https://github.com/${github}`} target="_blank" rel="noopener noreferrer">
                 {github}
               </a>
+              <button
+                type="button"
+                className="dash-quiet account-github-change"
+                onClick={disconnect}
+                disabled={state === "connecting"}
+              >
+                {state === "connecting" ? "Disconnecting" : "Not this one? Disconnect"}
+              </button>
             </p>
           ) : (
             <button
@@ -459,6 +488,7 @@ export default function ProfileSetup({
             </button>
           )}
           {issue("github")}
+          {issue("github-change")}
         </div>
         {contributor && (
           <div>

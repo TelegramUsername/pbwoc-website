@@ -180,6 +180,20 @@ try {
   );
   await c.reload({ waitUntil: "networkidle" });
   assert.ok(await c.getByText("Connected as").count(), "setup comes back to the same step");
+  // The wrong account connected: it can be taken off again, and the button comes back.
+  await c.getByRole("button", { name: /Disconnect/ }).tap();
+  await c.waitForSelector("#profile-github", { timeout: 20000 });
+  assert.equal(
+    (await users.findOne({ _id: contributor._id })).github,
+    null,
+    "disconnecting clears it",
+  );
+  await users.updateOne(
+    { _id: contributor._id },
+    { $set: { github: { id: 800000000 + (Date.now() % 1000000), login: `real-c-${tag}` } } },
+  );
+  await c.reload({ waitUntil: "networkidle" });
+  assert.ok(await c.getByText("Connected as").count());
   // A cv of a realistic size, and one that is too big.
   const cv = c.locator(".profile-resume input[type=file]");
   await cv.setInputFiles({ name: "big.pdf", mimeType: "application/pdf", buffer: pdf(1_200_000) });

@@ -397,13 +397,28 @@ export async function connectGithub(user: User, accessToken: unknown): Promise<P
     return { ok: false, status: 502, error: "GitHub sent back something unexpected. Try again." };
   }
 
+  const collection = await users();
+  const github = { id: account.id, login: account.login };
   try {
-    await (
-      await users()
-    ).updateOne({ _id: user._id }, { $set: { github: { id: account.id, login: account.login } } });
+    await collection.updateOne({ _id: user._id }, { $set: { github } });
   } catch (error) {
     // The unique index: this GitHub account already belongs to another PBWoC account.
     if ((error as { code?: number }).code === 11000) {
+      // Very often that other account is the same person's: made by pressing "Continue with
+      // GitHub" once, then left. They have just shown GitHub that the account is theirs, so
+      // if the other one was never used for anything, it is handed over and not refused.
+      const holder = await collection.findOne({ "github.id": account.id, _id: { $ne: user._id } });
+      if (holder && (await unused(holder))) {
+        await collection.updateOne({ _id: holder._id }, { $set: { github: null } });
+        try {
+          await collection.updateOne({ _id: user._id }, { $set: { github } });
+          return { ok: true };
+        } catch (second) {
+          // Put back what was there, and fall through to the refusal.
+          await collection.updateOne({ _id: holder._id }, { $set: { github } }).catch(() => {});
+          if ((second as { code?: number }).code !== 11000) throw second;
+        }
+      }
       return {
         ok: false,
         status: 409,
@@ -412,6 +427,35 @@ export async function connectGithub(user: User, accessToken: unknown): Promise<P
     }
     throw error;
   }
+  return { ok: true };
+}
+
+/**
+ * Whether an account has done nothing that its GitHub account matters to: it maintains no
+ * project and has applied to none.
+ */
+async function unused(user: User): Promise<boolean> {
+  if (isMaintainer(user)) return false;
+  const applied = await (await db()).collection("applications").countDocuments({ uid: user._id });
+  return applied === 0;
+}
+
+/**
+ * Takes the GitHub account off, for someone who connected the wrong one. A contributor who
+ * has applied to a project cannot: maintainers are reading their work under that account,
+ * and it may not change underneath them. Setup then asks for a GitHub account again.
+ */
+export async function disconnectGithub(user: User): Promise<ProfileResult> {
+  if (!user.github) return { ok: true };
+  if (!isMaintainer(user) && !(await unused(user))) {
+    return {
+      ok: false,
+      status: 409,
+      error:
+        "You have applied to a project with this GitHub account, so it cannot be changed now. Withdraw your applications first, or write to us.",
+    };
+  }
+  await (await users()).updateOne({ _id: user._id }, { $set: { github: null } });
   return { ok: true };
 }
 
