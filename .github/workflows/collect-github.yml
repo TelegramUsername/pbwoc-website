@@ -5,10 +5,14 @@ name: Collect GitHub activity
 # window, so the schedule can stay on all year.
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    # GitHub runs scheduled jobs late and skips some, so it is asked far more often than
+    # needed. A run that finds nothing new costs a few requests and stores nothing.
+    - cron: "17 * * * *"
   workflow_dispatch:
 
-permissions: {}
+# Enough for the job's own token to be recognised when it reads public repositories.
+permissions:
+  contents: read
 
 concurrency:
   group: collect-github
@@ -31,4 +35,6 @@ jobs:
         env:
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           MONGODB_DB: ${{ vars.MONGODB_DB }}
-          GITHUB_TOKEN: ${{ secrets.COLLECTOR_GITHUB_TOKEN }}
+          # A token of our own if one is set. If not, the one every job is given, which
+          # GitHub recognises and allows far more requests than an anonymous caller.
+          GITHUB_TOKEN: ${{ secrets.COLLECTOR_GITHUB_TOKEN || github.token }}

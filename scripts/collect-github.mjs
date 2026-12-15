@@ -1,7 +1,7 @@
 // Reads what has happened on the PBWoC project repositories and stores it for the admin
 // panel: pull requests, and comments asking to be given an issue. Public data only.
 //
-//   node scripts/collect-github.mjs            the scheduled run, every six hours
+//   node scripts/collect-github.mjs            the scheduled run, several times a day
 //   node scripts/collect-github.mjs --dry      print what it would store, and store nothing
 //
 // It runs during the contribution window and does nothing outside it. Settings come from the
@@ -40,7 +40,7 @@ if (!env.MONITOR_SINCE) {
 }
 
 /** Stop this far short of the allowance, so the token is never run dry. */
-const KEEP_BACK = 40;
+const KEEP_BACK = 15;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let requests = 0;
 let remaining = Infinity;
@@ -133,30 +133,63 @@ const repoOf = (url) =>
     .exec(String(url ?? "").trim())?.[1]
     ?.toLowerCase();
 
+/** The account a link points at, when it names an organisation or a person and no repository. */
+const ownerOf = (url) =>
+  /^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/?(?:[?#]|$)/i
+    .exec(String(url ?? "").trim())?.[1]
+    ?.toLowerCase();
+
+/** How many of an account's repositories are read, the most recently pushed first. */
+const PER_OWNER = 25;
+
+/**
+ * Some projects registered a whole organisation. Its repositories that have seen a push
+ * since the window opened are the ones contributors can have worked on.
+ */
+async function reposUnder(owner) {
+  const rows = await github(`/users/${owner}/repos?type=owner&sort=pushed&per_page=100`);
+  return rows
+    .filter((repo) => !repo.fork && !repo.archived && new Date(repo.pushed_at) >= since)
+    .slice(0, PER_OWNER)
+    .map((repo) => repo.full_name.toLowerCase());
+}
+
 const mongo = dry && !env.MONGODB_URI ? null : new MongoClient(env.MONGODB_URI);
 await mongo?.connect();
 const db = mongo?.db(env.MONGODB_DB || "pbwoc");
 
-const repos = env.MONITOR_REPOS
-  ? env.MONITOR_REPOS.split(",").map((repo) => repo.trim().toLowerCase())
-  : [
-      ...new Set(
-        (
-          await db
-            .collection("mentor_applications")
-            .find({ status: "accepted" }, { projection: { repoUrl: 1 } })
-            .toArray()
-        )
-          .map((row) => repoOf(row.repoUrl))
-          .filter(Boolean),
-      ),
-    ];
+const problems = [];
+let repos;
+if (env.MONITOR_REPOS) {
+  repos = env.MONITOR_REPOS.split(",").map((repo) => repo.trim().toLowerCase());
+} else {
+  const links = (
+    await db
+      .collection("mentor_applications")
+      .find({ status: "accepted" }, { projection: { repoUrl: 1 } })
+      .toArray()
+  ).map((row) => row.repoUrl);
+  const found = new Set(links.map(repoOf).filter(Boolean));
+  const owners = new Set(
+    links
+      .filter((link) => !repoOf(link))
+      .map(ownerOf)
+      .filter(Boolean),
+  );
+  for (const owner of owners) {
+    try {
+      for (const repo of await reposUnder(owner)) found.add(repo);
+    } catch (error) {
+      problems.push(`${owner}: ${error.message}`);
+    }
+  }
+  repos = [...found];
+}
 
 const events = db?.collection("gh_events");
 const synced = db?.collection("gh_repos");
 if (!dry) await events.createIndex({ userId: 1 });
 
-const problems = [];
 let stored = 0;
 
 // The repositories read longest ago go first, so one cut short by the allowance is not
