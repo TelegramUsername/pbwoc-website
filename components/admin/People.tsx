@@ -110,8 +110,8 @@ export default function People({
 
         <p className={collection && !collection.ok ? "adm-problem" : "adm-dim"}>
           {collection
-            ? `Work on the project repositories was last read from GitHub ${ago(collection.at)}. It is read every six hours during the contribution window.`
-            : "Work on the project repositories has not been read from GitHub yet. It is read every six hours once the contribution window opens."}
+            ? `Work on the project repositories was last read from GitHub ${ago(collection.at)}. It is read several times a day during the contribution window.`
+            : "Work on the project repositories has not been read from GitHub yet. It is read several times a day once the contribution window opens."}
           {collection &&
             !collection.ok &&
             ` That run had problems: ${collection.problems.join(" ")}`}
