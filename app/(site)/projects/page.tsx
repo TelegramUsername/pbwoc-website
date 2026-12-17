@@ -37,6 +37,17 @@ export default async function ProjectsPage() {
       <div className="wrap dash">
         {visible ? (
           <>
+            {gone.length > 0 && (
+              <div className="projects-gone" role="note">
+                <b>
+                  {names} {gone.length === 1 ? "is" : "are"} no longer taking part in this edition.
+                </b>
+                <p>
+                  {gone.length === 1 ? "It has" : "They have"} been taken off the list. If you had
+                  applied, your place is free again and you can apply to another project.
+                </p>
+              </div>
+            )}
             <p className="dash-lead">
               To apply, <Link href="/signin?next=/dashboard">sign in</Link> and use the Projects tab
               of your dashboard.
@@ -45,13 +56,6 @@ export default async function ProjectsPage() {
               <p className="dash-empty">No projects have been listed yet.</p>
             )}
             <ProjectGrid projects={projects} />
-            {gone.length > 0 && (
-              <p className="projects-gone">
-                {names} {gone.length === 1 ? "is" : "are"} no longer taking part in this edition and{" "}
-                {gone.length === 1 ? "has" : "have"} been taken off the list. If you had applied,
-                your place is free again and you can apply to another project.
-              </p>
-            )}
           </>
         ) : (
           <div className="dash-note">
