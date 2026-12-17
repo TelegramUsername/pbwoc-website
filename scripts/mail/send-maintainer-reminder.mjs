@@ -72,7 +72,7 @@ function write({ name, projects, applicants, stuck }) {
     ask,
     stuck ? steps.join("\n\n") : steps.map((line, i) => `${i + 1}. ${line}`).join("\n"),
     help,
-    `Thanks,\nRudraksha\nPoint Blank\nhttps://pointblank.club/woc`,
+    `Thanks,\nTeam Point Blank\nhttps://pointblank.club/woc`,
   ].join("\n\n");
 
   const p = (inner, extra = "") => `<p style="margin:0 0 16px;${extra}">${inner}</p>`;
@@ -94,7 +94,7 @@ function write({ name, projects, applicants, stuck }) {
           )
           .join("")}</table>`,
     p(safe(help)),
-    p(`Thanks,<br /><b>Rudraksha</b><br />Point Blank`, "margin-bottom:26px;"),
+    p(`Thanks,<br /><b>Team Point Blank</b>`, "margin-bottom:26px;"),
   ].join("\n");
 
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="color-scheme" content="light only" /><title>${safe(SUBJECT)}</title></head>
