@@ -9,14 +9,18 @@ import { dayOf } from "@/content/timeline";
 import { isMaintainer, requireMember } from "@/lib/account/users";
 import { applicationsOf } from "@/lib/applications";
 import { ACCEPTED_WORDS } from "@/lib/file-rules";
-import { applicationsOpen, selectionsVisible } from "@/lib/program";
-import { listProjects } from "@/lib/projects";
+import { applicationsOpen, MAX_APPLICATIONS, selectionsVisible } from "@/lib/program";
+import { listProjects, withdrawnProjects } from "@/lib/projects";
 
 /** The My projects tab: the projects this contributor applied to, and what each asks for. */
 export default async function MyProjects() {
   const user = await requireMember("/dashboard/mine");
   if (isMaintainer(user)) redirect("/dashboard/maintain");
-  const [mine, projects] = await Promise.all([applicationsOf(user._id), listProjects()]);
+  const [mine, projects, withdrawn] = await Promise.all([
+    applicationsOf(user._id),
+    listProjects(),
+    withdrawnProjects(),
+  ]);
   const byId = new Map(projects.map((project) => [project.id, project]));
   const open = applicationsOpen();
   const decided = selectionsVisible();
@@ -55,7 +59,20 @@ export default async function MyProjects() {
         {mine.map((application, position) => {
           const project = byId.get(application.projectId);
           // A project that was taken off the list after someone applied.
-          if (!project) return null;
+          if (!project) {
+            const name = withdrawn.get(application.projectId);
+            if (!name) return null;
+            return (
+              <section key={String(application._id)} className="mine-item mine-gone">
+                <h2>{name}</h2>
+                <p>
+                  {name} is no longer taking part in this edition, so this application is closed. It
+                  does not count towards your {MAX_APPLICATIONS}, and you can{" "}
+                  <Link href="/dashboard">apply to another project</Link> in its place.
+                </p>
+              </section>
+            );
+          }
           const id = String(application._id);
           const files = application.files ?? {};
           const required = project.documents.filter((document) => document.required);

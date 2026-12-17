@@ -4,7 +4,13 @@ import type { ProjectDocument, StoredFile } from "@/lib/file-rules";
 import { deleteFile, saveFile } from "@/lib/files";
 import { db } from "@/lib/mongo";
 import { applicationsNotYet, applicationsOpen, MAX_APPLICATIONS } from "@/lib/program";
-import { findProject, projectsOf, readDocuments, storeDocuments } from "@/lib/projects";
+import {
+  findProject,
+  listProjects,
+  projectsOf,
+  readDocuments,
+  storeDocuments,
+} from "@/lib/projects";
 
 /** One contributor's application to one project. */
 export type Application = {
@@ -51,7 +57,9 @@ export async function apply(user: User, projectId: unknown): Promise<Result> {
   const collection = await applications();
   const mine = await collection.find({ uid: user._id }).toArray();
   if (mine.some((application) => application.projectId === project.id)) return { ok: true };
-  if (mine.length >= MAX_APPLICATIONS) {
+  // An application to a project that has since left the list does not use up a place.
+  const listed = new Set((await listProjects()).map((item) => item.id));
+  if (mine.filter((application) => listed.has(application.projectId)).length >= MAX_APPLICATIONS) {
     return refuse(
       409,
       `You can apply to ${MAX_APPLICATIONS} projects at most. Withdraw from one to apply here.`,

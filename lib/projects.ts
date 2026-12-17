@@ -157,6 +157,20 @@ export async function findProject(id: string): Promise<Project | null> {
   return row && toProject(row);
 }
 
+/**
+ * Projects that were on the list and have since been taken off it, by id. Shown by name
+ * only, to the people who applied to them and on the public list, with no reason given.
+ */
+export async function withdrawnProjects(): Promise<Map<string, string>> {
+  const rows = await (
+    await accepted()
+  )
+    .find({ status: "withdrawn" }, { projection: { projectName: 1 } })
+    .sort({ projectName: 1 })
+    .toArray();
+  return new Map(rows.map((row) => [String(row._id), text(row.projectName)]));
+}
+
 /** Matches an email whatever capitals it was typed with on the registration form. */
 export const sameEmail = (email: string) => ({
   $regex: `^${email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,

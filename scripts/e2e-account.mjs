@@ -1094,6 +1094,38 @@ try {
       (await applications.findOne({ _id: first._id })).files.proposal,
       "the other documents are untouched",
     );
+    // A project taken off the list after people applied to it
+    const goneId = projectIds[0];
+    const goneName = (await registrations.findOne({ _id: new ObjectId(goneId) })).projectName;
+    const appliedBefore = await applications.countDocuments({ uid });
+    await registrations.updateOne({ _id: new ObjectId(goneId) }, { $set: { status: "withdrawn" } });
+    let listPage = (await (await call("/projects")).text()).replace(/<!-- -->/g, "");
+    assert.ok(
+      !listPage.includes(`id="${goneId}"`) && listPage.includes("no longer taking part"),
+      "it leaves the public list, which says so without giving a reason",
+    );
+    const minePage = (await (await call("/dashboard/mine", { cookie })).text()).replace(
+      /<!-- -->/g,
+      "",
+    );
+    assert.ok(
+      minePage.includes(`${goneName} is no longer taking part`),
+      "its applicants are told on their own page",
+    );
+    assert.equal(
+      (await call(`/dashboard/maintain/${goneId}`, { cookie: maintainer })).status,
+      404,
+      "and its maintainer no longer has a page for it",
+    );
+    assert.equal(
+      await applications.countDocuments({ uid }),
+      appliedBefore,
+      "nothing they sent is deleted",
+    );
+    await registrations.updateOne({ _id: new ObjectId(goneId) }, { $set: { status: "accepted" } });
+    listPage = await (await call("/projects")).text();
+    assert.ok(listPage.includes(`id="${goneId}"`), "putting it back restores it");
+
     // A maintainer is not also a contributor
     await users.updateOne({ _id: maintainerUid }, { $set: { roles: ["maintainer"] } });
     assert.equal(
