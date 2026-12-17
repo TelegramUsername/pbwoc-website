@@ -9,9 +9,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { MongoClient } from "mongodb";
 import nodemailer from "nodemailer";
 
+// `--final` is the last call, sent on the day: the same deadline, said with how long is left.
+const FINAL = process.argv.includes("--final");
+const ENDS = new Date("2026-12-17T12:00:00Z");
+const hoursLeft = Math.max(1, Math.round((ENDS.getTime() - Date.now()) / 3_600_000));
 const DEADLINE = "Thursday 17 December, 12:00 UTC";
-const SUBJECT = "Please finish your PBWoC maintainer setup by 17 December, 12:00 UTC";
-const REMINDER = "setup-17-dec";
+const SUBJECT = FINAL
+  ? `Last reminder: finish your PBWoC maintainer setup in the next ${hoursLeft} hours`
+  : "Please finish your PBWoC maintainer setup by 17 December, 12:00 UTC";
+const REMINDER = FINAL ? "setup-17-dec-final" : "setup-17-dec";
 const REPLY_TO = "contact@pointblank.club";
 const NOREPLY = "noreply@pointblank.club";
 
@@ -42,8 +48,12 @@ function write({ name, projects, applicants, stuck }) {
     applicants > 0
       ? `${applicants} ${applicants === 1 ? "person has" : "people have"} already applied to ${projects.length > 1 ? "them" : "it"}`
       : `people are already looking at ${projects.length > 1 ? "them" : "it"}`;
-  const opening = `A quick reminder about ${project}. Contributors started applying yesterday, and ${interest}, but your maintainer profile isn't set up yet, so you can't see who they are.`;
-  const ask = `Please finish it by ${DEADLINE}. It takes about two minutes.`;
+  const opening = FINAL
+    ? `A last reminder about ${project}. The contribution window has been open for three days, and ${interest}, but your maintainer profile still isn't set up, so you can't see who they are and they are waiting on you.`
+    : `A quick reminder about ${project}. Contributors started applying yesterday, and ${interest}, but your maintainer profile isn't set up yet, so you can't see who they are.`;
+  const ask = FINAL
+    ? `Please finish it by ${DEADLINE}, which is about ${hoursLeft} hours from now. It takes about two minutes.`
+    : `Please finish it by ${DEADLINE}. It takes about two minutes.`;
   const steps = stuck
     ? [
         `You started this already and got stopped at "Connect GitHub". That was a bug on our side and it's fixed.`,
@@ -74,7 +84,7 @@ function write({ name, projects, applicants, stuck }) {
   const body = [
     p(`Hi ${safe(first)},`),
     p(safe(opening)),
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;"><tr><td style="background:#f1f3f0;border-left:4px solid #37ff00;padding:16px 20px;"><div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:#0d0d0d;">FINISH BY</div><div style="font-size:18px;font-weight:700;color:#0d0d0d;padding-top:4px;">${DEADLINE}</div><div style="font-size:14px;color:#3c403a;padding-top:4px;">It takes about two minutes.</div></td></tr></table>`,
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;"><tr><td style="background:#f1f3f0;border-left:4px solid #37ff00;padding:16px 20px;"><div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:#0d0d0d;">FINISH BY</div><div style="font-size:18px;font-weight:700;color:#0d0d0d;padding-top:4px;">${DEADLINE}</div><div style="font-size:14px;color:#3c403a;padding-top:4px;">${FINAL ? `About ${hoursLeft} hours from now. ` : ""}It takes about two minutes.</div></td></tr></table>`,
     stuck
       ? steps.map((line) => p(linked(line))).join("")
       : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px;">${steps
