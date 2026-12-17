@@ -93,11 +93,22 @@ await mongo.connect();
 const db = mongo.db(env.MONGODB_DB || "pbwoc");
 const registrations = db.collection("mentor_applications");
 const applications = db.collection("applications");
+const aside = db.collection("applications_closed");
 const gone = await registrations.find({ status: "withdrawn" }).sort({ projectName: 1 }).toArray();
 
 const queue = [];
 for (const row of gone) {
-  const applied = await applications.find({ projectId: String(row._id) }).toArray();
+  // Applications still in place, and any set aside to free a place before the email went.
+  const applied = [
+    ...(await applications.find({ projectId: String(row._id) }).toArray()).map((a) => ({
+      ...a,
+      from: applications,
+    })),
+    ...(await aside.find({ projectId: String(row._id) }).toArray()).map((a) => ({
+      ...a,
+      from: aside,
+    })),
+  ];
   if (who === "maintainers") {
     if ((row.reminders ?? []).some((r) => r.kind === "withdrawn")) continue;
     queue.push({
@@ -132,7 +143,10 @@ for (const row of gone) {
           row.projectName,
         ),
         note: () =>
-          applications.updateOne({ _id: application._id }, { $set: { toldWithdrawn: new Date() } }),
+          application.from.updateOne(
+            { _id: application._id },
+            { $set: { toldWithdrawn: new Date() } },
+          ),
         line: `${row.projectName}: ${person.name}`,
       });
     }
