@@ -1534,3 +1534,24 @@
 .account-github-change {
   margin-left: 0.9rem;
 }
+
+/* An application to a project that has left the list. */
+.mine-gone {
+  border-style: dashed;
+}
+
+.mine-gone h2 {
+  color: var(--color-muted);
+}
+
+.mine-gone p {
+  margin-top: 0.5rem;
+  max-width: 62ch;
+  line-height: 1.6;
+  color: var(--color-ink-body);
+}
+
+.mine-gone a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

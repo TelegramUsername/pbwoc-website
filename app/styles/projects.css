@@ -463,3 +463,14 @@
     transition: none;
   }
 }
+
+/* Under the list: which projects have left it. A fact, with no more said. */
+.projects-gone {
+  max-width: 62ch;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-rule);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+}

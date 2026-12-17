@@ -33,7 +33,11 @@ export default async function DashboardProjects() {
     );
   }
 
-  const [projects, mine] = await Promise.all([listProjects(), applicationsOf(user._id)]);
+  const [projects, every] = await Promise.all([listProjects(), applicationsOf(user._id)]);
+  // An application to a project that has since left the list does not use up a place.
+  const mine = every.filter((application) =>
+    projects.some((project) => project.id === application.projectId),
+  );
   const applied = new Set(mine.map((application) => application.projectId));
   const open = applicationsOpen();
   const full = mine.length >= MAX_APPLICATIONS;

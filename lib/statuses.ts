@@ -30,7 +30,8 @@ export type Entry = {
 
 /** The first status in each list is where every new entry starts. */
 export const STATUSES: Record<Kind, string[]> = {
-  mentor: ["new", "shortlisted", "accepted", "rejected"],
+  // "withdrawn" is a project that was accepted and later taken off the list.
+  mentor: ["new", "shortlisted", "accepted", "rejected", "withdrawn"],
   sponsor: ["new", "contacted", "confirmed", "declined"],
   notify: ["waiting", "told"],
 };
@@ -53,5 +54,6 @@ export function statusTone(kind: Kind, status: string): string {
   if (status === GOAL[kind]) return DONE;
   const position = STATUSES[kind].indexOf(status);
   if (position <= 0) return NEUTRAL;
+  if (status === "rejected" || status === "withdrawn") return NO;
   return position === STATUSES[kind].length - 1 ? NO : IN_PROGRESS;
 }

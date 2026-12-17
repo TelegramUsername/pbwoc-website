@@ -3,7 +3,7 @@ import ProjectGrid from "@/components/account/ProjectGrid";
 import Link from "@/components/Link";
 import { dayOf } from "@/content/timeline";
 import { projectsVisible } from "@/lib/program";
-import { listProjects } from "@/lib/projects";
+import { listProjects, withdrawnProjects } from "@/lib/projects";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -17,6 +17,9 @@ export const dynamic = "force-dynamic";
 export default async function ProjectsPage() {
   const visible = projectsVisible();
   const projects = visible ? await listProjects() : [];
+  const gone = visible ? [...(await withdrawnProjects()).values()] : [];
+  // "A", "A and B", "A, B and C"
+  const names = new Intl.ListFormat("en-GB", { type: "conjunction" }).format(gone);
 
   return (
     <>
@@ -42,6 +45,13 @@ export default async function ProjectsPage() {
               <p className="dash-empty">No projects have been listed yet.</p>
             )}
             <ProjectGrid projects={projects} />
+            {gone.length > 0 && (
+              <p className="projects-gone">
+                {names} {gone.length === 1 ? "is" : "are"} no longer taking part in this edition and{" "}
+                {gone.length === 1 ? "has" : "have"} been taken off the list. If you had applied,
+                your place is free again and you can apply to another project.
+              </p>
+            )}
           </>
         ) : (
           <div className="dash-note">
