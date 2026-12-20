@@ -368,13 +368,27 @@
   }
 }
 
-/* The maintainer as they set themselves up: picture, name, bio and links. */
-.maintainer {
-  display: flex;
-  gap: 0.9rem;
+/* The maintainers as they set themselves up: picture, name, bio and links, one after another. */
+.maintainers {
   margin-top: 1.4rem;
   padding-top: 1.2rem;
   border-top: 1px solid var(--color-rule);
+}
+
+.maintainers-label {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.maintainer {
+  display: flex;
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.maintainer + .maintainer {
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--color-rule);
 }
 
 .maintainer img {
@@ -392,12 +406,6 @@
   letter-spacing: -0.02em;
 }
 
-.maintainer-name span {
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--color-muted);
-}
-
 .maintainer-bio {
   margin-top: 0.3rem;
   max-width: 60ch;
@@ -410,6 +418,10 @@
 
 .maintainer .project-by {
   margin-top: 0.5rem;
+}
+
+.maintainers > .project-by {
+  margin-top: 1rem;
 }
 
 /* Home page: a few of them, each a link to its place in the full list. */

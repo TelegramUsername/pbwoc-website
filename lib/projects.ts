@@ -25,8 +25,11 @@ export type Project = {
   maintainers: string[];
   /** What applicants are asked to upload. Set by the maintainer, one to three of them. */
   documents: ProjectDocument[];
-  /** The maintainer as they set themselves up on the site, once they have. */
-  profile: MaintainerProfile | null;
+  /**
+   * Everyone who maintains it and has set up their profile: the person who registered it
+   * first, then any co-maintainers, in the order they were added.
+   */
+  profiles: MaintainerProfile[];
 };
 
 export type MaintainerProfile = {
@@ -65,18 +68,26 @@ function toProject(row: WithId<Document>): Project {
       .split("\n")
       .filter((line) => link(line)),
     documents: readDocuments(row.documents) ?? DEFAULT_DOCUMENTS,
-    profile: null,
+    profiles: [],
   };
 }
 
+/** Everyone a registration names as a maintainer: who registered it, then co-maintainers. */
+const emailsOf = (row: Document) => [
+  ...new Set(
+    [row.email, ...(Array.isArray(row.coMaintainers) ? row.coMaintainers : [])]
+      .map((email) => text(email).toLowerCase())
+      .filter(Boolean),
+  ),
+];
+
 /**
- * Adds each maintainer's own profile to their projects: the account whose confirmed email
- * is the one the project was registered from, once its setup is finished.
+ * Adds each maintainer's own profile to their projects: every account whose confirmed email
+ * is one the project names as a maintainer, once its setup is finished.
  */
 async function withProfiles(rows: WithId<Document>[]): Promise<Project[]> {
   const projects = rows.map(toProject);
-  const emails = [...new Set(rows.map((row) => text(row.email).toLowerCase()).filter(Boolean))];
-  if (!emails.length) return projects;
+  if (!rows.some((row) => emailsOf(row).length)) return projects;
   const accounts = await (
     await db()
   )
@@ -84,21 +95,21 @@ async function withProfiles(rows: WithId<Document>[]): Promise<Project[]> {
     .find({ roles: "maintainer", emailVerified: true, profileDoneAt: { $ne: null } })
     .toArray();
   const byEmail = new Map(accounts.map((account) => [text(account.email).toLowerCase(), account]));
-  return projects.map((project, i) => {
-    const account = byEmail.get(text(rows[i].email).toLowerCase());
-    if (!account) return project;
-    return {
-      ...project,
-      profile: {
-        name: text(account.name) || project.maintainerName,
+  return projects.map((project, i) => ({
+    ...project,
+    profiles: emailsOf(rows[i]).flatMap((email, position) => {
+      const account = byEmail.get(email);
+      if (!account) return [];
+      return {
+        name: text(account.name) || (position === 0 ? project.maintainerName : ""),
         bio: text(account.about),
         picture: typeof account.picture?.id === "string" ? account.picture.id : null,
         linkedin: text(account.linkedin),
         twitter: text(account.twitter),
         github: typeof account.github?.login === "string" ? account.github.login : null,
-      },
-    };
-  });
+      };
+    }),
+  }));
 }
 
 const tidy = (value: unknown, max: number) =>
