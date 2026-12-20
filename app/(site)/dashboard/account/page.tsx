@@ -30,10 +30,9 @@ export default async function Account() {
           <div>
             <dt>Email</dt>
             <dd>
+              {/* No "not confirmed" note: a contributor's account works the same either way, and
+                  nobody who signs in with GitHub is ever sent a link to confirm with. */}
               {user.email ?? "Not shared by your sign-in"}
-              {user.email && !user.emailVerified && (
-                <small>Not confirmed yet. Use the link we emailed you, then sign in again.</small>
-              )}
             </dd>
           </div>
         </dl>

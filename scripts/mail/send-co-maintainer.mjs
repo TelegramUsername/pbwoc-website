@@ -3,15 +3,20 @@
 //   node scripts/mail/send-co-maintainer.mjs <email> "<first name>" "<project>" "<other maintainer>" --send     sends it
 // It has no personal sign-in link: Google confirms a Gmail address by itself, which is all
 // the site needs to give a co-maintainer their role.
+//
+// --returning is for someone who already signed in once, through GitHub, and was made a
+// contributor before they were added: their account has been turned into a maintainer's,
+// so they sign in the same way as before. Pass "" as the name when it is not known.
 
 import { lookup } from "node:dns/promises";
 import { existsSync, readFileSync } from "node:fs";
 import nodemailer from "nodemailer";
 
 const [to, name, project, other] = process.argv.slice(2);
-if (!to || !name || !project || !other)
+if (!to || name === undefined || !project || !other)
   throw new Error("give the email, first name, project and other maintainer");
 const send = process.argv.includes("--send");
+const returning = process.argv.includes("--returning");
 const REPLY_TO = "contact@pointblank.club";
 const NOREPLY = "noreply@pointblank.club";
 
@@ -30,18 +35,32 @@ const safe = (text) =>
   );
 
 const subject = `You're now a maintainer of ${project} on PBWoC`;
-const opening = [
-  `Hi ${name},`,
-  `You've been added as a maintainer of ${project} for Point Blank Winter of Code, alongside ${other}. That means you can see everyone who applies to ${project}, read their proposals and help choose who gets selected.`,
-  `To get in:`,
-];
-const steps = [
-  `Go to pointblank.club/woc/signin`,
-  `Choose "Continue with Google" and pick ${to}. Please use Google, not the GitHub button or a password: Google is what confirms this address is yours, and that's what gives you the maintainer role.`,
-  `Set up your profile: display name, a picture, a short bio, connect GitHub, and tick the boxes at the end.`,
-];
+const opening = returning
+  ? [
+      name ? `Hi ${name},` : `Hi,`,
+      `You've been added as a maintainer of ${project} for Point Blank Winter of Code, alongside ${other}. You can now see everyone who applies to ${project}, read their proposals and help choose who gets selected.`,
+      `When you signed in on the 14th, the site didn't know you were part of ${project} and set you up as a contributor. That's fixed on our side.`,
+      `To get in:`,
+    ]
+  : [
+      `Hi ${name},`,
+      `You've been added as a maintainer of ${project} for Point Blank Winter of Code, alongside ${other}. That means you can see everyone who applies to ${project}, read their proposals and help choose who gets selected.`,
+      `To get in:`,
+    ];
+const github = process.argv.find((arg) => arg.startsWith("--github="))?.slice(9) ?? "";
+const steps = returning
+  ? [
+      `Go to pointblank.club/woc/signin`,
+      `Sign in the same way as before, with "Continue with GitHub" as ${github}.`,
+      `You'll go straight to the maintainer setup: a display name, a picture, a short bio, and the boxes at the end. Your GitHub is already connected.`,
+    ]
+  : [
+      `Go to pointblank.club/woc/signin`,
+      `Choose "Continue with Google" and pick ${to}. Please use Google, not the GitHub button or a password: Google is what confirms this address is yours, and that's what gives you the maintainer role.`,
+      `Set up your profile: display name, a picture, a short bio, connect GitHub, and tick the boxes at the end.`,
+    ];
 const closing = [
-  `${project} already has applicants waiting, so the sooner the better.`,
+  ...(returning ? [] : [`${project} already has applicants waiting, so the sooner the better.`]),
   `If anything doesn't work, reply to this email.`,
   `Thanks,\nTeam Point Blank`,
 ];
