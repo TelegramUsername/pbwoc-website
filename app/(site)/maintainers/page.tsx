@@ -99,25 +99,25 @@ export default function MaintainersPage() {
             themselves. We are happy to go with what works best for you.
           </li>
           <li>
-            <b>14th to 31st December - The Contribution window:</b> Contributors can start working
-            on your issues. They will also send you a short note explaining why they want to work
-            with your project.
+            <b>14th December to 14th January - The Contribution window:</b> Contributors can start
+            working on your issues. They will also send you a short note explaining why they want to
+            work with your project.
           </li>
           <li>
-            <b>1st to 7th January - Choose your contributors:</b> Go through the contributions and
+            <b>15th to 21st January - Choose your contributors:</b> Go through the contributions and
             pick the people you would like to mentor. We will discuss the number of contributors
             with you beforehand, keeping your project and availability in mind.
           </li>
           <li>
-            <b>9 January to 10 February - Coding period:</b> Start with a call with each contributor
-            and agree on what they will work on. After that, we expect around 4–5 hours of your time
-            every week.
+            <b>23 January to 24 February - Coding period:</b> Start with a call with each
+            contributor and agree on what they will work on. After that, we expect around 4–5 hours
+            of your time every week.
           </li>
           <li>
-            <b>End of February - Nominations:</b> You will have a fixed number of nomination slots,
-            which we will decide together beforehand. For example, a larger project might get more
-            slots than a small one. Pick the people who genuinely made a difference to your project,
-            not the people who simply opened the most pull requests. We will send nominated
+            <b>8th to 14th March - Nominations:</b> You will have a fixed number of nomination
+            slots, which we will decide together beforehand. For example, a larger project might get
+            more slots than a small one. Pick the people who genuinely made a difference to your
+            project, not the people who simply opened the most pull requests. We will send nominated
             contributors a PBWoC jacket and goodies.
           </li>
           <li>

@@ -268,7 +268,7 @@ export async function saveProfile(user: User, body: unknown): Promise<ProfileRes
       return {
         ok: false,
         status: 400,
-        error: "You need to be 18 or older by 9 January to take part.",
+        error: "You need to be 18 or older by 23 January to take part.",
       };
     }
     if (raw.agreed !== true) {
