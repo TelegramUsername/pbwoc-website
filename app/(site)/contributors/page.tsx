@@ -20,8 +20,8 @@ export default function ContributorsPage() {
       <section>
         <h2>Who can apply</h2>
         <p>
-          Anyone, from anywhere in the world. You must be at least 18 years old by 9th January to be
-          selected.
+          Anyone, from anywhere in the world. You must be at least 18 years old by 23rd January to
+          be selected.
         </p>
         <p>
           PBWoC is for people who want to work on real open source projects, learn from the people
@@ -55,17 +55,17 @@ export default function ContributorsPage() {
           <li>
             <b>Start contributing:</b> You can work on code, documentation, tests, reviews or
             design. We care more about the quality of your contribution than the number of pull
-            requests you open. Maintainers will look at what you have done by 31 December.
+            requests you open. Maintainers will look at what you have done by 14 January.
           </li>
           <li>
             <b>Apply and write your proposal:</b> Sign in, apply to up to three projects from your
-            dashboard, and upload a short proposal for each by 31 December. Tell the maintainer why
+            dashboard, and upload a short proposal for each by 14 January. Tell the maintainer why
             you want to work on their project and what you would do. There is more on this below.
           </li>
           <li>
             <b>Wait for the maintainer&apos;s decision:</b> Maintainers will select their
-            contributors by 7 January. We will announce the selected contributors on 9th January,
-            and the coding period will continue until 10th February.
+            contributors by 21 January. We will announce the selected contributors on 23rd January,
+            and the coding period will continue until 24th February.
           </li>
         </ol>
       </section>
@@ -99,7 +99,7 @@ export default function ContributorsPage() {
         <h2>What if you don&apos;t get selected?</h2>
         <p>Don&apos;t let that stop you.</p>
         <p>
-          The projects will remain open source even after 31 December. You can still contribute,
+          The projects will remain open source even after 14 January. You can still contribute,
           learn and become part of the community.
         </p>
         <p>

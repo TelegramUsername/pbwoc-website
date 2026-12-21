@@ -98,7 +98,10 @@ export default function ProfileSetup({
   function missingIn(step: Step) {
     if (step === "confirm") {
       if (!adult)
-        return { field: "adult", message: "You need to be 18 or older by 9 January to take part." };
+        return {
+          field: "adult",
+          message: "You need to be 18 or older by 23 January to take part.",
+        };
       if (!agreed)
         return {
           field: "agreed",
@@ -519,7 +522,7 @@ export default function ProfileSetup({
             checked={adult}
             onChange={(e) => setAdult(e.target.checked)}
           />
-          <span>I will be 18 or older on 9 January.</span>
+          <span>I will be 18 or older on 23 January.</span>
         </label>
         {issue("adult")}
         <label className="agree">

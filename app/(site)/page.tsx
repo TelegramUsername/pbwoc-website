@@ -74,7 +74,7 @@ export default async function Home() {
               {open
                 ? `Maintainer registration is open until ${REGISTRATION_CLOSES}.`
                 : projectsVisible()
-                  ? "The projects are out. The contribution window runs until 31 December."
+                  ? "The projects are out. The contribution window runs until 14 January."
                   : "Maintainer registration has closed. The selected projects are announced on 14 December."}
             </p>
           </div>
