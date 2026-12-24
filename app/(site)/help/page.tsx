@@ -1,23 +1,56 @@
 import Link from "@/components/Link";
 import JsonLd from "@/components/JsonLd";
 import PageShell from "@/components/PageShell";
+import { dayOf } from "@/content/timeline";
 import { pageMeta } from "@/lib/seo";
 import { faqPage } from "@/lib/structured-data";
 
 export const metadata = pageMeta("/help");
 
+// Dates come from the timeline, so a change there reaches these answers too.
+const closes = dayOf("contributions", "end");
+const announced = dayOf("selected");
+
 const faq = [
   {
+    q: "Can I still apply?",
+    a: `Yes. Applications are open until ${closes}. Sign in, finish your profile, and apply from the Projects tab of your dashboard.`,
+  },
+  {
     q: "Do I need an account?",
-    a: "Contributors do. You sign in with Google or GitHub, fill in a short profile once and connect your GitHub account. Maintainers register a project with the form, and can sign in with the same email once it is accepted.",
+    a: "Contributors do. You sign in with Google, GitHub or an email and password, fill in a short profile once and connect your GitHub account. Maintainers sign in with the email address their project was registered with.",
   },
   {
-    q: "Can I apply as a contributor now?",
-    a: "Not yet. Contributor applications open after the project list is final, so that you can read the whole list before choosing.",
+    q: "How many projects can I apply to?",
+    a: `Up to three. You can withdraw from one and apply to another until ${closes}.`,
   },
   {
-    q: "Will more projects be added later?",
-    a: "No. The list is published once and it is final.",
+    q: "What do I have to upload?",
+    a: `Whatever each project asks for, which is usually a short proposal. Upload it from the My projects tab of your dashboard by ${closes}. A PDF or a document, up to 1 MB.`,
+  },
+  {
+    q: "How are contributors chosen?",
+    a: `Maintainers choose between ${dayOf("selection")} and ${dayOf("selection", "end")}, based on the work they have seen from you on their project: pull requests, reviews, issues, and how you worked with them. A proposal helps, but your contributions count most.`,
+  },
+  {
+    q: "When are selected contributors announced?",
+    a: `On ${announced}. The coding period then runs until ${dayOf("coding", "end")}.`,
+  },
+  {
+    q: "Why did the dates change?",
+    a: `The last week of December is a holiday for a lot of people, so the contribution window was extended by two weeks, to ${closes}. Every date after it moved two weeks later too.`,
+  },
+  {
+    q: "A project I applied to has left the list. What now?",
+    a: "Your application to it is closed and no longer counts towards your three, so you can apply to another project in its place.",
+  },
+  {
+    q: "Is there an age limit?",
+    a: `Selected contributors must be at least 18 years old on ${announced}, when the coding period begins.`,
+  },
+  {
+    q: "Will more projects be added?",
+    a: "No. The list is final.",
   },
   {
     q: "Is there a leaderboard?",
@@ -26,14 +59,6 @@ const faq = [
   {
     q: "Do Point Blank projects get in automatically?",
     a: "No. They are registered through the same form and checked against the same bar.",
-  },
-  {
-    q: "My project was turned down. What now?",
-    a: "You get written feedback about your project that says what was missing. Nothing stops you from fixing it and registering for a later edition.",
-  },
-  {
-    q: "My repository is new. Can I register it?",
-    a: "Probably not this time. People should actually use the project, and it needs proper documentation, a license, a code of conduct and a contributing guide.",
   },
 ];
 
